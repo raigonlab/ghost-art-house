@@ -6,8 +6,9 @@
 - Project board, 7 milestones, MoSCoW labels and 6 issues created on GitHub.
 - Scope closed (issue 1).
 - Initial README.
-- 33 user stories written and added to the board (issue 2).
+- User stories written and added to the board (issue 2).
 - Data schema designed and documented (issue 3).
+- 16 wireframes for mobile, tablet and desktop (issue 4), to be refined in Figma.
 - Market research and design concept added to the README.
 
 ### Decisions
@@ -24,6 +25,7 @@
 11. Sold artworks become an empty outline, the "ghost".
 12. Editing an artwork in a live auction without bids cancels that auction.
 13. RaigonOS is the minimum standard for commits and documentation.
+14. Optional framing, chosen at checkout and not part of the bid (stories A10 and B12).
 
 Target: Distinction.
 
@@ -33,4 +35,4 @@ Target: Distinction.
 - Check the plan against the official criteria document.
 
 ### Next step
-- Create the wireframes in Figma (issue 4).
+- Set up the Django project (issue 5).
