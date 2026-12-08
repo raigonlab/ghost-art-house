@@ -22,12 +22,29 @@ This is my Milestone Project 4 for the Code Institute Full Stack course. The pro
 5. The highest bidder, or the buyer who used Buy Now, has 48 hours to pay.
 6. Once the payment is confirmed, the buyer unlocks the purchase page.
 
+## Market Research
+
+| Platform | What it shares with Ghost Art House | How Ghost Art House differs |
+| --- | --- | --- |
+| [Catawiki](https://www.catawiki.com/en/pages/p/sellart) | Artists can sell at auction, with expert review | Dedicated to art by emerging artists, rather than many kinds of objects |
+| [Artbid](https://www.broadsheet.com.au/national/art-and-design/article/join-artbids-first-online-auction-and-get-your-hands-exclusive-local-artworks) | Auctions of works by emerging artists | Artists open their own auctions, presented as an exhibition |
+| [Saatchi Art](https://www.saatchiart.com/whysell) | Artists sell online without a physical gallery | Built around auctions, rather than an online gallery |
+
+Curated auctions are not new. What sets Ghost Art House apart is the combination: emerging artists only, a small and carefully chosen selection, and the experience of an exhibition.
+
 ## Design Concept
 
-The interface is deliberately simple and almost empty, so that the art takes centre stage. Visitors choose how the artworks fill the space:
+The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
-- **Grid:** artworks evenly spaced.
-- **Drift:** an irregular, ethereal arrangement.
+- **Drift:** the home page shows six to eight artworks in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid, and it does not move.
+- **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare. Visitors can switch between the two layouts at any time.
+- **The ghost:** when an artwork is sold, only its empty outline and caption remain in the gallery, like the mark a painting leaves on a wall.
+- **Neutral interface:** colour comes from the art.
+- **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
+
+### Inspiration
+
+[Nothing](https://ch.nothing.tech/products/ear-a?colour=White) inspired the use of empty space and scattered objects. My previous project, [RaigonOS](https://github.com/raigonlab/raigonos), also presents art in two layouts, one of them moving. Ghost Art House has a different purpose and is designed and built from scratch.
 
 ## Scope
 
@@ -249,4 +266,4 @@ erDiagram
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and interface design, the architecture and business decisions, the review of every block of code and the manual testing.
-- **Claude's work:** proposing and explaining technical options, helping to plan the project and set up the project board, drafting this README, the user stories and the data schema, and generating the code under my direction. No code has been written yet.
+- **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories and the data schema, and generating the code under my direction. No code has been written yet.
