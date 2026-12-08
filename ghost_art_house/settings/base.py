@@ -1,0 +1,130 @@
+"""
+Settings shared by every environment.
+
+Secrets are read from environment variables and never stored here.
+Locally they come from env.py, which is excluded from Git.
+"""
+
+import os
+from importlib import import_module
+from pathlib import Path
+
+import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+# Load local secrets when env.py exists. It never exists in production.
+if (BASE_DIR / 'env.py').exists():
+    import_module('env')
+
+
+def get_required_env(name):
+    """Return an environment variable, or stop with a clear error."""
+    value = os.environ.get(name)
+    if not value:
+        raise ImproperlyConfigured(f'Set the {name} environment variable.')
+    return value
+
+
+def get_list_env(name):
+    """Return a comma-separated environment variable as a list."""
+    value = os.environ.get(name, '')
+    return [item.strip() for item in value.split(',') if item.strip()]
+
+
+# Security
+
+SECRET_KEY = get_required_env('SECRET_KEY')
+
+# Off unless explicitly turned on, so a missing variable is always safe.
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+
+ALLOWED_HOSTS = []
+
+
+# Applications
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'home',
+    'accounts',
+    'artworks',
+    'auctions',
+    'checkout',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+ROOT_URLCONF = 'ghost_art_house.urls'
+
+WSGI_APPLICATION = 'ghost_art_house.wsgi.application'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+            ],
+        },
+    },
+]
+
+
+# Database: the only place where it is configured.
+
+DATABASES = {
+    'default': dj_database_url.parse(
+        get_required_env('DATABASE_URL'),
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=True,
+    ),
+}
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Password validation
+
+PASSWORD_VALIDATION = 'django.contrib.auth.password_validation'
+
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': f'{PASSWORD_VALIDATION}.UserAttributeSimilarityValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION}.MinimumLengthValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION}.CommonPasswordValidator'},
+    {'NAME': f'{PASSWORD_VALIDATION}.NumericPasswordValidator'},
+]
+
+
+# Language and time: dates are stored in UTC.
+
+LANGUAGE_CODE = 'en-gb'
+TIME_ZONE = 'UTC'
+USE_I18N = True
+USE_TZ = True
+
+
+# Static files
+
+STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'

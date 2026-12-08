@@ -1,0 +1,28 @@
+# Secrets
+env.py
+.env
+.env.*
+!.env.example
+
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django
+*.log
+db.sqlite3
+media/
+staticfiles/
+
+# Test coverage
+.coverage
+htmlcov/
+
+# Editor and operating system
+.DS_Store
+.vscode/
+.idea/

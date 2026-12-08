@@ -9,6 +9,7 @@
 - User stories written and added to the board (issue 2).
 - Data schema designed and documented (issue 3).
 - 16 wireframes for mobile, tablet and desktop (issue 4), to be refined in Figma.
+- Django project set up with five apps, separate development and production settings, and PostgreSQL on Neon (issue 5).
 - Market research and design concept added to the README.
 
 ### Decisions
@@ -26,6 +27,7 @@
 12. Editing an artwork in a live auction without bids cancels that auction.
 13. RaigonOS is the minimum standard for commits and documentation.
 14. Optional framing, chosen at checkout and not part of the bid (stories A10 and B12).
+15. Site on Render and PostgreSQL on Neon, because Render's free database expires.
 
 Target: Distinction.
 
@@ -35,4 +37,4 @@ Target: Distinction.
 - Check the plan against the official criteria document.
 
 ### Next step
-- Set up the Django project (issue 5).
+- Deploy the initial version to Render (issue 6).
