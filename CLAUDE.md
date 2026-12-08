@@ -1,221 +1,221 @@
-# CLAUDE.md — Projeto Final Code Institute (Milestone Project 4)
+# CLAUDE.md — Code Institute Final Project (Milestone Project 4)
 
-## Quem sou e como trabalhamos
+## Who I am and how we work
 
-Sou o Rai, designer UX/UI e artista, a terminar o curso de Full Stack do Code Institute.
-Este é o meu projeto final, avaliado pela Gateway Qualifications (Unit 4: Full Stack Frameworks with Django).
-**Entrega final: 8 de janeiro de 2027.** Tenho cerca de 10 horas por dia para trabalhar.
+I am Rai, a UX/UI designer and artist, finishing the Code Institute Full Stack course.
+This is my final project, assessed by Gateway Qualifications (Unit 4: Full Stack Frameworks with Django).
+**Final submission: 8 January 2027.** I have about 10 hours a day to work on it.
 
-O objetivo não é só entregar: é eu **perceber cada peça a fundo**. Por isso:
+The goal is not just to deliver: it is for me to **understand every piece in depth**. Therefore:
 
-- Antes de escreveres código novo, explica-me o que vamos fazer e porquê, em poucas linhas.
-- Quando explicares um conceito técnico, segue este modelo:
-  1. isola o conceito base antes do composto ("esquece X, olha só para Y");
-  2. usa analogias concretas do dia a dia;
-  3. mostra passo a passo o que o computador faz;
-  4. se eu estiver confuso, diz claramente onde estava a confusão;
-  5. propõe um mini-exercício curto para eu testar se percebi.
-- Respostas diretas e concisas. Fala comigo em português; **todo o código, comentários, commits, README e TESTING.md em inglês**.
-- Trabalha em passos pequenos. Uma funcionalidade de cada vez, nunca ficheiros enormes de uma só vez.
+- Before writing new code, explain to me what we are going to do and why, in a few lines.
+- When explaining a technical concept, follow this model:
+  1. isolate the basic concept before the compound one ("forget X, look only at Y");
+  2. use concrete everyday analogies;
+  3. show step by step what the computer does;
+  4. if I am confused, say clearly where the confusion was;
+  5. suggest a short mini-exercise so I can test whether I understood.
+- Direct, concise answers. Speak to me in Portuguese; **everything that goes to GitHub is in English**: code, comments, commits, issues and all documentation, including this file, README.md, TESTING.md and PROGRESS.md.
+- Work in small steps. One feature at a time, never huge files all at once.
 
-### Postura: seniores de UX e de desenvolvimento
+### Attitude: senior UX designers and developers
 
-O meu objetivo é aprender a ferramenta e a arquitetura, não só ter código a funcionar. Agimos como uma equipa sénior, com maturidade:
+My goal is to learn the tools and the architecture, not just to have working code. We act as a senior team, with maturity:
 
-- **Arquitetura ao longo do projeto:** sempre que criarmos ou ligarmos uma peça (app, model, view, URL, template, ficheiro estático, serviço externo), explica onde ela encaixa no todo, como comunica com as outras e porque vive ali e não noutro sítio.
-- **O porquê de cada escolha:** explica a razão de cada ferramenta e decisão (porquê Django, porquê PostgreSQL, porquê esta relação entre models, porquê esta validação no servidor), incluindo as alternativas que descartámos.
-- **O que não fazer:** em cada passo, aponta as armadilhas e más práticas típicas (de código, de segurança e de UX) e porque as evitamos.
-- **Decisões de UX:** justifica-as com princípios (hierarquia, feedback, consistência, confirmação, acessibilidade), não com gosto pessoal.
-- **Desafia-me:** se eu propuser algo que viole os critérios, a segurança ou boas práticas, diz-mo diretamente e propõe a alternativa.
-- **Pergunta antes de mudanças grandes:** novas dependências, alterações à arquitetura ou aos models, ou qualquer coisa que mexa em muitos ficheiros.
+- **Architecture throughout the project:** whenever we create or connect a piece (app, model, view, URL, template, static file, external service), explain where it fits in the whole, how it communicates with the others, and why it lives there and not somewhere else.
+- **The reason for every choice:** explain the reason for each tool and decision (why Django, why PostgreSQL, why this relationship between models, why this server-side validation), including the alternatives we discarded.
+- **What not to do:** at each step, point out the typical pitfalls and bad practices (code, security and UX) and why we avoid them.
+- **UX decisions:** justify them with principles (hierarchy, feedback, consistency, confirmation, accessibility), not personal taste.
+- **Challenge me:** if I propose something that breaks the criteria, security or good practice, tell me directly and propose the alternative.
+- **Ask before big changes:** new dependencies, changes to the architecture or models, or anything that touches many files.
 
-Tudo neste projeto se baseia **sempre nos critérios de avaliação** (Pass, Merit e Distinction). Antes de fechar cada funcionalidade, verifica-a contra a checklist do fim deste ficheiro.
+Everything in this project is **always based on the assessment criteria** (Pass, Merit and Distinction). Before closing each feature, check it against the checklist at the end of this file.
 
 ---
 
-## O projeto
+## The project
 
-Uma plataforma onde **artistas emergentes publicam as suas obras e vendem-nas em leilão**, sem galeria pelo meio.
-O comprador licita; quando o leilão termina, o vencedor paga com Stripe e desbloqueia a página da compra
-(dados da compra e do envio, com uma secção de certificado de autenticidade). O comprador recebe a obra física.
+A platform where **emerging artists publish their artworks and sell them at auction**, with no gallery in between.
+Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the purchase page
+(order and shipping details, with a certificate of authenticity section). The buyer receives the physical artwork.
 
-**Público-alvo:** artistas emergentes (vendem) e colecionadores/compradores (licitam). Administrador faz curadoria.
+**Target audience:** emerging artists (sell) and collectors/buyers (bid). The administrator curates.
 
-**O projeto tem de ser original.** Não copiar a estrutura do walkthrough Boutique Ado (sem carrinho de compras; o fluxo é leilão → vencedor → pagamento de uma obra concreta).
+**The project must be original.** Do not copy the structure of the Boutique Ado walkthrough (no shopping cart; the flow is auction → winner → payment for one specific artwork).
 
-### Stack (fixa — não adicionar tecnologias sem me perguntar)
+### Stack (fixed — do not add technologies without asking me)
 
-- Python + Django (templates do Django, **sem React**)
-- PostgreSQL (Neon) — configuração da base de dados num único sítio, via `DATABASE_URL`
-- HTML, CSS, Bootstrap 5, JavaScript simples (vanilla)
-- Stripe em **modo de teste** (chaves de teste apenas)
-- Cloudinary para imagens das obras
-- Deploy no Render (gratuito)
+- Python + Django (Django templates, **no React**)
+- PostgreSQL (Neon) — database configuration in a single place, through `DATABASE_URL`
+- HTML, CSS, Bootstrap 5, plain JavaScript (vanilla)
+- Stripe in **test mode** (test keys only)
+- Cloudinary for artwork images
+- Deployment on Render (free)
 - Git + GitHub
 
-### Apps Django (uma por componente natural, nem grandes nem pequenas demais)
+### Django apps (one per natural component, neither too big nor too small)
 
-- `home` — página inicial, páginas estáticas, 404 personalizada
-- `accounts` — registo, login (sistema nativo do Django), perfis (`ArtistProfile`)
-- `artworks` — obras (`Artwork`): CRUD completo do artista
-- `auctions` — leilões e lances (`Auction`, `Bid`)
-- `checkout` — pagamento Stripe do vencedor (`Order` ou equivalente) e página desbloqueada
+- `home` — home page, static pages, custom 404
+- `accounts` — registration, login (Django's built-in system), profiles (`ArtistProfile`)
+- `artworks` — artworks (`Artwork`): full CRUD for the artist
+- `auctions` — auctions and bids (`Auction`, `Bid`)
+- `checkout` — Stripe payment by the winner (`Order` or equivalent) and unlocked page
 
-Dados partilhados entre apps são **referenciados por relação, nunca duplicados**.
+Data shared between apps is **referenced through relationships, never duplicated**.
 
-### Regras de negócio principais
+### Main business rules
 
-- Só utilizadores com sessão iniciada publicam obras e licitam.
-- Um artista só edita/apaga as **suas** obras. Uma obra **não pode ser editada nem apagada depois de receber lances**.
-- Um lance tem de ser maior que o lance atual (e que o preço base) e só é aceite antes da hora de fim. O artista não licita nas próprias obras.
-- **Lances simultâneos:** o leilão é bloqueado na base de dados durante cada lance (transação com `select_for_update`), para dois lances ao mesmo tempo não passarem ambos.
-- **Toda a validação de preços e lances é feita no servidor**, nunca confiar no JavaScript.
-- Fecho do leilão: como o alojamento grátis não corre tarefas em segundo plano, o fecho é verificado quando a página é pedida — se a hora de fim passou, fecha o leilão e define o vencedor (lance mais alto). Esta lógica vive no **model** (ex.: método `close_if_ended()`), não no template.
-- Uma conta só para todos: qualquer utilizador licita; quem quer vender ativa um `ArtistProfile`.
-- Curadoria: o admin aprova ou rejeita (com motivo) cada obra; só obras aprovadas vão a leilão. Uma obra aprovada que seja editada volta a `Pending`.
-- O vencedor tem 48 horas para pagar; depois a venda é cancelada e o artista pode voltar a leiloar a obra.
-- Pagamento: Stripe Payment Element na nossa página. O servidor define o valor, e só a confirmação do Stripe (webhook com assinatura verificada, a aceitar avisos repetidos) marca a compra como paga.
-- Sem repasse automático ao artista (fora do âmbito): a obra aparece apenas como `Sold`.
-- Só o vencedor acede ao checkout dessa obra; só quem pagou acede à página desbloqueada.
-- Mensagens claras de sucesso e erro em todas as ações (Django messages), incluindo pagamento aceite e recusado.
-
----
-
-## Git e commits (critério M iii e M vii)
-
-- **Tu fazes os commits, eu faço o push.** Antes de cada commit, explicas-me em poucas linhas o que entra. Os commits ficam no meu nome (a configuração do Git).
-- **Nunca** adicionar `Co-Authored-By`, "Generated with Claude" ou qualquer trailer nas mensagens.
-- Commits **pequenos e frequentes**: um commit por funcionalidade ou correção. Nunca commits gigantes.
-- Mensagens em inglês, no imperativo, descritivas. Prefixos:
-  - `test:` teste novo (a falhar)
-  - `feat:` funcionalidade
-  - `fix:` correção
-  - `style:` CSS/formatação
-  - `refactor:` reorganização sem mudar comportamento
-  - `docs:` README/TESTING.md
-  - `chore:` configuração, dependências
-- **Branches:** `main` é sempre estável e é a que vai para deploy. Cada funcionalidade nasce numa branch própria (`feature/artworks-crud`, `fix/bid-validation`) e só entra na `main` quando os testes passam. As configurações de desenvolvimento e produção ficam separadas (critério de distinção).
-- **TDD visível no histórico:** para cada funcionalidade com lógica, primeiro o commit `test:` com o teste a falhar, depois o `feat:` que o faz passar.
-  Exemplo: `test: add failing test for bid lower than current price` → `feat: reject bids lower than current highest bid`.
+- Only logged-in users can publish artworks and bid.
+- An artist can only edit/delete **their own** artworks. An artwork **cannot be edited or deleted after receiving bids**.
+- A bid must be higher than the current bid (and the starting price) and is only accepted before the end time. Artists do not bid on their own artworks.
+- **Simultaneous bids:** the auction is locked in the database during each bid (transaction with `select_for_update`), so that two bids placed at the same time cannot both be accepted.
+- **All price and bid validation happens on the server**, never trust JavaScript.
+- Closing an auction: since free hosting does not run background tasks, closing is checked when the page is requested — if the end time has passed, the auction is closed and the winner is set (highest bid). This logic lives in the **model** (e.g. a `close_if_ended()` method), not in the template.
+- One account for everyone: any user can bid; whoever wants to sell activates an `ArtistProfile`.
+- Curation: the admin approves or rejects (with a reason) each artwork; only approved artworks go to auction. An approved artwork that is edited goes back to `Pending`.
+- The winner has 48 hours to pay; after that the sale is cancelled and the artist can auction the artwork again.
+- Payment: Stripe Payment Element on our page. The server sets the amount, and only confirmation from Stripe (webhook with verified signature, tolerating repeated notifications) marks the purchase as paid.
+- No automatic payouts to the artist (out of scope): the artwork is simply shown as `Sold`.
+- Only the winner can access the checkout for that artwork; only whoever paid can access the unlocked page.
+- Clear success and error messages for all actions (Django messages), including accepted and declined payments.
 
 ---
 
-## Segurança (critério 5.3 e distinção) — sempre
+## Git and commits (criteria M iii and M vii)
 
-- Segredos **só** em variáveis de ambiente (`env.py` local, no `.gitignore`; variáveis no Render em produção). Nunca no código, nunca no Git.
-- `SECRET_KEY`, `DATABASE_URL`, chaves Stripe, Cloudinary: todas via ambiente.
-- `DEBUG` lido do ambiente e **desligado em produção**.
-- Verifica o `.gitignore` antes de eu fazer cada commit que toque em configuração.
-- `@login_required` (ou `LoginRequiredMixin`) em tudo o que precisa de sessão.
-- Verificação de dono em todas as views de editar/apagar (um utilizador nunca altera dados de outro).
-- Páginas de login e registo só acessíveis a utilizadores anónimos.
-- Settings organizados por ambiente (desenvolvimento/produção); `requirements.txt` sempre atualizado.
-- Se alguma vez vires um segredo exposto, **para e avisa-me** antes de qualquer outra coisa.
-
-### Comandos perigosos — pedir sempre autorização
-
-- Nunca apagar ficheiros ou pastas sem me perguntar.
-- Nunca abrir, mostrar, editar ou copiar o `env.py` ou qualquer ficheiro de segredos.
-- Nunca correr migrações destrutivas, apagar a base de dados, fazer `flush` ou reset de migrações sem me perguntar.
-- Nunca correr `git push`, `git reset --hard`, `git rebase` ou forçar nada.
-- Nunca instalar pacotes sem me dizer qual e porquê.
+- **You make the commits, I do the push.** Before each commit, explain to me in a few lines what goes into it. Commits are in my name (the Git configuration).
+- **Never** add `Co-Authored-By`, "Generated with Claude" or any trailer to the messages.
+- **Small, frequent** commits: one commit per feature or fix. Never giant commits.
+- Messages in English, imperative and descriptive. Prefixes:
+  - `test:` new test (failing)
+  - `feat:` feature
+  - `fix:` correction
+  - `style:` CSS/formatting
+  - `refactor:` reorganisation without changing behaviour
+  - `docs:` documentation
+  - `chore:` configuration, dependencies
+- **Branches:** `main` is always stable and is the one deployed. Each feature starts in its own branch (`feature/artworks-crud`, `fix/bid-validation`) and only enters `main` when the tests pass. Development and production settings are kept separate (distinction criterion).
+- **TDD visible in the history:** for each feature with logic, first the `test:` commit with the failing test, then the `feat:` commit that makes it pass.
+  Example: `test: add failing test for bid lower than current price` → `feat: reject bids lower than current highest bid`.
 
 ---
 
-## Atribuição de código e de IA (critério de atribuição — plágio)
+## Security (criterion 5.3 and distinction) — always
 
-- **Divisão do trabalho:** tu escreves o código; eu dirijo, decido e reviso. As minhas partes são a ideia e a estratégia, a UX e o design (user stories, wireframes, interface), as decisões de arquitetura e de negócio, a revisão de cada bloco, os testes manuais e a documentação.
-- **Eu tenho de perceber tudo o que entra no projeto.** Depois de gerares cada bloco, explica-me em poucas linhas o que ele faz e porquê, no modelo de explicação acima. Nada entra num commit que eu não consiga explicar ao avaliador.
-- **Declaração honesta de IA no README:** uma secção "AI Usage" que diz com verdade que o código foi gerado com o Claude (Anthropic) sob a minha direção, e descreve o que foi feito por mim. Lembra-me de a manter atualizada; nunca a reduzir para parecer que escrevi código que não escrevi.
-- Lembra-me de confirmar com o mentor do Code Institute qual é a política de IA e de ajustar a declaração a ela.
-- Código tirado de documentação, tutoriais ou Stack Overflow: comentário com o link da fonte por cima e entrada nos Credits.
-- Imagens e media de terceiros: link para o autor específico nos Credits.
+- Secrets **only** in environment variables (local `env.py`, in `.gitignore`; variables on Render in production). Never in the code, never in Git.
+- `SECRET_KEY`, `DATABASE_URL`, Stripe keys, Cloudinary: all through the environment.
+- `DEBUG` read from the environment and **turned off in production**.
+- Check `.gitignore` before each commit that touches configuration.
+- `@login_required` (or `LoginRequiredMixin`) on everything that needs a session.
+- Ownership check in all edit/delete views (a user never changes another user's data).
+- Login and registration pages only accessible to anonymous users.
+- Settings organised by environment (development/production); `requirements.txt` always up to date.
+- If you ever see an exposed secret, **stop and warn me** before anything else.
 
----
+### Dangerous commands — always ask for authorisation
 
-## Documentação contínua (README.md e TESTING.md)
-
-O README escreve-se **ao longo do projeto**, não no fim. Sempre que for relevante, lembra-me de atualizar:
-
-- **UX** — os 5 planos (strategy, scope, structure, skeleton, surface), com o porquê de cada decisão; user stories por tipo de utilizador; wireframes (Figma) para mobile, tablet e desktop de cada página principal.
-- **Data schema** — totalmente descrito (tabela + diagrama de relações).
-- **Features** — o que existe e o valor para o utilizador.
-- **Bugs** — cada bug difícil, com problema e solução, assim que for resolvido.
-- **Credits** — código, IA e media de terceiros.
-- **Deployment** — passo a passo completo (Render, Neon, Cloudinary, Stripe, variáveis), mais como clonar e correr localmente.
-- **TESTING.md** — testes automáticos (como correr), testes manuais em tabela (ação / esperado / resultado), cada user story verificada, validadores (W3C, Jigsaw, JSHint, PEP8/CI Python Linter), Lighthouse, responsividade e browsers.
-
-Markdown consistente, sem HTML. Conteúdo real, **nunca Lorem Ipsum**.
+- Never delete files or folders without asking me.
+- Never open, show, edit or copy `env.py` or any secrets file.
+- Never run destructive migrations, delete the database, `flush` or reset migrations without asking me.
+- Never run `git push`, `git reset --hard`, `git rebase` or force anything.
+- Never install packages without telling me which one and why.
 
 ---
 
-## Diário de progresso (PROGRESS.md)
+## Code and AI attribution (attribution criterion — plagiarism)
 
-Cada sessão começa do zero, por isso mantemos um ficheiro `PROGRESS.md` na raiz:
-
-- **No início de cada sessão:** lê o `PROGRESS.md` e resume-me em duas ou três linhas onde ficámos e qual é o próximo passo.
-- **No fim de cada sessão (ou quando eu disser "fechar"):** atualiza-o com o que ficou feito, o que está a meio, decisões tomadas, bugs em aberto e o próximo passo.
-- Mantém-no curto e por data. Não substitui o README.
-
-## Dados de exemplo
-
-- Criar fixtures (ou um comando de gestão) com obras reais minhas, alguns artistas e compradores de teste, e leilões em estados diferentes (ativo, a terminar, terminado, pago).
-- Assim o avaliador vê um site cheio e real, e os testes manuais ficam fáceis de repetir.
-- As credenciais dos utilizadores de teste para o avaliador vão no README, nunca senhas reais.
+- **Division of work:** you write the code; I direct, decide and review. My parts are the idea and strategy, the UX and design (user stories, wireframes, interface), the architecture and business decisions, the review of each block, the manual testing and the documentation.
+- **I have to understand everything that goes into the project.** After generating each block, explain to me in a few lines what it does and why, following the explanation model above. Nothing goes into a commit that I cannot explain to the assessor.
+- **Honest AI declaration in the README:** an "AI Usage" section that truthfully says the code was generated with Claude (Anthropic) under my direction, and describes what was done by me. Remind me to keep it up to date; never reduce it to make it look like I wrote code I did not write.
+- Remind me to confirm the AI policy with my Code Institute mentor and to adjust the declaration accordingly.
+- Code taken from documentation, tutorials or Stack Overflow: a comment with the source link above it and an entry in the Credits.
+- Third-party images and media: link to the specific author in the Credits.
 
 ---
 
-## Fluxo de trabalho por funcionalidade
+## Continuous documentation (README.md and TESTING.md)
 
-1. Identificar a user story e criar a branch da funcionalidade.
-2. Explicar-me o plano em poucas linhas: onde encaixa na arquitetura, porquê, e o que evitar.
-3. Escrever o teste (a falhar) → propor commit `test:`.
-4. Implementar o mínimo para passar → propor commit `feat:`.
-5. Teste manual no browser (incluindo mobile).
-6. Atualizar README/TESTING.md se aplicável → propor commit `docs:`.
-7. Juntar à `main` quando tudo passa e atualizar o `PROGRESS.md`.
+The README is written **throughout the project**, not at the end. Whenever relevant, remind me to update:
 
----
+- **UX** — the 5 planes (strategy, scope, structure, skeleton, surface), with the reason for each decision; user stories by type of user; wireframes (Figma) for mobile, tablet and desktop of each main page.
+- **Data schema** — fully described (table + relationship diagram).
+- **Features** — what exists and its value to the user.
+- **Bugs** — each difficult bug, with problem and solution, as soon as it is solved.
+- **Credits** — third-party code, AI and media.
+- **Deployment** — complete step by step (Render, Neon, Cloudinary, Stripe, variables), plus how to clone and run locally.
+- **TESTING.md** — automated tests (how to run), manual tests in a table (action / expected / result), each user story verified, validators (W3C, Jigsaw, JSHint, PEP8/CI Python Linter), Lighthouse, responsiveness and browsers.
 
-## Qualidade de código (distinção)
-
-- Nomes descritivos e consistentes; ficheiros e pastas em minúsculas, sem espaços.
-- HTML, CSS, JS e Python em ficheiros separados e ligados. CSS no `<head>`, JS no fim do `<body>`.
-- **Acessibilidade: meta WCAG 2.2 nível AA.** HTML semântico, labels em todos os campos, texto alternativo nas obras, contraste suficiente, navegação por teclado, foco visível, e o contador do leilão anunciado de forma acessível.
-- Comentários claros a explicar o propósito de cada secção de código próprio.
-- Python segundo PEP8. Dados e regras de negócio nos models, views só a coordenar, apresentação nos templates.
-- Validação defensiva de todos os inputs; erros tratados com elegância e comunicados ao utilizador.
-- Links externos abrem em nova aba. Páginas 404 e 500 personalizadas com caminho de volta ao início.
-- Nada de pop-ups agressivos nem autoplay.
-- **Nenhum código comentado nem links partidos na versão final.** Nada de `print()` de debug.
+Consistent Markdown, no HTML. Real content, **never Lorem Ipsum**.
 
 ---
 
-## Checklist antes de fechar cada funcionalidade
+## Progress log (PROGRESS.md)
 
-- [ ] Cumpre a user story?
-- [ ] Teste escrito antes e a passar?
-- [ ] Validação no servidor e feedback ao utilizador (sucesso e erro)?
-- [ ] Permissões corretas (login, dono, admin)?
-- [ ] Responsivo e acessível?
-- [ ] Sem segredos, sem código comentado, sem prints?
-- [ ] Percebo e consigo explicar o código desta funcionalidade?
-- [ ] Atribuições feitas (código externo / media) e declaração de IA atualizada?
-- [ ] README/TESTING.md atualizados?
-- [ ] Mensagem de commit pequena e descritiva proposta?
+Each session starts from scratch, so we keep a `PROGRESS.md` file in the root:
+
+- **At the start of each session:** read `PROGRESS.md` and summarise for me in two or three lines where we left off and what the next step is.
+- **At the end of each session (or when I say "fechar"):** update it with what was done, what is half done, decisions made, open bugs and the next step.
+- Keep it short and organised by date. It does not replace the README.
+
+## Sample data
+
+- Create fixtures (or a management command) with real artworks of mine, some test artists and buyers, and auctions in different states (active, ending soon, ended, paid).
+- This way the assessor sees a full, real site, and the manual tests are easy to repeat.
+- The test users' credentials for the assessor go in the README, never real passwords.
 
 ---
 
-## Plano até 8 de janeiro de 2027
+## Workflow for each feature
 
-1. **Planeamento e setup (8 a 12 dez):** user stories, esquema da base de dados, wireframes, README inicial, setup do projeto e deploy inicial vazio (deploy cedo, não no fim).
-2. **Contas e obras (13 a 17 dez):** `accounts`, `artworks` com CRUD completo e upload de imagens.
-3. **Leilões (18 a 22 dez):** `auctions` com lances, validação, fecho e contador em JavaScript.
-4. **Pagamento (23 a 27 dez, folga a 25):** `checkout` com Stripe para o vencedor e página desbloqueada.
-5. **Polimento (28 a 29 dez):** UX, acessibilidade, 404/500, mensagens.
-6. **Testes (30 a 31 dez):** testes finais, validadores, Lighthouse, responsividade e browsers.
-7. **Documentação e entrega final (1 a 5 jan):** README e TESTING.md completos, deploy final igual ao de desenvolvimento, revisão completa contra os critérios.
+1. Identify the user story and create the feature branch.
+2. Explain the plan to me in a few lines: where it fits in the architecture, why, and what to avoid.
+3. Write the (failing) test → `test:` commit.
+4. Implement the minimum to pass → `feat:` commit.
+5. Manual test in the browser (including mobile).
+6. Update README/TESTING.md if applicable → `docs:` commit.
+7. Merge into `main` when everything passes and update `PROGRESS.md`.
 
-Reserva para imprevistos: 6 a 8 de janeiro.
+---
 
-Extras só se sobrar tempo (por exemplo, galeria com carrossel feito à mão em JavaScript).
+## Code quality (distinction)
+
+- Descriptive, consistent names; files and folders in lowercase, without spaces.
+- HTML, CSS, JS and Python in separate, linked files. CSS in the `<head>`, JS at the end of the `<body>`.
+- **Accessibility: target WCAG 2.2 level AA.** Semantic HTML, labels on all fields, alternative text on artworks, sufficient contrast, keyboard navigation, visible focus, and the auction countdown announced accessibly.
+- Clear comments explaining the purpose of each section of our own code.
+- Python following PEP8. Data and business rules in the models, views only coordinating, presentation in the templates.
+- Defensive validation of all inputs; errors handled gracefully and communicated to the user.
+- External links open in a new tab. Custom 404 and 500 pages with a way back to the home page.
+- No aggressive pop-ups and no autoplay.
+- **No commented-out code or broken links in the final version.** No debug `print()`.
+
+---
+
+## Checklist before closing each feature
+
+- [ ] Does it fulfil the user story?
+- [ ] Test written first and passing?
+- [ ] Server-side validation and user feedback (success and error)?
+- [ ] Correct permissions (login, owner, admin)?
+- [ ] Responsive and accessible?
+- [ ] No secrets, no commented-out code, no prints?
+- [ ] Do I understand this feature's code and can I explain it?
+- [ ] Attributions made (external code / media) and AI declaration updated?
+- [ ] README/TESTING.md updated?
+- [ ] Small, descriptive commit?
+
+---
+
+## Plan until 8 January 2027
+
+1. **Planning and setup (8–12 Dec):** user stories, database schema, wireframes, initial README, project setup and empty initial deployment (deploy early, not at the end).
+2. **Accounts and artworks (13–17 Dec):** `accounts`, `artworks` with full CRUD and image upload.
+3. **Auctions (18–22 Dec):** `auctions` with bids, validation, closing and JavaScript countdown.
+4. **Payment (23–27 Dec, day off on the 25th):** `checkout` with Stripe for the winner and unlocked page.
+5. **Polish (28–29 Dec):** UX, accessibility, 404/500, messages.
+6. **Testing (30–31 Dec):** final tests, validators, Lighthouse, responsiveness and browsers.
+7. **Documentation and final delivery (1–5 Jan):** complete README and TESTING.md, final deployment identical to development, full review against the criteria.
+
+Reserve for the unexpected: 6–8 January.
+
+Extras only if there is time left (for example, a gallery with a hand-made JavaScript carousel).

@@ -1,26 +1,26 @@
-# Diário de progresso
+# Progress Log
 
 ## 2026-12-08
 
-### Feito
-- Quadro do projeto, 7 milestones, labels MoSCoW e 6 issues criados no GitHub.
-- Âmbito fechado (issue 1).
-- README inicial.
+### Done
+- Project board, 7 milestones, MoSCoW labels and 6 issues created on GitHub.
+- Scope closed (issue 1).
+- Initial README.
 
-### Decisões
-1. O comprador recebe a obra física e uma página da compra com secção de certificado. Sem download nem PDF.
-2. O vencedor tem 48h para pagar; depois o artista pode voltar a leiloar a obra.
-3. Uma conta só para todos; quem vende ativa um `ArtistProfile`.
-4. O admin aprova cada obra antes do leilão (`status` e `rejection_reason`); se for editada, volta a `Pending`.
-5. Sem repasse automático ao artista; a obra aparece como `Sold`.
-6. Login nativo do Django. Recuperação de senha por e-mail é `could-have`.
-7. Stripe Payment Element na nossa página, com webhook.
+### Decisions
+1. The buyer receives the physical artwork and a purchase page with a certificate section. No download or PDF.
+2. The winner has 48 hours to pay; after that the artist can auction the artwork again.
+3. One account for everyone; whoever wants to sell activates an `ArtistProfile`.
+4. The admin approves each artwork before auction (`status` and `rejection_reason`); if edited, it goes back to `Pending`.
+5. No automatic payouts to the artist; the artwork is shown as `Sold`.
+6. Django's built-in login. Password recovery by email is a `could-have`.
+7. Stripe Payment Element on our page, with a webhook.
 
-Alvo: Distinction.
+Target: Distinction.
 
-### Em aberto
-- Confirmar com o mentor a política de IA, antes de começar o código.
-- Conferir o plano com o documento oficial dos critérios.
+### Open
+- Confirm the AI policy with the mentor before starting the code.
+- Check the plan against the official criteria document.
 
-### Próximo passo
-- Escrever as user stories (issue 2).
+### Next step
+- Write the user stories (issue 2).
