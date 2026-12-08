@@ -95,6 +95,7 @@ Data shared between apps is **referenced through relationships, never duplicated
 - Curation: the admin approves or rejects (with a reason) each artwork; only approved artworks go to auction. An approved artwork that is edited goes back to `Pending`.
 - The winner has 48 hours to pay; after that the sale is cancelled and the artist can auction the artwork again.
 - Payment: Stripe Payment Element on our page. The server sets the amount, and only confirmation from Stripe (webhook with verified signature, tolerating repeated notifications) marks the purchase as paid.
+- Framing: optional, with a fixed price and extra production days set by the artist. Bids are always for the unframed artwork; the buyer chooses at checkout. The server recalculates the total, and the order copies the choice. Dispatch time counts from payment. Only framed/unframed for now.
 - No automatic payouts to the artist (out of scope): the artwork is simply shown as `Sold`.
 - Only the winner can access the checkout for that artwork; only whoever paid can access the unlocked page.
 - Clear success and error messages for all actions (Django messages), including accepted and declined payments.

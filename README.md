@@ -55,6 +55,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Curation:** every artwork needs approval before it can be auctioned. An approved artwork that is edited goes back to review.
 - **Auctions and bidding:** all bids are validated on the server, and artists cannot bid on their own artworks.
 - **Buy Now:** artists can set an optional price at which an artwork can be bought immediately, until the first bid is placed.
+- **Optional framing:** artists can offer framing at a fixed price, with extra production time. Bids are always for the unframed artwork, and the buyer chooses at checkout.
 - **Gallery layouts:** visitors can switch between the Grid and Drift layouts.
 - **Payment:** the winner pays on the site through the Stripe Payment Element, in test mode.
 - **Purchase page:** after paying, the buyer sees the order and shipping details and a certificate of authenticity section.
@@ -99,6 +100,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [A7](https://github.com/raigonlab/ghost-art-house/issues/22) | As an artist, I want to see the buyer's shipping details once they have paid, so that I can send the artwork. | Must have |
 | [A8](https://github.com/raigonlab/ghost-art-house/issues/23) | As an artist, I want to relist an artwork that was not sold or paid for, so that I get another chance to sell it. | Should have |
 | [A9](https://github.com/raigonlab/ghost-art-house/issues/24) | As an artist, I want to set an optional Buy Now price, so that I can sell immediately to someone willing to pay it. | Should have |
+| [A10](https://github.com/raigonlab/ghost-art-house/issues/40) | As an artist, I want to offer optional framing with its own price and production time, so that buyers can receive a ready-to-hang artwork. | Should have |
 
 ### Buyer
 
@@ -115,6 +117,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [B9](https://github.com/raigonlab/ghost-art-house/issues/33) | As a buyer, I want to save auctions to a watchlist, so that I can follow them easily. | Could have |
 | [B10](https://github.com/raigonlab/ghost-art-house/issues/34) | As a buyer, I want to reset my password by email, so that I can recover my account. | Could have |
 | [B11](https://github.com/raigonlab/ghost-art-house/issues/35) | As a buyer, I want to buy an artwork immediately at its Buy Now price, so that I don't have to wait for the auction to end. | Should have |
+| [B12](https://github.com/raigonlab/ghost-art-house/issues/41) | As a buyer, I want to choose framed or unframed at checkout and see the total and dispatch time, so that I can decide what suits me. | Should have |
 
 ### Administrator
 
@@ -158,6 +161,9 @@ erDiagram
         string alt_text
         string status
         text rejection_reason
+        int dispatch_days
+        decimal framing_price
+        int framing_days
     }
     AUCTION {
         int id PK
@@ -181,6 +187,9 @@ erDiagram
         int buyer_id FK
         decimal amount
         string status
+        boolean framed
+        decimal framing_price
+        int dispatch_days
         datetime payment_due_at
         datetime paid_at
         string shipping_details
@@ -209,6 +218,8 @@ erDiagram
 | `alt_text` | CharField | Describes the image for screen readers |
 | `status` | CharField (choices) | Pending, Approved or Rejected |
 | `rejection_reason` | TextField | Required when rejected |
+| `dispatch_days` | PositiveIntegerField | Days to dispatch the unframed artwork after payment |
+| `framing_price`, `framing_days` | DecimalField, PositiveIntegerField | Optional; the price and extra production days for framing, set together |
 
 ### Auction
 
@@ -235,7 +246,10 @@ erDiagram
 | --- | --- | --- |
 | `auction` | OneToOneField to `Auction` | Protected from deletion |
 | `buyer` | ForeignKey to `User` | Protected from deletion |
-| `amount` | DecimalField | Final price, fixed when the order is created |
+| `amount` | DecimalField | Winning bid or Buy Now price, fixed when the order is created |
+| `framed` | BooleanField | The buyer's choice at checkout |
+| `framing_price` | DecimalField | Copied from the artwork, zero when unframed; added to the amount |
+| `dispatch_days` | PositiveIntegerField | Total dispatch time for the chosen option |
 | `status` | CharField (choices) | Awaiting payment, Paid or Expired |
 | `payment_due_at` | DateTimeField | 48 hours after the auction ends or Buy Now is used |
 | `paid_at` | DateTimeField | Empty until Stripe confirms the payment |
@@ -247,6 +261,7 @@ erDiagram
 - **Prices and dates belong to the auction, not the artwork,** so the same artwork can be relisted on different terms.
 - **The winner is stored only in the order,** which is created when an auction ends with bids or Buy Now is used. This avoids duplicated data.
 - **The order keeps its own amount** because it acts as a receipt, which must never change.
+- **Framing is not part of the bid,** so that all bids are for the same thing and can be compared. The order copies the chosen option and its price.
 - **Money uses decimal fields,** because floating-point numbers cannot represent every amount exactly.
 - **Bids and orders are protected from deletion,** which keeps the auction history trustworthy.
 - **Editing an artwork in a live auction without bids cancels that auction,** after a warning, because the artwork goes back to review.
