@@ -19,8 +19,15 @@ This is my Milestone Project 4 for the Code Institute Full Stack course. The pro
 2. The administrator approves or rejects it.
 3. The artist puts the approved artwork up for auction.
 4. Registered users place bids until the auction ends.
-5. The highest bidder has 48 hours to pay.
+5. The highest bidder, or the buyer who used Buy Now, has 48 hours to pay.
 6. Once the payment is confirmed, the buyer unlocks the purchase page.
+
+## Design Concept
+
+The interface is deliberately simple and almost empty, so that the art takes centre stage. Visitors choose how the artworks fill the space:
+
+- **Grid:** artworks evenly spaced.
+- **Drift:** an irregular, ethereal arrangement.
 
 ## Scope
 
@@ -30,6 +37,8 @@ This is my Milestone Project 4 for the Code Institute Full Stack course. The pro
 - **Artwork management:** artists can create, view, edit and delete their own artworks. An artwork that has received bids can no longer be edited or deleted.
 - **Curation:** every artwork needs approval before it can be auctioned. An approved artwork that is edited goes back to review.
 - **Auctions and bidding:** all bids are validated on the server, and artists cannot bid on their own artworks.
+- **Buy Now:** artists can set an optional price at which an artwork can be bought immediately, until the first bid is placed.
+- **Gallery layouts:** visitors can switch between the Grid and Drift layouts.
 - **Payment:** the winner pays on the site through the Stripe Payment Element, in test mode.
 - **Purchase page:** after paying, the buyer sees the order and shipping details and a certificate of authenticity section.
 
@@ -41,6 +50,63 @@ This is my Milestone Project 4 for the Code Institute Full Stack course. The pro
 | High-resolution downloads | The buyer receives the physical artwork. |
 | PDF certificates | The purchase page already shows the certificate and can be printed from the browser. |
 | Offering an unpaid artwork to the second-highest bidder | The artist can relist the artwork instead. |
+
+## User Stories
+
+Each story links to its GitHub issue, which holds the acceptance criteria. Priorities follow the MoSCoW method.
+
+### Visitor
+
+| ID | User story | Priority |
+| --- | --- | --- |
+| [V1](https://github.com/raigonlab/ghost-art-house/issues/7) | As a visitor, I want to understand what the site offers on the home page, so that I can decide whether to explore it. | Must have |
+| [V2](https://github.com/raigonlab/ghost-art-house/issues/8) | As a visitor, I want to browse current auctions, so that I can discover artworks. | Must have |
+| [V3](https://github.com/raigonlab/ghost-art-house/issues/9) | As a visitor, I want to view an artwork's price, bids and time left, so that I can decide whether to bid. | Must have |
+| [V4](https://github.com/raigonlab/ghost-art-house/issues/10) | As a visitor, I want to create an account, so that I can bid or sell. | Must have |
+| [V5](https://github.com/raigonlab/ghost-art-house/issues/11) | As a visitor, I want to view an artist's profile, so that I can learn who made the work. | Should have |
+| [V6](https://github.com/raigonlab/ghost-art-house/issues/12) | As a visitor, I want to search and filter auctions, so that I can find what I like faster. | Should have |
+| [V7](https://github.com/raigonlab/ghost-art-house/issues/13) | As a visitor, I want to switch between two gallery layouts, so that I can explore art my own way. | Must have |
+| [V8](https://github.com/raigonlab/ghost-art-house/issues/14) | As a visitor, I want to view an artwork enlarged, so that I can appreciate its details. | Should have |
+| [V9](https://github.com/raigonlab/ghost-art-house/issues/15) | As a visitor, I want to use the site with a keyboard or screen reader, so that I can take part regardless of ability. | Must have |
+
+### Artist
+
+| ID | User story | Priority |
+| --- | --- | --- |
+| [A1](https://github.com/raigonlab/ghost-art-house/issues/16) | As an artist, I want to activate and edit my artist profile, so that buyers can get to know me. | Must have |
+| [A2](https://github.com/raigonlab/ghost-art-house/issues/17) | As an artist, I want to submit an artwork with photo and details, so that it can be reviewed for auction. | Must have |
+| [A3](https://github.com/raigonlab/ghost-art-house/issues/18) | As an artist, I want to edit or delete an artwork that has no bids, so that I can correct mistakes. | Must have |
+| [A4](https://github.com/raigonlab/ghost-art-house/issues/19) | As an artist, I want to see whether my artwork was approved or rejected, and why, so that I know what to do next. | Must have |
+| [A5](https://github.com/raigonlab/ghost-art-house/issues/20) | As an artist, I want to start an auction with a starting price and end time, so that I can sell my artwork. | Must have |
+| [A6](https://github.com/raigonlab/ghost-art-house/issues/21) | As an artist, I want to see the results of my auctions, so that I know what sold and for how much. | Must have |
+| [A7](https://github.com/raigonlab/ghost-art-house/issues/22) | As an artist, I want to see the buyer's shipping details once they have paid, so that I can send the artwork. | Must have |
+| [A8](https://github.com/raigonlab/ghost-art-house/issues/23) | As an artist, I want to relist an artwork that was not sold or paid for, so that I get another chance to sell it. | Should have |
+| [A9](https://github.com/raigonlab/ghost-art-house/issues/24) | As an artist, I want to set an optional Buy Now price, so that I can sell immediately to someone willing to pay it. | Should have |
+
+### Buyer
+
+| ID | User story | Priority |
+| --- | --- | --- |
+| [B1](https://github.com/raigonlab/ghost-art-house/issues/25) | As a buyer, I want to log in and out securely, so that only I can use my account. | Must have |
+| [B2](https://github.com/raigonlab/ghost-art-house/issues/26) | As a buyer, I want to place a bid and confirm it before it counts, so that I don't commit by mistake. | Must have |
+| [B3](https://github.com/raigonlab/ghost-art-house/issues/27) | As a buyer, I want to know at once whether my bid was accepted, and why not, so that I can react in time. | Must have |
+| [B4](https://github.com/raigonlab/ghost-art-house/issues/28) | As a buyer, I want to see all my bids and whether I'm winning, so that I can decide whether to bid again. | Must have |
+| [B5](https://github.com/raigonlab/ghost-art-house/issues/29) | As a buyer, I want to see clearly that I won and my payment deadline, so that I don't lose the artwork. | Must have |
+| [B6](https://github.com/raigonlab/ghost-art-house/issues/30) | As a buyer, I want to enter my shipping address and pay on the site, so that I can complete my purchase. | Must have |
+| [B7](https://github.com/raigonlab/ghost-art-house/issues/31) | As a buyer, I want to see why a payment failed and try again, so that I don't lose the artwork over a card error. | Must have |
+| [B8](https://github.com/raigonlab/ghost-art-house/issues/32) | As a buyer, I want to access my purchase page after paying, so that I have my order details and certificate. | Must have |
+| [B9](https://github.com/raigonlab/ghost-art-house/issues/33) | As a buyer, I want to save auctions to a watchlist, so that I can follow them easily. | Could have |
+| [B10](https://github.com/raigonlab/ghost-art-house/issues/34) | As a buyer, I want to reset my password by email, so that I can recover my account. | Could have |
+| [B11](https://github.com/raigonlab/ghost-art-house/issues/35) | As a buyer, I want to buy an artwork immediately at its Buy Now price, so that I don't have to wait for the auction to end. | Should have |
+
+### Administrator
+
+| ID | User story | Priority |
+| --- | --- | --- |
+| [D1](https://github.com/raigonlab/ghost-art-house/issues/36) | As an administrator, I want to approve or reject submitted artworks with a reason, so that only suitable work goes to auction. | Must have |
+| [D2](https://github.com/raigonlab/ghost-art-house/issues/37) | As an administrator, I want to cancel an auction that breaks the rules, so that buyers are protected. | Should have |
+| [D3](https://github.com/raigonlab/ghost-art-house/issues/38) | As an administrator, I want to view all orders and their payment status, so that I can help with any problems. | Must have |
+| [D4](https://github.com/raigonlab/ghost-art-house/issues/39) | As an administrator, I want to deactivate an abusive account, so that the platform stays safe. | Should have |
 
 ## Planned Technologies
 
@@ -57,4 +123,4 @@ This is my Milestone Project 4 for the Code Institute Full Stack course. The pro
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and interface design, the architecture and business decisions, the review of every block of code and the manual testing.
-- **Claude's work:** proposing and explaining technical options, helping to plan the project and set up the project board, drafting this README, and generating the code under my direction. No code has been written yet.
+- **Claude's work:** proposing and explaining technical options, helping to plan the project and set up the project board, drafting this README and the user stories, and generating the code under my direction. No code has been written yet.
