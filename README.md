@@ -108,6 +108,132 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [D3](https://github.com/raigonlab/ghost-art-house/issues/38) | As an administrator, I want to view all orders and their payment status, so that I can help with any problems. | Must have |
 | [D4](https://github.com/raigonlab/ghost-art-house/issues/39) | As an administrator, I want to deactivate an abusive account, so that the platform stays safe. | Should have |
 
+## Data Schema
+
+The project uses Django's built-in `User` model and five custom models. The schema is planned and may be refined during development.
+
+```mermaid
+erDiagram
+    USER ||--o| ARTIST_PROFILE : activates
+    ARTIST_PROFILE ||--o{ ARTWORK : creates
+    ARTWORK ||--o{ AUCTION : "is offered in"
+    AUCTION ||--o{ BID : receives
+    USER ||--o{ BID : places
+    AUCTION ||--o| ORDER : "results in"
+    USER ||--o{ ORDER : buys
+
+    ARTIST_PROFILE {
+        int id PK
+        int user_id FK
+        string display_name
+        text bio
+        image portrait
+    }
+    ARTWORK {
+        int id PK
+        int artist_id FK
+        string title
+        text description
+        string medium
+        string dimensions
+        int year
+        image image
+        string alt_text
+        string status
+        text rejection_reason
+    }
+    AUCTION {
+        int id PK
+        int artwork_id FK
+        decimal starting_price
+        decimal buy_now_price
+        datetime starts_at
+        datetime ends_at
+        string status
+    }
+    BID {
+        int id PK
+        int auction_id FK
+        int bidder_id FK
+        decimal amount
+        datetime created_at
+    }
+    ORDER {
+        int id PK
+        int auction_id FK
+        int buyer_id FK
+        decimal amount
+        string status
+        datetime payment_due_at
+        datetime paid_at
+        string shipping_details
+        string stripe_payment_intent_id
+    }
+```
+
+### ArtistProfile
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `user` | OneToOneField to `User` | Protected from deletion |
+| `display_name` | CharField | Name shown to buyers |
+| `bio` | TextField | Optional |
+| `portrait` | Image | Optional, stored on Cloudinary |
+
+### Artwork
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `artist` | ForeignKey to `ArtistProfile` | Protected from deletion |
+| `title`, `medium`, `dimensions` | CharField | |
+| `description` | TextField | |
+| `year` | PositiveIntegerField | Validated range |
+| `image` | Image | Stored on Cloudinary |
+| `alt_text` | CharField | Describes the image for screen readers |
+| `status` | CharField (choices) | Pending, Approved or Rejected |
+| `rejection_reason` | TextField | Required when rejected |
+
+### Auction
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `artwork` | ForeignKey to `Artwork` | An artwork can be relisted, but has only one live auction at a time |
+| `starting_price` | DecimalField | Above zero |
+| `buy_now_price` | DecimalField | Optional, higher than the starting price |
+| `starts_at`, `ends_at` | DateTimeField | The end must be after the start |
+| `status` | CharField (choices) | Live, Ended or Cancelled |
+
+### Bid
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `auction` | ForeignKey to `Auction` | Protected: an auction with bids cannot be deleted |
+| `bidder` | ForeignKey to `User` | Protected from deletion |
+| `amount` | DecimalField | Unique within each auction |
+| `created_at` | DateTimeField | Set automatically |
+
+### Order
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `auction` | OneToOneField to `Auction` | Protected from deletion |
+| `buyer` | ForeignKey to `User` | Protected from deletion |
+| `amount` | DecimalField | Final price, fixed when the order is created |
+| `status` | CharField (choices) | Awaiting payment, Paid or Expired |
+| `payment_due_at` | DateTimeField | 48 hours after the auction ends or Buy Now is used |
+| `paid_at` | DateTimeField | Empty until Stripe confirms the payment |
+| Shipping details | Several fields | Name and address, completed at checkout |
+| `stripe_payment_intent_id` | CharField | Unique, links the order to its Stripe payment |
+
+### Design Decisions
+
+- **Prices and dates belong to the auction, not the artwork,** so the same artwork can be relisted on different terms.
+- **The winner is stored only in the order,** which is created when an auction ends with bids or Buy Now is used. This avoids duplicated data.
+- **The order keeps its own amount** because it acts as a receipt, which must never change.
+- **Money uses decimal fields,** because floating-point numbers cannot represent every amount exactly.
+- **Bids and orders are protected from deletion,** which keeps the auction history trustworthy.
+- **Editing an artwork in a live auction without bids cancels that auction,** after a warning, because the artwork goes back to review.
+
 ## Planned Technologies
 
 - Python and Django
@@ -123,4 +249,4 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and interface design, the architecture and business decisions, the review of every block of code and the manual testing.
-- **Claude's work:** proposing and explaining technical options, helping to plan the project and set up the project board, drafting this README and the user stories, and generating the code under my direction. No code has been written yet.
+- **Claude's work:** proposing and explaining technical options, helping to plan the project and set up the project board, drafting this README, the user stories and the data schema, and generating the code under my direction. No code has been written yet.
