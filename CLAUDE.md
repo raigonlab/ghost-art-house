@@ -43,6 +43,15 @@ Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the p
 
 **The project must be original.** Do not copy the structure of the Boutique Ado walkthrough (no shopping cart; the flow is auction → winner → payment for one specific artwork).
 
+### Design concept
+
+Extremely simple, clean and almost empty: the art is the interface. The home page opens with one short sentence, a Grid / Drift switch and the artworks.
+
+- **Grid:** evenly spaced. **Drift:** irregular and ethereal, but designed, not randomised on each visit.
+- Both layouts show the same artworks; the site remembers the choice. On mobile, Drift becomes one column with slight offsets.
+- Title, current price and time left are always visible, never only on hover.
+- nothing.tech is an inspiration for simplicity, not something to copy.
+
 ### Stack (fixed — do not add technologies without asking me)
 
 - Python + Django (Django templates, **no React**)
@@ -71,6 +80,11 @@ Data shared between apps is **referenced through relationships, never duplicated
 - **Simultaneous bids:** the auction is locked in the database during each bid (transaction with `select_for_update`), so that two bids placed at the same time cannot both be accepted.
 - **All price and bid validation happens on the server**, never trust JavaScript.
 - Closing an auction: since free hosting does not run background tasks, closing is checked when the page is requested — if the end time has passed, the auction is closed and the winner is set (highest bid). This logic lives in the **model** (e.g. a `close_if_ended()` method), not in the template.
+- Buy Now: the artist can set an optional price, higher than the starting price. It is available only until the first bid; whoever uses it ends the auction and becomes the winner. It uses the same lock as simultaneous bids.
+- Every bid is confirmed by the user before it counts.
+- While the winner has a payment pending, a notice at the top of every page shows the deadline and a "Pay now" button.
+- The artist sees the buyer's shipping details only for their own paid sales.
+- In the admin panel, bids and payments are read-only, and accounts are deactivated, not deleted.
 - One account for everyone: any user can bid; whoever wants to sell activates an `ArtistProfile`.
 - Curation: the admin approves or rejects (with a reason) each artwork; only approved artworks go to auction. An approved artwork that is edited goes back to `Pending`.
 - The winner has 48 hours to pay; after that the sale is cancelled and the artist can auction the artwork again.
