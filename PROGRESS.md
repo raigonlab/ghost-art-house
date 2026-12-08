@@ -34,9 +34,9 @@
 Target: Distinction.
 
 ### Open
-- Confirm the AI policy with the mentor before starting the code.
+- Confirm the AI policy with the mentor before starting the features, including whether comments in the code are needed (criteria, page 65).
 - Confirm with the mentor that the similarity to RaigonOS is acceptable.
-- Check the plan against the official criteria document.
+- Approve the adjustments found when checking the plan against the official criteria: data rules in models and business flow in views, checkout filled in with known details, progress indicators, main navigation menu first, and TESTING.md from the first feature.
 
 ### Next step
-- Start milestone 2, Accounts & Artworks.
+- Decide on the adjustments above, then start milestone 2, Accounts & Artworks, with registration and login (V4 and B1).
