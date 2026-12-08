@@ -128,6 +128,44 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [D3](https://github.com/raigonlab/ghost-art-house/issues/38) | As an administrator, I want to view all orders and their payment status, so that I can help with any problems. | Must have |
 | [D4](https://github.com/raigonlab/ghost-art-house/issues/39) | As an administrator, I want to deactivate an abusive account, so that the platform stays safe. | Should have |
 
+## Wireframes
+
+Low-fidelity wireframes define the order, size and spacing of the content before any visual styling.
+
+### Artwork
+
+| Mobile | Tablet | Desktop |
+| --- | --- | --- |
+| ![Artwork on mobile](documentation/wireframes/mobile/01-artwork.svg) | ![Artwork on tablet](documentation/wireframes/tablet/01-artwork.svg) | ![Artwork on desktop](documentation/wireframes/desktop/01-artwork.svg) |
+
+On mobile, the bid panel stays fixed at the bottom while scrolling:
+
+![Artwork on mobile, scrolled](documentation/wireframes/mobile/02-artwork-scrolled.svg)
+
+### Home (Drift)
+
+| Mobile | Tablet | Desktop |
+| --- | --- | --- |
+| ![Home (Drift) on mobile](documentation/wireframes/mobile/03-home-drift.svg) | ![Home (Drift) on tablet](documentation/wireframes/tablet/02-home-drift.svg) | ![Home (Drift) on desktop](documentation/wireframes/desktop/02-home-drift.svg) |
+
+### Auctions (Grid)
+
+| Mobile | Tablet | Desktop |
+| --- | --- | --- |
+| ![Auctions (Grid) on mobile](documentation/wireframes/mobile/04-auctions-grid.svg) | ![Auctions (Grid) on tablet](documentation/wireframes/tablet/03-auctions-grid.svg) | ![Auctions (Grid) on desktop](documentation/wireframes/desktop/03-auctions-grid.svg) |
+
+### Checkout
+
+| Mobile | Tablet | Desktop |
+| --- | --- | --- |
+| ![Checkout on mobile](documentation/wireframes/mobile/05-checkout.svg) | ![Checkout on tablet](documentation/wireframes/tablet/04-checkout.svg) | ![Checkout on desktop](documentation/wireframes/desktop/04-checkout.svg) |
+
+### Account
+
+| Mobile | Tablet | Desktop |
+| --- | --- | --- |
+| ![Account on mobile](documentation/wireframes/mobile/06-account.svg) | ![Account on tablet](documentation/wireframes/tablet/05-account.svg) | ![Account on desktop](documentation/wireframes/desktop/05-account.svg) |
+
 ## Data Schema
 
 The project uses Django's built-in `User` model and five custom models. The schema is planned and may be refined during development.
@@ -280,5 +318,5 @@ erDiagram
 
 This project is developed with Claude, an AI assistant by Anthropic.
 
-- **My work:** the idea and strategy, the UX and interface design, the architecture and business decisions, the review of every block of code and the manual testing.
-- **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories and the data schema, and generating the code under my direction. No code has been written yet.
+- **My work:** the idea and strategy, the UX and visual direction, the architecture and business decisions, the review of every block of code and the manual testing.
+- **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories, the data schema and the wireframes, and generating the code under my direction. No code has been written yet.
