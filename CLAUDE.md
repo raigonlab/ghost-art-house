@@ -83,7 +83,7 @@ Dados partilhados entre apps são **referenciados por relação, nunca duplicado
 
 ## Git e commits (critério M iii e M vii)
 
-- **Tu não fazes commits nem push.** Quando uma unidade de trabalho estiver pronta, propões-me a mensagem de commit e **sou eu que faço o commit**, com a minha assinatura.
+- **Tu fazes os commits, eu faço o push.** Antes de cada commit, explicas-me em poucas linhas o que entra. Os commits ficam no meu nome (a configuração do Git).
 - **Nunca** adicionar `Co-Authored-By`, "Generated with Claude" ou qualquer trailer nas mensagens.
 - Commits **pequenos e frequentes**: um commit por funcionalidade ou correção. Nunca commits gigantes.
 - Mensagens em inglês, no imperativo, descritivas. Prefixos:
@@ -117,7 +117,7 @@ Dados partilhados entre apps são **referenciados por relação, nunca duplicado
 - Nunca apagar ficheiros ou pastas sem me perguntar.
 - Nunca abrir, mostrar, editar ou copiar o `env.py` ou qualquer ficheiro de segredos.
 - Nunca correr migrações destrutivas, apagar a base de dados, fazer `flush` ou reset de migrações sem me perguntar.
-- Nunca correr `git commit`, `git push`, `git reset --hard`, `git rebase` ou forçar nada.
+- Nunca correr `git push`, `git reset --hard`, `git rebase` ou forçar nada.
 - Nunca instalar pacotes sem me dizer qual e porquê.
 
 ---
