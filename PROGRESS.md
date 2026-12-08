@@ -6,6 +6,7 @@
 - Project board, 7 milestones, MoSCoW labels and 6 issues created on GitHub.
 - Scope closed (issue 1).
 - Initial README.
+- 33 user stories written and added to the board (issue 2).
 
 ### Decisions
 1. The buyer receives the physical artwork and a purchase page with a certificate section. No download or PDF.
@@ -15,6 +16,8 @@
 5. No automatic payouts to the artist; the artwork is shown as `Sold`.
 6. Django's built-in login. Password recovery by email is a `could-have`.
 7. Stripe Payment Element on our page, with a webhook.
+8. Optional Buy Now price, available only until the first bid.
+9. Minimal design with two gallery layouts, Grid and Drift.
 
 Target: Distinction.
 
@@ -23,4 +26,4 @@ Target: Distinction.
 - Check the plan against the official criteria document.
 
 ### Next step
-- Write the user stories (issue 2).
+- Design the database schema (issue 3).
