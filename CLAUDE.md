@@ -47,10 +47,15 @@ Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the p
 
 Extremely simple, clean and almost empty: the art is the interface. The home page opens with one short sentence, a Grid / Drift switch and the artworks.
 
-- **Grid:** evenly spaced. **Drift:** irregular and ethereal, but designed, not randomised on each visit.
+- **Drift** is the default on the home page (6 to 8 artworks); **Grid** is the default on the full auction list. The switch is available on both.
+- **Grid:** evenly spaced. **Drift:** a still composition in different sizes on an invisible grid, like paintings on a wall; never randomised or moving.
+- **The ghost:** in the gallery, a sold artwork becomes an empty outline with its caption (title, "Sold" and final price). The image stays on the artwork page.
+- Ethereal in the gallery, clean on the artwork page, rigorous in bidding and checkout.
+- Neutral interface: colour comes from the art.
 - Both layouts show the same artworks; the site remembers the choice. On mobile, Drift becomes one column with slight offsets.
 - Title, current price and time left are always visible, never only on hover.
-- nothing.tech is an inspiration for simplicity, not something to copy.
+- nothing.tech is an inspiration for simplicity, not something to copy: no dot-matrix type or icons, visible dot grid, clock or names such as "EAR (A)".
+- RaigonOS already has a moving exhibition with a Grid option: do not reuse its code or motion.
 
 ### Stack (fixed — do not add technologies without asking me)
 
@@ -79,6 +84,7 @@ Data shared between apps is **referenced through relationships, never duplicated
 - A bid must be higher than the current bid (and the starting price) and is only accepted before the end time. Artists do not bid on their own artworks.
 - **Simultaneous bids:** the auction is locked in the database during each bid (transaction with `select_for_update`), so that two bids placed at the same time cannot both be accepted.
 - **All price and bid validation happens on the server**, never trust JavaScript.
+- Editing an artwork in a live auction without bids warns the artist and, if confirmed, cancels the auction.
 - Closing an auction: since free hosting does not run background tasks, closing is checked when the page is requested — if the end time has passed, the auction is closed and the winner is set (highest bid). This logic lives in the **model** (e.g. a `close_if_ended()` method), not in the template.
 - Buy Now: the artist can set an optional price, higher than the starting price. It is available only until the first bid; whoever uses it ends the auction and becomes the winner. It uses the same lock as simultaneous bids.
 - Every bid is confirmed by the user before it counts.
@@ -97,10 +103,12 @@ Data shared between apps is **referenced through relationships, never duplicated
 
 ## Git and commits (criteria M iii and M vii)
 
+The target is always Distinction, and the rigour of my previous project, [RaigonOS](https://github.com/raigonlab/raigonos), is the minimum: go beyond it with feature branches, tests before code, wireframes before templates, TESTING.md filled in with each feature, and no secret in any commit, not even Django's placeholder key.
+
 - **You make the commits, I do the push.** Before each commit, explain to me in a few lines what goes into it. Commits are in my name (the Git configuration).
 - **Never** add `Co-Authored-By`, "Generated with Claude" or any trailer to the messages.
 - **Small, frequent** commits: one commit per feature or fix. Never giant commits.
-- Messages in English, imperative and descriptive. Prefixes:
+- Messages in English, imperative and descriptive. Subject up to 72 characters, with the issue number when there is one; the body explains why. Prefixes:
   - `test:` new test (failing)
   - `feat:` feature
   - `fix:` correction
@@ -123,7 +131,7 @@ Data shared between apps is **referenced through relationships, never duplicated
 - `@login_required` (or `LoginRequiredMixin`) on everything that needs a session.
 - Ownership check in all edit/delete views (a user never changes another user's data).
 - Login and registration pages only accessible to anonymous users.
-- Settings organised by environment (development/production); `requirements.txt` always up to date.
+- Settings organised by environment (development/production); `Procfile` and `requirements.txt` always up to date.
 - If you ever see an exposed secret, **stop and warn me** before anything else.
 
 ### Dangerous commands — always ask for authorisation
