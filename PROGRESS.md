@@ -10,6 +10,7 @@
 - Data schema designed and documented (issue 3).
 - 16 wireframes for mobile, tablet and desktop (issue 4), to be refined in Figma.
 - Django project set up with five apps, separate development and production settings, and PostgreSQL on Neon (issue 5).
+- First version live at https://ghost-art-house.onrender.com (issue 6). Milestone 1 complete, four days early.
 - Market research and design concept added to the README.
 
 ### Decisions
@@ -28,6 +29,7 @@
 13. RaigonOS is the minimum standard for commits and documentation.
 14. Optional framing, chosen at checkout and not part of the bid (stories A10 and B12).
 15. Site on Render and PostgreSQL on Neon, because Render's free database expires.
+16. Separate Neon branches for development and production.
 
 Target: Distinction.
 
@@ -37,4 +39,4 @@ Target: Distinction.
 - Check the plan against the official criteria document.
 
 ### Next step
-- Deploy the initial version to Render (issue 6).
+- Start milestone 2, Accounts & Artworks.
