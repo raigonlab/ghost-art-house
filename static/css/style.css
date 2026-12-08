@@ -1,0 +1,23 @@
+/* Colours: neutral, so that colour comes from the art */
+:root {
+    --background: #f7f7f7;
+    --ink: #111111;
+}
+
+/* Page */
+body {
+    margin: 0;
+    background-color: var(--background);
+    color: var(--ink);
+    font-family: Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+main {
+    padding: 3rem 1.5rem;
+}
+
+h1 {
+    margin: 0 0 1rem;
+    line-height: 1.2;
+}
