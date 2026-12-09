@@ -1,8 +1,11 @@
 """Forms for the accounts app."""
 
+from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
+
+from .models import ArtistProfile
 
 User = get_user_model()
 
@@ -52,3 +55,15 @@ class RegisterForm(UserCreationForm):
             # Neutral wording: it does not confirm who owns the address
             raise ValidationError('Use a different email address.')
         return email
+
+
+class ArtistProfileForm(forms.ModelForm):
+    """The details an artist shows to buyers."""
+
+    class Meta:
+        model = ArtistProfile
+        fields = ('display_name', 'bio')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        add_bootstrap_classes(self, {'display_name': 'name', 'bio': 'off'})

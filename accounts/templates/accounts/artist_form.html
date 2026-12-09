@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Artist profile{% else %}Become an artist{% endif %} | Ghost Art House{% endblock %}
+
+{% block content %}
+<section class="account-form" aria-labelledby="artist-heading">
+    {% if object %}
+        <h1 id="artist-heading">Artist profile</h1>
+        <p>This is how buyers will see you next to your artworks.</p>
+    {% else %}
+        <h1 id="artist-heading">Become an artist</h1>
+        <p>Activate your artist profile to submit artworks for auction. You keep the same account to bid.</p>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'accounts/includes/form_fields.html' %}
+        <button type="submit" class="btn btn-dark">{% if object %}Save changes{% else %}Activate profile{% endif %}</button>
+    </form>
+</section>
+{% endblock %}

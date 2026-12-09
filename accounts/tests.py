@@ -1,8 +1,11 @@
-"""Tests for the accounts app: logging in and out."""
+"""Tests for the accounts app: accounts, login and artist profiles."""
 
 from django.contrib.auth import get_user_model
+from django.db.models import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
+
+from .models import ArtistProfile
 
 User = get_user_model()
 
@@ -160,3 +163,155 @@ class RegisterTests(TestCase):
             f'<a class="nav-link" href="{self.url}">Register</a>',
             html=True,
         )
+
+
+class ArtistProfileModelTests(TestCase):
+    """An artist profile extends one user account."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD
+        )
+        self.profile = ArtistProfile.objects.create(
+            user=self.user, display_name='Rai Viana', bio='Painter.'
+        )
+
+    def test_profile_is_shown_by_its_display_name(self):
+        self.assertEqual(str(self.profile), 'Rai Viana')
+
+    def test_user_reaches_their_profile(self):
+        self.assertEqual(self.user.artist_profile, self.profile)
+
+    def test_user_with_profile_cannot_be_deleted(self):
+        # Accounts are deactivated, never deleted, so sales history survives
+        with self.assertRaises(ProtectedError):
+            self.user.delete()
+
+
+class BecomeArtistTests(TestCase):
+    """Any logged-in user can activate an artist profile."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD
+        )
+        self.url = reverse('accounts:become_artist')
+
+    def test_visitor_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_logged_in_user_sees_the_form(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'accounts/artist_form.html')
+
+    def test_valid_details_activate_profile_for_this_user(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.post(
+            self.url, {'display_name': 'Rai Viana', 'bio': 'Painter.'},
+            follow=True,
+        )
+        self.assertRedirects(response, reverse('home:index'))
+        self.assertEqual(self.user.artist_profile.display_name, 'Rai Viana')
+        self.assertContains(response, 'Your artist profile is active.')
+
+    def test_display_name_is_required(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.post(self.url, {'display_name': ''})
+        self.assertFormError(
+            response.context['form'], 'display_name',
+            'This field is required.',
+        )
+        self.assertFalse(ArtistProfile.objects.exists())
+
+    def test_existing_artist_is_sent_to_edit_page(self):
+        ArtistProfile.objects.create(user=self.user, display_name='Rai')
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse('accounts:edit_artist_profile'))
+
+
+class EditArtistProfileTests(TestCase):
+    """An artist can edit their own profile, and only their own."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD
+        )
+        self.profile = ArtistProfile.objects.create(
+            user=self.user, display_name='Rai Viana', bio='Painter.'
+        )
+        self.url = reverse('accounts:edit_artist_profile')
+
+    def test_visitor_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_user_without_profile_is_sent_to_activate_one(self):
+        User.objects.create_user(username='buyer', password=PASSWORD)
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse('accounts:become_artist'))
+
+    def test_artist_sees_form_with_current_details(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'accounts/artist_form.html')
+        self.assertContains(response, 'value="Rai Viana"')
+
+    def test_artist_updates_own_profile(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.post(
+            self.url,
+            {'display_name': 'Rai V.', 'bio': 'Painter and UX designer.'},
+            follow=True,
+        )
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.display_name, 'Rai V.')
+        self.assertContains(response, 'Your artist profile is updated.')
+
+    def test_edit_never_changes_another_artists_profile(self):
+        other = User.objects.create_user(username='other', password=PASSWORD)
+        other_profile = ArtistProfile.objects.create(
+            user=other, display_name='Other Artist'
+        )
+        self.client.login(username=USERNAME, password=PASSWORD)
+        self.client.post(self.url, {'display_name': 'Changed', 'bio': ''})
+        other_profile.refresh_from_db()
+        self.assertEqual(other_profile.display_name, 'Other Artist')
+
+
+class ArtistMenuTests(TestCase):
+    """The menu leads users to activate or edit their artist profile."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD
+        )
+        self.client.login(username=USERNAME, password=PASSWORD)
+
+    def test_user_without_profile_sees_become_an_artist(self):
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(
+            response,
+            f'<a class="nav-link" href="{reverse("accounts:become_artist")}">'
+            'Become an artist</a>',
+            html=True,
+        )
+
+    def test_artist_sees_link_to_their_profile(self):
+        ArtistProfile.objects.create(user=self.user, display_name='Rai')
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(
+            response,
+            '<a class="nav-link" href="'
+            f'{reverse("accounts:edit_artist_profile")}">Artist profile</a>',
+            html=True,
+        )
+        self.assertNotContains(response, 'Become an artist')

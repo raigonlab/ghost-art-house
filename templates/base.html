@@ -31,6 +31,13 @@
                     <ul class="navbar-nav ms-auto">
                         {% if user.is_authenticated %}
                             <li class="nav-item">
+                                {% if user.artist_profile %}
+                                    <a class="nav-link" href="{% url 'accounts:edit_artist_profile' %}"{% if request.resolver_match.view_name == 'accounts:edit_artist_profile' %} aria-current="page"{% endif %}>Artist profile</a>
+                                {% else %}
+                                    <a class="nav-link" href="{% url 'accounts:become_artist' %}"{% if request.resolver_match.view_name == 'accounts:become_artist' %} aria-current="page"{% endif %}>Become an artist</a>
+                                {% endif %}
+                            </li>
+                            <li class="nav-item">
                                 <!-- Logout changes data, so it is a POST form, never a link -->
                                 <form method="post" action="{% url 'accounts:logout' %}">
                                     {% csrf_token %}
