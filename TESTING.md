@@ -120,10 +120,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_list_offers_edit_and_delete_for_each_artwork` | The artist's list links to edit and delete each artwork | #18 |
 | artworks | `test_rejecting_without_a_reason_is_invalid` | The model refuses a rejection without a reason | #36 |
 | artworks | `test_rejecting_with_a_reason_is_valid` | A rejection with a reason is valid | #36 |
+| artworks | `test_saving_any_other_status_clears_the_reason` | Saved with any status but Rejected, an artwork keeps no reason | #36 |
 | artworks | `test_approving_clears_an_old_rejection_reason` | Approving clears an old rejection reason | #36 |
 | artworks | `test_curator_sees_the_artwork_image` | The curator sees the artwork's image in the admin panel | #36 |
 | artworks | `test_curator_approves_an_artwork` | The curator can approve an artwork | #36 |
 | artworks | `test_rejecting_without_a_reason_shows_an_error` | Rejecting without a reason shows an error and changes nothing | #36 |
+| artworks | `test_approving_a_rejected_artwork_clears_its_reason` | Approving a rejected artwork in the admin panel clears its reason | #36 |
 | artworks | `test_curator_rejects_with_a_reason` | The curator can reject an artwork with a reason | #36 |
 | artworks | `test_curator_cannot_change_the_artists_details` | The artist's details are read-only to the curator | #36 |
 | artworks | `test_artworks_cannot_be_added_in_the_admin` | Artworks cannot be created in the admin panel | #36 |
@@ -132,7 +134,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 98 tests, all passing.
+Result: 100 tests, all passing.
 
 The two "locked" tests stand in for the bid rule: they make the model report that an artwork cannot change and check that both views refuse. When bids exist in milestone 3, a test with a real bid joins them.
 
@@ -301,4 +303,7 @@ Each main page is checked on mobile, tablet and desktop widths, and in Chrome, F
 
 Bugs found while testing are recorded here, with their cause and fix.
 
-None found so far.
+| Bug | Cause | Fix |
+| --- | --- | --- |
+| An approved artwork kept its old rejection reason in the database, although the page hid it | The admin form saves whatever is in the reason field, and only the bulk action cleared it | The model clears the reason on every save unless the status is Rejected, whatever page or action saves it; covered by two tests |
+| The curation list did not show waiting artworks first | The admin changelist applies its own ordering on top of the query | The ordering moved to the admin's `get_ordering`, covered by a test |
