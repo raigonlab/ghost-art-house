@@ -509,6 +509,17 @@ class CurationRulesTests(TestCase):
         self.artwork.rejection_reason = 'The photo is out of focus.'
         self.artwork.full_clean()
 
+    def test_saving_any_other_status_clears_the_reason(self):
+        self.artwork.status = Artwork.Status.REJECTED
+        self.artwork.rejection_reason = 'The photo is out of focus.'
+        self.artwork.save()
+        for status in (Artwork.Status.APPROVED, Artwork.Status.PENDING):
+            self.artwork.status = status
+            self.artwork.rejection_reason = 'Left over from before.'
+            self.artwork.save()
+            self.artwork.refresh_from_db()
+            self.assertEqual(self.artwork.rejection_reason, '')
+
     def test_approving_clears_an_old_rejection_reason(self):
         self.artwork.rejection_reason = 'The photo is out of focus.'
         self.artwork.approve()
@@ -547,6 +558,12 @@ class CurationAdminTests(TestCase):
         self.assertContains(response, 'Give a reason when rejecting')
         self.artwork.refresh_from_db()
         self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
+
+    def test_approving_a_rejected_artwork_clears_its_reason(self):
+        self.decide('rejected', 'The photo is out of focus.')
+        self.decide('approved', 'The photo is out of focus.')
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.rejection_reason, '')
 
     def test_curator_rejects_with_a_reason(self):
         self.decide('rejected', 'The photo is out of focus.')
