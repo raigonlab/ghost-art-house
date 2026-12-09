@@ -101,10 +101,29 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_image_has_its_description_as_alt_text` | Each image uses the artist's description as alternative text | #19 |
 | artworks | `test_empty_list_invites_a_first_submission` | An empty list invites the artist to submit a first artwork | #19 |
 | artworks | `test_artist_sees_my_artworks_link_in_menu` | Artists see "My artworks" in the menu | #19 |
+| artworks | `test_artwork_without_bids_can_be_changed` | An artwork without bids can be edited or deleted (the bid rule joins in milestone 3) | #18 |
+| artworks | `test_marking_for_review_resets_status_and_reason` | Marking for review sets Pending and clears the rejection reason | #18 |
+| artworks | `test_visitor_is_sent_to_login` (edit) | Visitors are sent to log in before editing | #18 |
+| artworks | `test_another_artist_gets_not_found` (edit) | Another artist gets "not found" and cannot change the artwork | #18 |
+| artworks | `test_owner_sees_form_with_current_details` | The owner sees the edit form with the current details | #18 |
+| artworks | `test_owner_saves_changes_and_returns_to_list` | Saved changes return the owner to their list with a message | #18 |
+| artworks | `test_edited_approved_artwork_goes_back_to_review` | An edited approved artwork goes back to Pending | #18 |
+| artworks | `test_status_sent_by_the_browser_is_ignored` (edit) | A status sent by the browser is ignored when editing | #18 |
+| artworks | `test_image_is_kept_when_no_new_one_is_chosen` | The image stays when no new file is chosen | #18 |
+| artworks | `test_new_image_replaces_and_removes_the_old_one` | A new image replaces the old one, which is removed from storage | #18 |
+| artworks | `test_locked_artwork_cannot_be_edited` | When the model says an artwork cannot change, editing is refused with a message | #18 |
+| artworks | `test_visitor_is_sent_to_login` (delete) | Visitors are sent to log in before deleting | #18 |
+| artworks | `test_owner_is_asked_to_confirm_first` | Deleting first shows a confirmation page and deletes nothing | #18 |
+| artworks | `test_confirming_deletes_artwork_and_its_image` | Confirming deletes the artwork and its image, with a message | #18 |
+| artworks | `test_another_artist_gets_not_found` (delete) | Another artist gets "not found" and cannot delete the artwork | #18 |
+| artworks | `test_locked_artwork_cannot_be_deleted` | When the model says an artwork cannot change, deleting is refused | #18 |
+| artworks | `test_list_offers_edit_and_delete_for_each_artwork` | The artist's list links to edit and delete each artwork | #18 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 70 tests, all passing.
+Result: 87 tests, all passing.
+
+The two "locked" tests stand in for the bid rule: they make the model report that an artwork cannot change and check that both views refuse. When bids exist in milestone 3, a test with a real bid joins them.
 
 Uploads in the artwork tests are kept in memory, so the tests never send files to Cloudinary.
 
@@ -210,6 +229,22 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Open the list as an artist with no artworks | "You have not submitted any artworks yet." with a link to submit | Pass |
 | Open the list in mobile view | Each image sits beside its details and nothing overflows | Pass |
 
+### Edit or delete an artwork (#18)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open "My artworks" | Each artwork has "Edit" and "Delete" | Pass |
+| Edit an approved artwork | The form is filled in and shows the current image | Pass |
+| Change the title and save without a new image | Back on the list with "Your changes were saved. The artwork will be reviewed again."; the title changed, the image stayed and the status is Pending review | Pass |
+| Edit and replace the image | The new image shows; the old one is gone from the Cloudinary folder | Pass |
+| Edit, then choose "Cancel" | Back on the list with nothing changed | Pass |
+| Choose "Delete" | A confirmation page with the image and "This cannot be undone."; nothing is deleted yet | Pass |
+| Choose "Keep it" | Back on the list; the artwork is still there | Pass |
+| Confirm "Delete artwork" | Back on the list with a message; the image is gone from Cloudinary | Pass |
+| Open another artist's edit address while logged in as a different artist | "Not found" page | Pass |
+| Move through the list with Tab | Edit and Delete links receive a visible focus outline | Pass |
+| Open the edit and delete pages in mobile view | Both pages fit the screen | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -221,6 +256,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | A1: Activate and edit an artist profile (#16) | Any logged-in user can activate an artist profile; an artist can edit only their own profile | Automated tests above, including one proving another artist's profile never changes, and manual tests in the browser | Pass |
 | A2: Submit an artwork (#17) | Only users with an artist profile can submit; a valid submission is saved as Pending; missing or invalid details show a clear error | Automated tests above and manual tests in the browser | Pass |
 | A4: See artwork review status (#19) | The artist sees the status of each of their artworks; a rejected artwork shows the reason | Automated tests above, including one proving other artists' artworks are never listed, and manual tests in the browser | Pass |
+| A3: Edit or delete an artwork without bids (#18) | Only own artworks; deleting asks for confirmation; an edited approved artwork goes back to Pending. The bid rule is prepared in the model and completed in milestone 3 | Automated tests above and manual tests in the browser | Pass (bid rule pending milestone 3) |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
