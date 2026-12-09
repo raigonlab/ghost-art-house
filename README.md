@@ -315,6 +315,10 @@ erDiagram
 - Render for deployment
 - Git and GitHub
 
+## Testing
+
+Automated and manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md).
+
 ## Deployment
 
 The site is live at [ghost-art-house.onrender.com](https://ghost-art-house.onrender.com). It uses free hosting, so the first visit after a quiet period can take about a minute.
