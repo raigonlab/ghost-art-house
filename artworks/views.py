@@ -2,11 +2,18 @@
 
 from django.contrib import messages
 from django.shortcuts import redirect
-from django.views.generic import CreateView, ListView
+from django.urls import reverse_lazy
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    ListView,
+    UpdateView,
+)
 
 from accounts.mixins import ArtistRequiredMixin
 
 from .forms import ArtworkForm
+from .models import Artwork
 
 
 class SubmitArtworkView(ArtistRequiredMixin, CreateView):
@@ -35,3 +42,69 @@ class MyArtworksView(ArtistRequiredMixin, ListView):
     def get_queryset(self):
         # Only this artist's artworks: the filter comes from the session
         return self.request.user.artist_profile.artworks.all()
+
+
+class OwnArtworkMixin(ArtistRequiredMixin):
+    """
+    Limits a view to the logged-in artist's own artworks, and only while
+    they may still change. Another artist's artwork is simply not found,
+    so the site never confirms that it exists.
+    """
+
+    def get_queryset(self):
+        return self.request.user.artist_profile.artworks.all()
+
+    def get(self, request, *args, **kwargs):
+        return self.refuse_if_locked() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self.refuse_if_locked() or super().post(
+            request, *args, **kwargs
+        )
+
+    def refuse_if_locked(self):
+        """Redirect with a message when the model says it cannot change."""
+        if not self.get_object().can_be_changed():
+            messages.error(
+                self.request,
+                'This artwork has bids and can no longer be changed.',
+            )
+            return redirect('artworks:mine')
+        return None
+
+
+class EditArtworkView(OwnArtworkMixin, UpdateView):
+    """The artist edits their artwork, which then goes back to review."""
+
+    form_class = ArtworkForm
+    template_name = 'artworks/artwork_form.html'
+
+    def form_valid(self, form):
+        # Read the stored image first, so it can be removed if replaced
+        old_image = Artwork.objects.get(pk=self.object.pk).image
+        artwork = form.save(commit=False)
+        artwork.mark_for_review()
+        artwork.save()
+        if 'image' in form.changed_data:
+            old_image.delete(save=False)
+        messages.success(
+            self.request,
+            'Your changes were saved. The artwork will be reviewed again.',
+        )
+        return redirect('artworks:mine')
+
+
+class DeleteArtworkView(OwnArtworkMixin, DeleteView):
+    """The artist confirms, then the artwork and its image are deleted."""
+
+    template_name = 'artworks/artwork_confirm_delete.html'
+    success_url = reverse_lazy('artworks:mine')
+
+    def form_valid(self, form):
+        image = self.object.image
+        title = self.object.title
+        response = super().form_valid(form)
+        # Also removes the file from Cloudinary, so no orphan images remain
+        image.delete(save=False)
+        messages.success(self.request, f'“{title}” was deleted.')
+        return response

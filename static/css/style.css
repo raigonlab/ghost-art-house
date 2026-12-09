@@ -162,3 +162,28 @@ h1 {
 .rejection-reason {
     margin: 0.5rem 0 0;
 }
+
+/* Edit and delete links under each artwork in the artist's list */
+.artwork-actions {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0.75rem 0 0;
+}
+
+.artwork-actions a {
+    color: var(--ink);
+}
+
+/* Current image on the edit page, and the preview before deleting */
+.current-image img,
+.delete-preview {
+    max-width: 12rem;
+    max-height: 12rem;
+    margin-bottom: 1rem;
+    object-fit: contain;
+}
+
+.current-image figcaption {
+    color: #555555;
+    font-size: 0.875rem;
+}
