@@ -342,6 +342,8 @@ class ArtworkReviewRulesTests(TestCase):
 
     def test_marking_for_review_resets_status_and_reason(self):
         self.artwork.mark_for_review()
+        self.artwork.save()
+        self.artwork.refresh_from_db()
         self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
         self.assertEqual(self.artwork.rejection_reason, '')
 
@@ -521,8 +523,12 @@ class CurationRulesTests(TestCase):
             self.assertEqual(self.artwork.rejection_reason, '')
 
     def test_approving_clears_an_old_rejection_reason(self):
+        self.artwork.status = Artwork.Status.REJECTED
         self.artwork.rejection_reason = 'The photo is out of focus.'
+        self.artwork.save()
         self.artwork.approve()
+        self.artwork.save()
+        self.artwork.refresh_from_db()
         self.assertEqual(self.artwork.status, Artwork.Status.APPROVED)
         self.assertEqual(self.artwork.rejection_reason, '')
 

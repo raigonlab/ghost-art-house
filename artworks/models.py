@@ -124,15 +124,20 @@ class Artwork(models.Model):
         """
         return True
 
+    def save(self, *args, **kwargs):
+        # A reason belongs only to a rejection: any other status drops it,
+        # whichever page or action saves the artwork
+        if self.status != self.Status.REJECTED:
+            self.rejection_reason = ''
+        super().save(*args, **kwargs)
+
     def approve(self):
-        """Approve the artwork for auction; an old reason no longer applies."""
+        """Approve the artwork for auction."""
         self.status = self.Status.APPROVED
-        self.rejection_reason = ''
 
     def mark_for_review(self):
         """An edited artwork is reviewed again before it can go to auction."""
         self.status = self.Status.PENDING
-        self.rejection_reason = ''
 
     @property
     def size_label(self):
