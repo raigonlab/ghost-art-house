@@ -30,13 +30,18 @@
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="navbar-nav ms-auto">
                         {% if user.is_authenticated %}
-                            <li class="nav-item">
-                                {% if user.artist_profile %}
+                            {% if user.artist_profile %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'artworks:submit' %}"{% if request.resolver_match.view_name == 'artworks:submit' %} aria-current="page"{% endif %}>Sell</a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" href="{% url 'accounts:edit_artist_profile' %}"{% if request.resolver_match.view_name == 'accounts:edit_artist_profile' %} aria-current="page"{% endif %}>Artist profile</a>
-                                {% else %}
+                                </li>
+                            {% else %}
+                                <li class="nav-item">
                                     <a class="nav-link" href="{% url 'accounts:become_artist' %}"{% if request.resolver_match.view_name == 'accounts:become_artist' %} aria-current="page"{% endif %}>Become an artist</a>
-                                {% endif %}
-                            </li>
+                                </li>
+                            {% endif %}
                             <li class="nav-item">
                                 <!-- Logout changes data, so it is a POST form, never a link -->
                                 <form method="post" action="{% url 'accounts:logout' %}">
@@ -77,5 +82,6 @@
     <!-- Bootstrap's JavaScript (collapsing menu, closing alerts), from its official CDN:
          https://getbootstrap.com/docs/5.3/getting-started/introduction/ -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="{% static 'js/processing.js' %}"></script>
 </body>
 </html>

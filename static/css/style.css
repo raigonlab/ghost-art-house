@@ -80,6 +80,11 @@ h1 {
     max-width: 24rem;
 }
 
+/* Artwork form: wider, for longer descriptions */
+.artwork-form {
+    max-width: 36rem;
+}
+
 .form-error {
     margin: 0.25rem 0 0;
     color: #a4161a;

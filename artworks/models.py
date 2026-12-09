@@ -1,3 +1,108 @@
-from django.db import models
+"""Models for the artworks app."""
 
-# Create your models here.
+from django.core.exceptions import ValidationError
+from django.core.validators import (
+    FileExtensionValidator,
+    MaxValueValidator,
+    MinValueValidator,
+)
+from django.db import models
+from django.utils import timezone
+
+from accounts.models import ArtistProfile
+
+MAX_IMAGE_MB = 10
+IMAGE_FORMATS = ['jpg', 'jpeg', 'png', 'webp']
+
+
+def validate_image_size(image):
+    """Refuse images over the size limit, to protect the storage quota."""
+    if image.size > MAX_IMAGE_MB * 1024 * 1024:
+        raise ValidationError(
+            f'The image must be {MAX_IMAGE_MB} MB or smaller.'
+        )
+
+
+def validate_year_not_in_future(year):
+    """An artwork cannot have been made after the current year."""
+    if year > timezone.now().year:
+        raise ValidationError('The year cannot be in the future.')
+
+
+class Artwork(models.Model):
+    """One physical artwork submitted by an artist for review."""
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending'
+        APPROVED = 'approved', 'Approved'
+        REJECTED = 'rejected', 'Rejected'
+
+    # PROTECT: an artwork always keeps its author
+    artist = models.ForeignKey(
+        ArtistProfile, on_delete=models.PROTECT, related_name='artworks'
+    )
+    title = models.CharField(max_length=120)
+    medium = models.CharField(
+        max_length=120, help_text='For example: oil on canvas.'
+    )
+    dimensions = models.CharField(
+        max_length=60, help_text='For example: 60 x 80 cm.'
+    )
+    year = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1900), validate_year_not_in_future]
+    )
+    description = models.TextField(max_length=3000)
+    image = models.ImageField(
+        upload_to='ghost-art-house/artworks/',
+        validators=[
+            FileExtensionValidator(IMAGE_FORMATS),
+            validate_image_size,
+        ],
+        help_text=f'JPG, PNG or WebP, up to {MAX_IMAGE_MB} MB.',
+    )
+    alt_text = models.CharField(
+        'Image description',
+        max_length=250,
+        help_text='Describe what the image shows, for people who use '
+                  'screen readers.',
+    )
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.PENDING
+    )
+    rejection_reason = models.TextField(blank=True)
+    dispatch_days = models.PositiveSmallIntegerField(
+        'Days to dispatch',
+        validators=[MinValueValidator(1), MaxValueValidator(60)],
+        help_text='Working days to send the unframed artwork after payment.',
+    )
+    framing_price = models.DecimalField(
+        max_digits=8, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(1)],
+        help_text='Optional. Price in euros for a frame.',
+    )
+    framing_days = models.PositiveSmallIntegerField(
+        'Extra days for framing',
+        null=True, blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(60)],
+        help_text='Optional. Extra working days needed to frame it.',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        """Framing is offered with both a price and a time, or not at all."""
+        has_price = self.framing_price is not None
+        has_days = self.framing_days is not None
+        if has_price and not has_days:
+            raise ValidationError(
+                {'framing_days': 'Add the extra days needed for framing.'}
+            )
+        if has_days and not has_price:
+            raise ValidationError(
+                {'framing_price': 'Add the price of framing.'}
+            )

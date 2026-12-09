@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit an artwork | Ghost Art House{% endblock %}
+
+{% block content %}
+<section class="artwork-form" aria-labelledby="artwork-heading">
+    <h1 id="artwork-heading">Submit an artwork</h1>
+    <p>Your artwork is reviewed before it can go to auction. You can edit it while it waits.</p>
+
+    <!-- enctype is required to send an image file -->
+    <form method="post" enctype="multipart/form-data" novalidate data-processing-form>
+        {% csrf_token %}
+        {% include 'accounts/includes/form_fields.html' %}
+        <button type="submit" class="btn btn-dark" data-processing-text="Uploading…">Submit for review</button>
+    </form>
+</section>
+{% endblock %}
