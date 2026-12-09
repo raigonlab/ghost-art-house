@@ -9,7 +9,17 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-    <main>
+    <!-- Lets keyboard users jump past the menu (WCAG 2.4.1) -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- Main navigation: shared by every page through this template -->
+    <header class="site-header">
+        <nav aria-label="Main">
+            <a class="site-name" href="{% url 'home:index' %}"{% if request.resolver_match.view_name == 'home:index' %} aria-current="page"{% endif %}>Ghost Art House</a>
+        </nav>
+    </header>
+
+    <main id="main-content">
         {% block content %}{% endblock %}
     </main>
 </body>

@@ -17,3 +17,30 @@ class HomePageTests(SimpleTestCase):
         self.assertContains(
             response, 'Original art by emerging artists, sold at auction.'
         )
+
+
+class NavigationTests(SimpleTestCase):
+    """The main navigation lives in the base template, on every page."""
+
+    def test_page_has_labelled_main_navigation(self):
+        response = self.client.get('/')
+        self.assertContains(response, '<nav aria-label="Main"')
+
+    def test_site_name_links_home_and_marks_current_page(self):
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            '<a class="site-name" href="/" aria-current="page">'
+            'Ghost Art House</a>',
+            html=True,
+        )
+
+    def test_skip_link_jumps_to_main_content(self):
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            '<a class="skip-link" href="#main-content">'
+            'Skip to main content</a>',
+            html=True,
+        )
+        self.assertContains(response, '<main id="main-content"')
