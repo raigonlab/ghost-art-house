@@ -36,8 +36,18 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_page_has_labelled_main_navigation` | Every page has a main navigation landmark with an accessible label | #42 |
 | home | `test_site_name_links_home_and_marks_current_page` | The site name links home and is marked as the current page there | #42 |
 | home | `test_skip_link_jumps_to_main_content` | A skip link leads to the main content, for keyboard users | #42 |
+| accounts | `test_login_page_loads_for_visitors` | Visitors can open the login page | #25 |
+| accounts | `test_logged_in_user_is_sent_away_from_login_page` | Logged-in users are redirected away from the login page | #25 |
+| accounts | `test_valid_login_signs_in_and_confirms` | Correct details log the user in, redirect home and confirm with a message | #25 |
+| accounts | `test_wrong_password_shows_error_without_signing_in` | Wrong details show one generic error that never reveals which accounts exist | #25 |
+| accounts | `test_logout_signs_out_and_confirms` | Logging out ends the session and confirms with a message | #25 |
+| accounts | `test_logout_refuses_get_requests` | Logout accepts POST only, so a link or image elsewhere cannot log anyone out | #25 |
+| accounts | `test_visitor_sees_log_in_link` | Visitors see "Log in" in the menu | #25 |
+| accounts | `test_logged_in_user_sees_log_out_button_in_a_form` | Logged-in users see "Log out" as a button inside a POST form | #25 |
 
-Result: 5 tests, all passing.
+Result: 13 tests, all passing.
+
+Tests that use the database run on a temporary test database, which Django creates before the tests and destroys afterwards. Development and production data are never touched.
 
 ## Manual Tests
 
@@ -51,6 +61,19 @@ Result: 5 tests, all passing.
 | Press Tab again from the top | The site name shows a visible focus outline | Pass |
 | Open the page in mobile view (browser developer tools) | The header fits the screen and nothing overflows | Pass |
 
+### Log in and log out (#25)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Click "Log in" in the menu | The login page opens and "Log in" is marked as the current page | Pass |
+| Submit a wrong password | A red message says "Please enter a correct username and password", without saying which one was wrong | Pass |
+| Submit the correct username and password | Back on the home page with "You are logged in."; the menu shows "Log out" | Pass |
+| Open the login address while logged in | Redirected to the home page | Pass |
+| Click the close button on a message | The message closes | Pass |
+| Click "Log out" | Back on the home page with "You are logged out."; the menu shows "Log in" | Pass |
+| Move through the page with Tab only | Every link and button receives a visible focus outline | Pass |
+| Open the page in mobile view | The menu collapses behind a toggle button that opens and closes it | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -58,6 +81,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | User story | Acceptance criteria | How it was verified | Result |
 | --- | --- | --- | --- |
 | Main navigation menu (#42), first version | Labelled navigation on every page; site name links home with the current page marked; keyboard access with visible focus | Automated tests above and manual tests in the browser | Pass |
+| B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
 
