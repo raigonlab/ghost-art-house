@@ -406,6 +406,13 @@ Python 3.12 and a Neon database are required.
 
 5. Open `http://127.0.0.1:8000` in a browser.
 
+## Credits
+
+### Code
+
+- [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/): layout, the collapsible navigation menu, alerts and form styling. Each use is marked with a comment linking to the documentation it came from.
+- [Django documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/): the built-in authentication views used for logging in and out.
+
 ## AI Usage
 
 This project is developed with Claude, an AI assistant by Anthropic.

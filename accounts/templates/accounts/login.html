@@ -6,6 +6,9 @@
 <section class="account-form" aria-labelledby="login-heading">
     <h1 id="login-heading">Log in</h1>
 
+    <!-- Form layout uses Bootstrap's form classes and alert component:
+         https://getbootstrap.com/docs/5.3/forms/form-control/
+         https://getbootstrap.com/docs/5.3/components/alerts/ -->
     <form method="post" action="{% url 'accounts:login' %}" novalidate>
         {% csrf_token %}
 

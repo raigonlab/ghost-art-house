@@ -8,6 +8,8 @@ class LoginForm(AuthenticationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # 'form-control' is Bootstrap's input class:
+        # https://getbootstrap.com/docs/5.3/forms/form-control/
         self.fields['username'].widget.attrs.update(
             {'class': 'form-control', 'autocomplete': 'username'}
         )
