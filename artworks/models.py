@@ -124,10 +124,20 @@ class Artwork(models.Model):
         """
         return True
 
+    def save(self, *args, **kwargs):
+        # A reason belongs only to a rejection: any other status drops it,
+        # whichever page or action saves the artwork
+        if self.status != self.Status.REJECTED:
+            self.rejection_reason = ''
+        super().save(*args, **kwargs)
+
+    def approve(self):
+        """Approve the artwork for auction."""
+        self.status = self.Status.APPROVED
+
     def mark_for_review(self):
         """An edited artwork is reviewed again before it can go to auction."""
         self.status = self.Status.PENDING
-        self.rejection_reason = ''
 
     @property
     def size_label(self):
@@ -136,7 +146,16 @@ class Artwork(models.Model):
         return ' × '.join(str(side) for side in sides if side) + ' cm'
 
     def clean(self):
-        """Framing is offered with both a price and a time, or not at all."""
+        """
+        A rejection always carries a reason for the artist, and framing is
+        offered with both a price and a time, or not at all.
+        """
+        if self.status == self.Status.REJECTED and not self.rejection_reason:
+            raise ValidationError(
+                {'rejection_reason': 'Give a reason when rejecting an '
+                                     'artwork, so the artist knows what to '
+                                     'change.'}
+            )
         has_price = self.framing_price is not None
         has_days = self.framing_days is not None
         if has_price and not has_days:
