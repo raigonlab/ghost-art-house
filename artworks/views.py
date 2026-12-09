@@ -2,7 +2,7 @@
 
 from django.contrib import messages
 from django.shortcuts import redirect
-from django.views.generic import CreateView
+from django.views.generic import CreateView, ListView
 
 from accounts.mixins import ArtistRequiredMixin
 
@@ -22,4 +22,16 @@ class SubmitArtworkView(ArtistRequiredMixin, CreateView):
         messages.success(
             self.request, 'Your artwork was submitted for review.'
         )
-        return redirect('home:index')
+        # The artist lands on their list and sees the new artwork's status
+        return redirect('artworks:mine')
+
+
+class MyArtworksView(ArtistRequiredMixin, ListView):
+    """The logged-in artist's own artworks, newest first, with status."""
+
+    template_name = 'artworks/my_artworks.html'
+    context_object_name = 'artworks'
+
+    def get_queryset(self):
+        # Only this artist's artworks: the filter comes from the session
+        return self.request.user.artist_profile.artworks.all()

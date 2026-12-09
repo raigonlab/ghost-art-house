@@ -35,6 +35,9 @@
                                     <a class="nav-link" href="{% url 'artworks:submit' %}"{% if request.resolver_match.view_name == 'artworks:submit' %} aria-current="page"{% endif %}>Sell</a>
                                 </li>
                                 <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'artworks:mine' %}"{% if request.resolver_match.view_name == 'artworks:mine' %} aria-current="page"{% endif %}>My artworks</a>
+                                </li>
+                                <li class="nav-item">
                                     <a class="nav-link" href="{% url 'accounts:edit_artist_profile' %}"{% if request.resolver_match.view_name == 'accounts:edit_artist_profile' %} aria-current="page"{% endif %}>Artist profile</a>
                                 </li>
                             {% else %}

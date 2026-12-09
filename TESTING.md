@@ -93,8 +93,18 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_height_and_width_must_be_at_least_one_cm` | Height and width must be at least 1 cm | #17 |
 | artworks | `test_shipping_can_be_free_but_not_negative` | Shipping can be free but never negative | #17 |
 | artworks | `test_missing_shipping_details_show_errors` | The shipping price and the country it ships from are required | #17 |
+| artworks | `test_visitor_is_sent_to_login` (my artworks) | Visitors are sent to log in before seeing an artwork list | #19 |
+| artworks | `test_user_without_artist_profile_is_sent_to_activate_one` (my artworks) | Users without an artist profile are sent to activate one | #19 |
+| artworks | `test_artist_sees_only_their_own_artworks` | Artists see their own artworks and never another artist's | #19 |
+| artworks | `test_each_artwork_shows_its_status` | Each artwork shows its review status in words | #19 |
+| artworks | `test_rejected_artwork_shows_the_reason` | A rejected artwork shows the reason | #19 |
+| artworks | `test_image_has_its_description_as_alt_text` | Each image uses the artist's description as alternative text | #19 |
+| artworks | `test_empty_list_invites_a_first_submission` | An empty list invites the artist to submit a first artwork | #19 |
+| artworks | `test_artist_sees_my_artworks_link_in_menu` | Artists see "My artworks" in the menu | #19 |
 
-Result: 62 tests, all passing.
+`test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
+
+Result: 70 tests, all passing.
 
 Uploads in the artwork tests are kept in memory, so the tests never send files to Cloudinary.
 
@@ -188,6 +198,18 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Open the earlier test artwork in the admin panel | It shows the placeholder size and shipping from the migration; corrected and saved | Pass |
 | Open the form in mobile view | The form fits the screen | Pass |
 
+### See artwork review status (#19)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Click "My artworks" as an artist | The artist's artworks, newest first, each with "Pending review" | Pass |
+| Submit a new artwork | Lands on the list with the success message and the new artwork at the top | Pass |
+| Approve an artwork in the admin panel | The list shows "Approved" in green | Pass |
+| Reject an artwork in the admin panel with a reason | The list shows "Rejected" in red and "Reason:" with the text | Pass |
+| Open the list address as a user without an artist profile | Sent to "Become an artist" | Pass |
+| Open the list as an artist with no artworks | "You have not submitted any artworks yet." with a link to submit | Pass |
+| Open the list in mobile view | Each image sits beside its details and nothing overflows | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -198,6 +220,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | V4: Create an account (#10) | A visitor can register with valid details; invalid details show a clear error next to the field; the page is not available to logged-in users | Automated tests above and manual tests in the browser | Pass |
 | A1: Activate and edit an artist profile (#16) | Any logged-in user can activate an artist profile; an artist can edit only their own profile | Automated tests above, including one proving another artist's profile never changes, and manual tests in the browser | Pass |
 | A2: Submit an artwork (#17) | Only users with an artist profile can submit; a valid submission is saved as Pending; missing or invalid details show a clear error | Automated tests above and manual tests in the browser | Pass |
+| A4: See artwork review status (#19) | The artist sees the status of each of their artworks; a rejected artwork shows the reason | Automated tests above, including one proving other artists' artworks are never listed, and manual tests in the browser | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.

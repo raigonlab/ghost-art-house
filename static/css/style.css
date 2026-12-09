@@ -94,3 +94,71 @@ h1 {
 .site-header .navbar-nav {
     gap: 0.5rem 1.5rem;
 }
+
+/* Page heading with an action beside it, stacked on small screens */
+.page-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+}
+
+.page-heading h1 {
+    margin: 0;
+}
+
+/* The artist's artworks: a quiet list, image beside its details */
+.my-artworks {
+    display: grid;
+    gap: 2rem;
+    max-width: 48rem;
+    padding: 0;
+    list-style: none;
+}
+
+.my-artwork {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.my-artwork img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background-color: #ececec;
+}
+
+.my-artwork-title {
+    margin: 0 0 0.25rem;
+    font-size: 1.125rem;
+}
+
+.my-artwork-meta {
+    margin: 0 0 0.5rem;
+    color: #555555;
+}
+
+/* Status label: a word in a thin outline; colour only reinforces it */
+.status {
+    display: inline-block;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid currentColor;
+    font-size: 0.875rem;
+}
+
+.status-approved {
+    color: #1b5e20;
+}
+
+.status-rejected {
+    color: #a4161a;
+}
+
+.rejection-reason {
+    margin: 0.5rem 0 0;
+}

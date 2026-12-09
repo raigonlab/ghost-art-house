@@ -33,7 +33,7 @@ class Artwork(models.Model):
     """One physical artwork submitted by an artist for review."""
 
     class Status(models.TextChoices):
-        PENDING = 'pending', 'Pending'
+        PENDING = 'pending', 'Pending review'
         APPROVED = 'approved', 'Approved'
         REJECTED = 'rejected', 'Rejected'
 
