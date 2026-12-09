@@ -99,6 +99,8 @@ Data shared between apps is **referenced through relationships, never duplicated
 - No automatic payouts to the artist (out of scope): the artwork is simply shown as `Sold`.
 - Only the winner can access the checkout for that artwork; only whoever paid can access the unlocked page.
 - Clear success and error messages for all actions (Django messages), including accepted and declined payments.
+- Checkout is prefilled with what the site already knows (the buyer's name and last shipping address), so the buyer does not type it again.
+- Progress indicators during slow actions: "Processing…" while a payment is confirmed or an image is uploaded, with the button disabled to avoid double submission.
 
 ---
 
@@ -195,7 +197,7 @@ Each session starts from scratch, so we keep a `PROGRESS.md` file in the root:
 3. Write the (failing) test → `test:` commit.
 4. Implement the minimum to pass → `feat:` commit.
 5. Manual test in the browser (including mobile).
-6. Update README/TESTING.md if applicable → `docs:` commit.
+6. Update README and TESTING.md (TESTING.md exists from the first feature and is filled in with each one) → `docs:` commit.
 7. Merge into `main` when everything passes and update `PROGRESS.md`.
 
 ---
@@ -206,7 +208,7 @@ Each session starts from scratch, so we keep a `PROGRESS.md` file in the root:
 - HTML, CSS, JS and Python in separate, linked files. CSS in the `<head>`, JS at the end of the `<body>`.
 - **Accessibility: target WCAG 2.2 level AA.** Semantic HTML, labels on all fields, alternative text on artworks, sufficient contrast, keyboard navigation, visible focus, and the auction countdown announced accessibly.
 - Clear comments explaining the purpose of each section of our own code.
-- Python following PEP8. Data and business rules in the models, views only coordinating, presentation in the templates.
+- Python following PEP8. Separation required by criterion M(vi): **data handling in the models** (field validation, keeping data consistent, e.g. a bid being valid, the database lock, closing an auction and setting the winner), **business logic in the views** (who may do what, which model methods to call, messages and redirects), **presentation in the templates**.
 - Defensive validation of all inputs; errors handled gracefully and communicated to the user.
 - External links open in a new tab. Custom 404 and 500 pages with a way back to the home page.
 - No aggressive pop-ups and no autoplay.
@@ -232,7 +234,7 @@ Each session starts from scratch, so we keep a `PROGRESS.md` file in the root:
 ## Plan until 8 January 2027
 
 1. **Planning and setup (8–12 Dec):** user stories, database schema, wireframes, initial README, project setup and empty initial deployment (deploy early, not at the end).
-2. **Accounts and artworks (13–17 Dec):** `accounts`, `artworks` with full CRUD and image upload.
+2. **Accounts and artworks (13–17 Dec):** main navigation menu first (every new page plugs into it), then `accounts`, `artworks` with full CRUD and image upload. `TESTING.md` is created with the first feature.
 3. **Auctions (18–22 Dec):** `auctions` with bids, validation, closing and JavaScript countdown.
 4. **Payment (23–27 Dec, day off on the 25th):** `checkout` with Stripe for the winner and unlocked page.
 5. **Polish (28–29 Dec):** UX, accessibility, 404/500, messages.
