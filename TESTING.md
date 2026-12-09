@@ -118,10 +118,21 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_another_artist_gets_not_found` (delete) | Another artist gets "not found" and cannot delete the artwork | #18 |
 | artworks | `test_locked_artwork_cannot_be_deleted` | When the model says an artwork cannot change, deleting is refused | #18 |
 | artworks | `test_list_offers_edit_and_delete_for_each_artwork` | The artist's list links to edit and delete each artwork | #18 |
+| artworks | `test_rejecting_without_a_reason_is_invalid` | The model refuses a rejection without a reason | #36 |
+| artworks | `test_rejecting_with_a_reason_is_valid` | A rejection with a reason is valid | #36 |
+| artworks | `test_approving_clears_an_old_rejection_reason` | Approving clears an old rejection reason | #36 |
+| artworks | `test_curator_sees_the_artwork_image` | The curator sees the artwork's image in the admin panel | #36 |
+| artworks | `test_curator_approves_an_artwork` | The curator can approve an artwork | #36 |
+| artworks | `test_rejecting_without_a_reason_shows_an_error` | Rejecting without a reason shows an error and changes nothing | #36 |
+| artworks | `test_curator_rejects_with_a_reason` | The curator can reject an artwork with a reason | #36 |
+| artworks | `test_curator_cannot_change_the_artists_details` | The artist's details are read-only to the curator | #36 |
+| artworks | `test_artworks_cannot_be_added_in_the_admin` | Artworks cannot be created in the admin panel | #36 |
+| artworks | `test_bulk_action_approves_selected_artworks` | Several artworks can be approved at once | #36 |
+| artworks | `test_artworks_waiting_for_review_are_listed_first` | Artworks waiting for review are listed first | #36 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 87 tests, all passing.
+Result: 98 tests, all passing.
 
 The two "locked" tests stand in for the bid rule: they make the model report that an artwork cannot change and check that both views refuse. When bids exist in milestone 3, a test with a real bid joins them.
 
@@ -245,6 +256,18 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Move through the list with Tab | Edit and Delete links receive a visible focus outline | Pass |
 | Open the edit and delete pages in mobile view | Both pages fit the screen | Pass |
 
+### Approve or reject artworks (#36)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open Artworks in the admin panel | A thumbnail on each row, artworks waiting for review at the top, and no "Add artwork" button | Pass |
+| Open an artwork | "Decision" (status and reason) first, then the large image and the artist's details as read-only text | Pass |
+| Choose Rejected with no reason and save | "Give a reason when rejecting…" | Pass |
+| Choose Rejected with a reason and save | Saved; the artist's list shows the reason | Pass |
+| Change the same artwork to Approved | Saved; the artist's list shows "Approved" without the old reason | Pass |
+| Select two artworks and run "Approve selected artworks" | "2 artwork(s) approved." | Pass |
+| Use the status filter | The list shows only artworks with the chosen status | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -257,6 +280,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | A2: Submit an artwork (#17) | Only users with an artist profile can submit; a valid submission is saved as Pending; missing or invalid details show a clear error | Automated tests above and manual tests in the browser | Pass |
 | A4: See artwork review status (#19) | The artist sees the status of each of their artworks; a rejected artwork shows the reason | Automated tests above, including one proving other artists' artworks are never listed, and manual tests in the browser | Pass |
 | A3: Edit or delete an artwork without bids (#18) | Only own artworks; deleting asks for confirmation; an edited approved artwork goes back to Pending. The bid rule is prepared in the model and completed in milestone 3 | Automated tests above and manual tests in the browser | Pass (bid rule pending milestone 3) |
+| D1: Approve or reject artworks (#36) | Artworks can be approved or rejected in the admin panel; rejecting requires a reason | Automated tests above and manual tests in the admin panel | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
