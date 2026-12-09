@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Create an account | Ghost Art House{% endblock %}
+
+{% block content %}
+<section class="account-form" aria-labelledby="register-heading">
+    <h1 id="register-heading">Create an account</h1>
+    <p>One account to bid on artworks, and to sell your own if you are an artist.</p>
+
+    <form method="post" action="{% url 'accounts:register' %}" novalidate>
+        {% csrf_token %}
+        {% include 'accounts/includes/form_fields.html' %}
+        <button type="submit" class="btn btn-dark">Create account</button>
+    </form>
+
+    <p class="mt-4">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</section>
+{% endblock %}

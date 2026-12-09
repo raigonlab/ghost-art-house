@@ -1,6 +1,20 @@
 """Forms for the accounts app."""
 
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.exceptions import ValidationError
+
+User = get_user_model()
+
+
+def add_bootstrap_classes(form, autocomplete):
+    """Give every field Bootstrap's input class and an autocomplete hint."""
+    # 'form-control' is Bootstrap's input class:
+    # https://getbootstrap.com/docs/5.3/forms/form-control/
+    for name, field in form.fields.items():
+        field.widget.attrs.update(
+            {'class': 'form-control', 'autocomplete': autocomplete[name]}
+        )
 
 
 class LoginForm(AuthenticationForm):
@@ -8,11 +22,33 @@ class LoginForm(AuthenticationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # 'form-control' is Bootstrap's input class:
-        # https://getbootstrap.com/docs/5.3/forms/form-control/
-        self.fields['username'].widget.attrs.update(
-            {'class': 'form-control', 'autocomplete': 'username'}
-        )
-        self.fields['password'].widget.attrs.update(
-            {'class': 'form-control', 'autocomplete': 'current-password'}
-        )
+        add_bootstrap_classes(self, {
+            'username': 'username',
+            'password': 'current-password',
+        })
+
+
+class RegisterForm(UserCreationForm):
+    """Django's sign-up form, with a required, unique email address."""
+
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'email')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].required = True
+        add_bootstrap_classes(self, {
+            'username': 'username',
+            'email': 'email',
+            'password1': 'new-password',
+            'password2': 'new-password',
+        })
+
+    def clean_email(self):
+        """Store emails in lowercase and refuse one already in use."""
+        email = self.cleaned_data['email'].lower()
+        if User.objects.filter(email__iexact=email).exists():
+            # Neutral wording: it does not confirm who owns the address
+            raise ValidationError('Use a different email address.')
+        return email
