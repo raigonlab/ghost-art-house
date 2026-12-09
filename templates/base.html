@@ -6,21 +6,70 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Original art by emerging artists, sold at auction.">
     <title>{% block title %}Ghost Art House{% endblock %}</title>
+    <!-- Bootstrap 5 from its official CDN, with an integrity check:
+         https://getbootstrap.com/docs/5.3/getting-started/introduction/ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <!-- Lets keyboard users jump past the menu (WCAG 2.4.1) -->
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <!-- Main navigation: shared by every page through this template -->
+    <!-- Main navigation: shared by every page through this template.
+         Collapsible navbar structure adapted from Bootstrap's documentation:
+         https://getbootstrap.com/docs/5.3/components/navbar/ -->
     <header class="site-header">
-        <nav aria-label="Main">
-            <a class="site-name" href="{% url 'home:index' %}"{% if request.resolver_match.view_name == 'home:index' %} aria-current="page"{% endif %}>Ghost Art House</a>
+        <nav aria-label="Main" class="navbar navbar-expand-md">
+            <div class="container-fluid px-0">
+                <a class="site-name" href="{% url 'home:index' %}"{% if request.resolver_match.view_name == 'home:index' %} aria-current="page"{% endif %}>Ghost Art House</a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Toggle menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="main-menu">
+                    <ul class="navbar-nav ms-auto">
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <!-- Logout changes data, so it is a POST form, never a link -->
+                                <form method="post" action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="nav-link">Log out</button>
+                                </form>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                {% if request.resolver_match.view_name == 'accounts:login' %}
+                                    <a class="nav-link" href="{% url 'accounts:login' %}" aria-current="page">Log in</a>
+                                {% else %}
+                                    <a class="nav-link" href="{% url 'accounts:login' %}">Log in</a>
+                                {% endif %}
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
         </nav>
     </header>
+
+    <!-- Feedback messages, announced by screen readers when they appear.
+         Dismissible alert markup from Bootstrap's documentation:
+         https://getbootstrap.com/docs/5.3/components/alerts/#dismissing -->
+    <div class="messages" aria-live="polite">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="status">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
 
     <main id="main-content">
         {% block content %}{% endblock %}
     </main>
+
+    <!-- Bootstrap's JavaScript (collapsing menu, closing alerts), from its official CDN:
+         https://getbootstrap.com/docs/5.3/getting-started/introduction/ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 </body>
 </html>

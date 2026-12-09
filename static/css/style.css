@@ -55,3 +55,32 @@ h1 {
     margin: 0 0 1rem;
     line-height: 1.2;
 }
+
+/* Menu links: plain text in the site's ink, never Bootstrap blue */
+.site-header .nav-link {
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+}
+
+.site-header .nav-link:hover,
+.site-header .nav-link[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
+/* Feedback messages sit under the header, aligned with the content */
+.messages {
+    padding: 0 1.5rem;
+}
+
+/* Account forms: one narrow column, easy to scan */
+.account-form {
+    max-width: 24rem;
+}
+
+.form-error {
+    margin: 0.25rem 0 0;
+    color: #a4161a;
+}
