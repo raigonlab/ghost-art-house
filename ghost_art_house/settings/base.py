@@ -53,6 +53,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # After staticfiles on purpose: this package is used for uploaded
+    # images only, and Django's own collectstatic must stay in charge
+    'cloudinary_storage',
+    'cloudinary',
     'home',
     'accounts',
     'artworks',
@@ -141,3 +145,21 @@ MESSAGE_TAGS = {messages.ERROR: 'danger'}
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+
+# Uploaded images: stored on Cloudinary, because Render's free disk is
+# wiped on every deploy. The Cloudinary packages read CLOUDINARY_URL from
+# the environment; it is checked here to stop early with a clear message.
+
+get_required_env('CLOUDINARY_URL')
+
+MEDIA_URL = '/media/'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
