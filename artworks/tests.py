@@ -1,4 +1,4 @@
-"""Tests for the artworks app: submitting, listing, editing, deleting."""
+"""Tests for the artworks app: submission, artist pages and curation."""
 
 import io
 from decimal import Decimal
@@ -489,3 +489,93 @@ class DeleteArtworkTests(TestCase):
         edit_url = reverse('artworks:edit', args=[self.artwork.pk])
         self.assertContains(response, f'href="{edit_url}"')
         self.assertContains(response, f'href="{self.url}"')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class CurationRulesTests(TestCase):
+    """The model keeps curation decisions consistent."""
+
+    def setUp(self):
+        self.artwork = make_artwork(make_artist())
+
+    def test_rejecting_without_a_reason_is_invalid(self):
+        self.artwork.status = Artwork.Status.REJECTED
+        with self.assertRaises(ValidationError) as error:
+            self.artwork.full_clean()
+        self.assertIn('rejection_reason', error.exception.message_dict)
+
+    def test_rejecting_with_a_reason_is_valid(self):
+        self.artwork.status = Artwork.Status.REJECTED
+        self.artwork.rejection_reason = 'The photo is out of focus.'
+        self.artwork.full_clean()
+
+    def test_approving_clears_an_old_rejection_reason(self):
+        self.artwork.rejection_reason = 'The photo is out of focus.'
+        self.artwork.approve()
+        self.assertEqual(self.artwork.status, Artwork.Status.APPROVED)
+        self.assertEqual(self.artwork.rejection_reason, '')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class CurationAdminTests(TestCase):
+    """The administrator approves or rejects artworks in the admin panel."""
+
+    def setUp(self):
+        User.objects.create_superuser(username='curator', password=PASSWORD)
+        self.client.login(username='curator', password=PASSWORD)
+        self.artwork = make_artwork(make_artist())
+        self.change_url = reverse(
+            'admin:artworks_artwork_change', args=[self.artwork.pk]
+        )
+
+    def decide(self, status, reason=''):
+        return self.client.post(
+            self.change_url, {'status': status, 'rejection_reason': reason}
+        )
+
+    def test_curator_sees_the_artwork_image(self):
+        response = self.client.get(self.change_url)
+        self.assertContains(response, f'src="{self.artwork.image.url}"')
+
+    def test_curator_approves_an_artwork(self):
+        self.decide('approved')
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.status, Artwork.Status.APPROVED)
+
+    def test_rejecting_without_a_reason_shows_an_error(self):
+        response = self.decide('rejected')
+        self.assertContains(response, 'Give a reason when rejecting')
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
+
+    def test_curator_rejects_with_a_reason(self):
+        self.decide('rejected', 'The photo is out of focus.')
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.status, Artwork.Status.REJECTED)
+        self.assertEqual(
+            self.artwork.rejection_reason, 'The photo is out of focus.'
+        )
+
+    def test_curator_cannot_change_the_artists_details(self):
+        self.client.post(
+            self.change_url,
+            {'status': 'approved', 'rejection_reason': '', 'title': 'Other'},
+        )
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.title, 'Low Tide')
+
+    def test_artworks_cannot_be_added_in_the_admin(self):
+        response = self.client.get(reverse('admin:artworks_artwork_add'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_bulk_action_approves_selected_artworks(self):
+        second = make_artwork(make_artist('second'), title='Second')
+        self.client.post(
+            reverse('admin:artworks_artwork_changelist'),
+            {
+                'action': 'approve_selected',
+                '_selected_action': [self.artwork.pk, second.pk],
+            },
+        )
+        statuses = set(Artwork.objects.values_list('status', flat=True))
+        self.assertEqual(statuses, {Artwork.Status.APPROVED})
