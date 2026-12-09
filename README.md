@@ -259,6 +259,7 @@ erDiagram
 | `rejection_reason` | TextField | Required when rejected |
 | `dispatch_days` | PositiveIntegerField | Days to dispatch the unframed artwork after payment |
 | `framing_price`, `framing_days` | DecimalField, PositiveIntegerField | Optional; the price and extra production days for framing, set together |
+| `created_at` | DateTimeField | Set on submission; the artist's list shows the newest first |
 
 ### Auction
 
