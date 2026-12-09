@@ -1,0 +1,11 @@
+"""URLs for the artworks app."""
+
+from django.urls import path
+
+from . import views
+
+app_name = 'artworks'
+
+urlpatterns = [
+    path('submit/', views.SubmitArtworkView.as_view(), name='submit'),
+]

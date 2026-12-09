@@ -66,8 +66,32 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_edit_never_changes_another_artists_profile` | Editing never changes another artist's profile | #16 |
 | accounts | `test_user_without_profile_sees_become_an_artist` | Users without a profile see "Become an artist" in the menu | #16 |
 | accounts | `test_artist_sees_link_to_their_profile` | Artists see "Artist profile" in the menu instead | #16 |
+| ghost_art_house | `test_uploaded_files_are_stored_on_cloudinary` | Uploaded images are stored on Cloudinary, not on the server's temporary disk | Setup |
+| ghost_art_house | `test_static_files_are_not_sent_to_cloudinary` | Static files (CSS, JavaScript) stay with the site | Setup |
+| artworks | `test_new_artwork_waits_for_review` | A new artwork starts as Pending and is named by its title | #17 |
+| artworks | `test_image_is_stored_in_the_project_folder` | Images are stored in the project's own Cloudinary folder | #17 |
+| artworks | `test_valid_artwork_passes_validation` | A complete artwork passes the model's validation | #17 |
+| artworks | `test_year_cannot_be_in_the_future` | The year cannot be later than the current year | #17 |
+| artworks | `test_year_cannot_be_before_1900` | The year cannot be earlier than 1900 | #17 |
+| artworks | `test_dispatch_days_must_be_at_least_one` | Dispatch takes at least one day | #17 |
+| artworks | `test_framing_price_needs_framing_days` | A framing price without framing days is refused | #17 |
+| artworks | `test_framing_days_need_framing_price` | Framing days without a framing price are refused | #17 |
+| artworks | `test_framing_with_price_and_days_is_valid` | Framing with both a price and days is accepted | #17 |
+| artworks | `test_artist_with_artworks_cannot_be_deleted` | An artist profile with artworks cannot be deleted | #17 |
+| artworks | `test_visitor_is_sent_to_login` | Visitors are sent to log in before submitting | #17 |
+| artworks | `test_user_without_artist_profile_is_sent_to_activate_one` | Users without an artist profile are sent to activate one, with a message | #17 |
+| artworks | `test_artist_sees_the_form` | Artists can open the submission form | #17 |
+| artworks | `test_valid_submission_is_saved_as_pending_for_this_artist` | A valid submission is saved as Pending for the logged-in artist and confirmed | #17 |
+| artworks | `test_status_sent_by_the_browser_is_ignored` | A status sent by the browser is ignored; the artwork stays Pending | #17 |
+| artworks | `test_missing_alt_text_shows_error` | The image description is required | #17 |
+| artworks | `test_image_over_10_mb_is_refused` | Images over 10 MB are refused with a clear error | #17 |
+| artworks | `test_image_in_other_format_is_refused` | Images in formats other than JPG, PNG and WebP are refused | #17 |
+| artworks | `test_form_shows_progress_text_while_uploading` | The submit button carries the "Uploading…" progress text | #17 |
+| artworks | `test_artist_sees_sell_link_in_menu` | Artists see "Sell" in the menu | #17 |
 
-Result: 35 tests, all passing.
+Result: 57 tests, all passing.
+
+Uploads in the artwork tests are kept in memory, so the tests never send files to Cloudinary.
 
 Tests that use the database run on a temporary test database, which Django creates before the tests and destroys afterwards. Development and production data are never touched.
 
@@ -123,6 +147,28 @@ Tests that use the database run on a temporary test database, which Django creat
 | Open the admin panel as the administrator | "Artist profiles" lists the new profile | Pass |
 | Open the pages in mobile view | The form and the collapsed menu work and fit the screen | Pass |
 
+### Cloudinary setup
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Upload a one-pixel test image through Django's storage, then delete it | The image reaches the project's Cloudinary account under a `res.cloudinary.com` address, and the Cloudinary API then lists no files left | Pass |
+
+### Submit an artwork (#17)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open the submission address as a user without an artist profile | Sent to "Become an artist" with "Activate your artist profile to sell your work." | Pass |
+| Log in as an artist | The menu shows "Sell" and "Artist profile" | Pass |
+| Submit the empty form | An error under each required field | Pass |
+| Add a framing price without framing days | "Add the extra days needed for framing." | Pass |
+| Enter the year 2030 | "The year cannot be in the future." | Pass |
+| Choose a GIF, or an image over 10 MB | An error under the image field | Pass |
+| Open the file picker | Only JPG, PNG and WebP files can be chosen | Pass |
+| Submit a valid artwork with a photo, on a slow connection (Slow 4G) | The button turns grey and reads "Uploading…", then the home page shows "Your artwork was submitted for review." | Pass |
+| Open Artworks in the admin panel | The artwork is listed as Pending with the artist's name | Pass |
+| Open the Cloudinary Media Library | The image is in the `ghost-art-house/artworks/` folder | Pass |
+| Open the form in mobile view | The form fits the screen | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -132,6 +178,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | Main navigation menu (#42), first version | Labelled navigation on every page; site name links home with the current page marked; keyboard access with visible focus | Automated tests above and manual tests in the browser | Pass |
 | V4: Create an account (#10) | A visitor can register with valid details; invalid details show a clear error next to the field; the page is not available to logged-in users | Automated tests above and manual tests in the browser | Pass |
 | A1: Activate and edit an artist profile (#16) | Any logged-in user can activate an artist profile; an artist can edit only their own profile | Automated tests above, including one proving another artist's profile never changes, and manual tests in the browser | Pass |
+| A2: Submit an artwork (#17) | Only users with an artist profile can submit; a valid submission is saved as Pending; missing or invalid details show a clear error | Automated tests above and manual tests in the browser | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
