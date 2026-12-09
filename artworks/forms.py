@@ -14,8 +14,10 @@ class ArtworkForm(forms.ModelForm):
     class Meta:
         model = Artwork
         fields = (
-            'title', 'image', 'alt_text', 'medium', 'dimensions', 'year',
-            'description', 'dispatch_days', 'framing_price', 'framing_days',
+            'title', 'image', 'alt_text', 'medium', 'year',
+            'height_cm', 'width_cm', 'depth_cm', 'signed', 'description',
+            'shipping_price', 'ships_from', 'dispatch_days',
+            'framing_price', 'framing_days',
         )
         widgets = {
             'description': forms.Textarea(attrs={'rows': 5}),
@@ -28,6 +30,9 @@ class ArtworkForm(forms.ModelForm):
         # https://getbootstrap.com/docs/5.3/forms/form-control/
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
+        # A checkbox uses Bootstrap's own class:
+        # https://getbootstrap.com/docs/5.3/forms/checks-radios/
+        self.fields['signed'].widget.attrs['class'] = 'form-check-input'
         # Lets the file picker show only the accepted formats
         self.fields['image'].widget.attrs['accept'] = ', '.join(
             f'.{extension}' for extension in IMAGE_FORMATS

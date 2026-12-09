@@ -54,6 +54,8 @@ Extremely simple, clean and almost empty: the art is the interface. The home pag
 - Neutral interface: colour comes from the art.
 - Both layouts show the same artworks; the site remembers the choice. On mobile, Drift becomes one column with slight offsets.
 - Title, current price and time left are always visible, never only on hover.
+- Time left reads as calm text ("4 days left · ends Sun 20:01"). A live countdown (hours, minutes, seconds) appears only in the last 24 hours; screen readers hear milestones (1 hour, 10 minutes, 1 minute), never every second.
+- Information in layers: what a buyer needs to decide (image, title, price, time, size, shipping, total) is always visible; the full description and the technical, shipping and framing details open on request, with native `<details>` elements.
 - nothing.tech is an inspiration for simplicity, not something to copy: no dot-matrix type or icons, visible dot grid, clock or names such as "EAR (A)".
 - RaigonOS already has a moving exhibition with a Grid option: do not reuse its code or motion.
 
@@ -96,6 +98,8 @@ Data shared between apps is **referenced through relationships, never duplicated
 - The winner has 48 hours to pay; after that the sale is cancelled and the artist can auction the artwork again.
 - Payment: Stripe Payment Element on our page. The server sets the amount, and only confirmation from Stripe (webhook with verified signature, tolerating repeated notifications) marks the purchase as paid.
 - Framing: optional, with a fixed price and extra production days set by the artist. Bids are always for the unframed artwork; the buyer chooses at checkout. The server recalculates the total, and the order copies the choice. Dispatch time counts from payment. Only framed/unframed for now.
+- Shipping: a fixed price set by the artist (zero for free) and the country it ships from, shown before bidding. The order copies the shipping price and the server adds it to the total. No buyer's fee, and the page says so.
+- Size in whole centimetres (height, width, optional depth) and whether the work is signed, so buyers know what arrives.
 - No automatic payouts to the artist (out of scope): the artwork is simply shown as `Sold`.
 - Only the winner can access the checkout for that artwork; only whoever paid can access the unlocked page.
 - Clear success and error messages for all actions (Django messages), including accepted and declined payments.

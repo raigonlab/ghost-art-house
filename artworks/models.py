@@ -45,8 +45,21 @@ class Artwork(models.Model):
     medium = models.CharField(
         max_length=120, help_text='For example: oil on canvas.'
     )
-    dimensions = models.CharField(
-        max_length=60, help_text='For example: 60 x 80 cm.'
+    # Numbers, not free text: they are validated, read the same way on
+    # every artwork and give the gallery each artwork's real proportions
+    height_cm = models.PositiveSmallIntegerField(
+        'Height (cm)', validators=[MinValueValidator(1)]
+    )
+    width_cm = models.PositiveSmallIntegerField(
+        'Width (cm)', validators=[MinValueValidator(1)]
+    )
+    depth_cm = models.PositiveSmallIntegerField(
+        'Depth (cm)', null=True, blank=True,
+        validators=[MinValueValidator(1)],
+        help_text='Optional. Leave empty for works on paper.',
+    )
+    signed = models.BooleanField(
+        'Signed by the artist', default=False
     )
     year = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1900), validate_year_not_in_future]
@@ -70,6 +83,15 @@ class Artwork(models.Model):
         max_length=10, choices=Status.choices, default=Status.PENDING
     )
     rejection_reason = models.TextField(blank=True)
+    # Buyers see the full cost before bidding: the price plus shipping
+    shipping_price = models.DecimalField(
+        'Shipping price (€)', max_digits=7, decimal_places=2,
+        validators=[MinValueValidator(0)],
+        help_text='A fixed price for sending the artwork. 0 for free.',
+    )
+    ships_from = models.CharField(
+        'Ships from', max_length=60, help_text='The country it is sent from.'
+    )
     dispatch_days = models.PositiveSmallIntegerField(
         'Days to dispatch',
         validators=[MinValueValidator(1), MaxValueValidator(60)],
@@ -93,6 +115,12 @@ class Artwork(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def size_label(self):
+        """The size as buyers read it: height × width (× depth) cm."""
+        sides = [self.height_cm, self.width_cm, self.depth_cm]
+        return ' × '.join(str(side) for side in sides if side) + ' cm'
 
     def clean(self):
         """Framing is offered with both a price and a time, or not at all."""

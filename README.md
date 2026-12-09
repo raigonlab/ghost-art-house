@@ -42,6 +42,9 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **The ghost:** when an artwork is sold, only its empty outline and caption remain in the gallery, like the mark a painting leaves on a wall.
 - **Neutral interface:** colour comes from the art.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
+- **The full cost before bidding:** the artwork page shows the size, whether it is signed, the shipping price and where it ships from, and states that there is no buyer's fee.
+- **Urgency only when it is real:** time left reads as calm text ("4 days left"); a live countdown in hours, minutes and seconds appears only in the last 24 hours, and screen readers hear milestones, not every second.
+- **Information in layers:** what is needed to decide is always visible; the full description and the technical, shipping and framing details open on request, with native `details` elements that work by keyboard and without JavaScript.
 
 ### Inspiration
 
@@ -194,15 +197,21 @@ erDiagram
         string title
         text description
         string medium
-        string dimensions
+        int height_cm
+        int width_cm
+        int depth_cm
+        bool signed
         int year
         image image
         string alt_text
         string status
         text rejection_reason
+        decimal shipping_price
+        string ships_from
         int dispatch_days
         decimal framing_price
         int framing_days
+        datetime created_at
     }
     AUCTION {
         int id PK
@@ -250,7 +259,11 @@ erDiagram
 | Field | Type | Notes |
 | --- | --- | --- |
 | `artist` | ForeignKey to `ArtistProfile` | Protected from deletion |
-| `title`, `medium`, `dimensions` | CharField | |
+| `title`, `medium` | CharField | |
+| `height_cm`, `width_cm`, `depth_cm` | PositiveSmallIntegerField | Whole centimetres, at least 1; depth is optional for works on paper. Numbers give the gallery each artwork's real proportions |
+| `signed` | BooleanField | Whether the artist signed the work, a sign of authenticity for buyers |
+| `shipping_price` | DecimalField | Fixed by the artist, zero for free shipping, never negative; shown before bidding |
+| `ships_from` | CharField | The country the artwork is sent from |
 | `description` | TextField | |
 | `year` | PositiveIntegerField | Validated range |
 | `image` | Image | Stored on Cloudinary |
@@ -289,6 +302,7 @@ erDiagram
 | `amount` | DecimalField | Winning bid or Buy Now price, fixed when the order is created |
 | `framed` | BooleanField | The buyer's choice at checkout |
 | `framing_price` | DecimalField | Copied from the artwork, zero when unframed; added to the amount |
+| `shipping_price` | DecimalField | Copied from the artwork when the order is created; added to the amount |
 | `dispatch_days` | PositiveIntegerField | Total dispatch time for the chosen option |
 | `status` | CharField (choices) | Awaiting payment, Paid or Expired |
 | `payment_due_at` | DateTimeField | 48 hours after the auction ends or Buy Now is used |
