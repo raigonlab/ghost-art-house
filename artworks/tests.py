@@ -52,10 +52,15 @@ def valid_details(**changes):
     details = {
         'title': 'Low Tide',
         'medium': 'Oil on canvas',
-        'dimensions': '60 x 80 cm',
+        'height_cm': 60,
+        'width_cm': 80,
+        'depth_cm': 3,
+        'signed': True,
         'year': 2026,
         'description': 'A grey morning on the estuary.',
         'alt_text': 'Grey water meeting a pale sky over mudflats.',
+        'shipping_price': '25.00',
+        'ships_from': 'Portugal',
         'dispatch_days': 5,
         'framing_price': '',
         'framing_days': '',
@@ -122,6 +127,24 @@ class ArtworkModelTests(TestCase):
     def test_framing_with_price_and_days_is_valid(self):
         self.build(framing_price=Decimal('80.00'), framing_days=7).full_clean()
 
+    def test_size_reads_height_by_width_by_depth(self):
+        self.assertEqual(self.build().size_label, '60 × 80 × 3 cm')
+
+    def test_size_without_depth_reads_height_by_width(self):
+        self.assertEqual(self.build(depth_cm=None).size_label, '60 × 80 cm')
+
+    def test_height_and_width_must_be_at_least_one_cm(self):
+        with self.assertRaises(ValidationError) as error:
+            self.build(height_cm=0, width_cm=0).full_clean()
+        self.assertIn('height_cm', error.exception.message_dict)
+        self.assertIn('width_cm', error.exception.message_dict)
+
+    def test_shipping_can_be_free_but_not_negative(self):
+        self.build(shipping_price=Decimal('0.00')).full_clean()
+        with self.assertRaises(ValidationError) as error:
+            self.build(shipping_price=Decimal('-1.00')).full_clean()
+        self.assertIn('shipping_price', error.exception.message_dict)
+
     def test_artist_with_artworks_cannot_be_deleted(self):
         self.build().save()
         with self.assertRaises(ProtectedError):
@@ -181,6 +204,14 @@ class SubmitArtworkTests(TestCase):
         self.assertFormError(
             response.context['form'], 'alt_text', 'This field is required.'
         )
+        self.assertFalse(Artwork.objects.exists())
+
+    def test_missing_shipping_details_show_errors(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.submit(shipping_price='', ships_from='')
+        form = response.context['form']
+        self.assertIn('shipping_price', form.errors)
+        self.assertIn('ships_from', form.errors)
         self.assertFalse(Artwork.objects.exists())
 
     def test_image_over_10_mb_is_refused(self):
