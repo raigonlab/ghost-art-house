@@ -116,6 +116,19 @@ class Artwork(models.Model):
     def __str__(self):
         return self.title
 
+    def can_be_changed(self):
+        """
+        Whether the artist may still edit or delete this artwork.
+        Always true until auctions exist: in milestone 3 this becomes
+        false once the artwork has received a bid.
+        """
+        return True
+
+    def mark_for_review(self):
+        """An edited artwork is reviewed again before it can go to auction."""
+        self.status = self.Status.PENDING
+        self.rejection_reason = ''
+
     @property
     def size_label(self):
         """The size as buyers read it: height × width (× depth) cm."""

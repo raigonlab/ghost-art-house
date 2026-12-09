@@ -1,10 +1,12 @@
-"""Tests for the artworks app: submitting and listing artworks."""
+"""Tests for the artworks app: submitting, listing, editing, deleting."""
 
 import io
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
@@ -324,3 +326,166 @@ class MyArtworksTests(TestCase):
             f'<a class="nav-link" href="{self.url}">My artworks</a>',
             html=True,
         )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtworkReviewRulesTests(TestCase):
+    """The model decides when an artwork may change and when it is reviewed."""
+
+    def setUp(self):
+        self.artwork = make_artwork(
+            make_artist(), status='rejected', rejection_reason='Too dark.'
+        )
+
+    def test_artwork_without_bids_can_be_changed(self):
+        self.assertTrue(self.artwork.can_be_changed())
+
+    def test_marking_for_review_resets_status_and_reason(self):
+        self.artwork.mark_for_review()
+        self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
+        self.assertEqual(self.artwork.rejection_reason, '')
+
+
+def edit_details(**changes):
+    """Form details for editing: no new image unless one is given."""
+    details = valid_details(**changes)
+    return {key: value for key, value in details.items() if value is not None}
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class EditArtworkTests(TestCase):
+    """Artists edit their own artworks, which then go back to review."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(self.artist, status='approved')
+        self.url = reverse('artworks:edit', args=[self.artwork.pk])
+
+    def test_visitor_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_another_artist_gets_not_found(self):
+        make_artist('other')
+        self.client.login(username='other', password=PASSWORD)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        response = self.client.post(self.url, edit_details(title='Taken'))
+        self.assertEqual(response.status_code, 404)
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.title, 'Low Tide')
+
+    def test_owner_sees_form_with_current_details(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'artworks/artwork_form.html')
+        self.assertContains(response, 'value="Low Tide"')
+        self.assertContains(response, 'Edit artwork')
+
+    def test_owner_saves_changes_and_returns_to_list(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.post(
+            self.url, edit_details(title='High Tide'), follow=True
+        )
+        self.assertRedirects(response, reverse('artworks:mine'))
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.title, 'High Tide')
+        self.assertContains(response, 'Your changes were saved.')
+
+    def test_edited_approved_artwork_goes_back_to_review(self):
+        self.client.login(username='artist', password=PASSWORD)
+        self.client.post(self.url, edit_details(title='High Tide'))
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
+
+    def test_status_sent_by_the_browser_is_ignored(self):
+        self.client.login(username='artist', password=PASSWORD)
+        self.client.post(self.url, edit_details(status='approved'))
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
+
+    def test_image_is_kept_when_no_new_one_is_chosen(self):
+        old_name = self.artwork.image.name
+        self.client.login(username='artist', password=PASSWORD)
+        self.client.post(self.url, edit_details())
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.image.name, old_name)
+
+    def test_new_image_replaces_and_removes_the_old_one(self):
+        old_name = self.artwork.image.name
+        self.client.login(username='artist', password=PASSWORD)
+        data = edit_details()
+        data['image'] = make_image('new.png')
+        self.client.post(self.url, data)
+        self.artwork.refresh_from_db()
+        self.assertNotEqual(self.artwork.image.name, old_name)
+        self.assertFalse(default_storage.exists(old_name))
+
+    def test_locked_artwork_cannot_be_edited(self):
+        self.client.login(username='artist', password=PASSWORD)
+        with patch.object(Artwork, 'can_be_changed', return_value=False):
+            response = self.client.post(
+                self.url, edit_details(title='Changed'), follow=True
+            )
+        self.assertRedirects(response, reverse('artworks:mine'))
+        self.assertContains(
+            response, 'This artwork has bids and can no longer be changed.'
+        )
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.title, 'Low Tide')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class DeleteArtworkTests(TestCase):
+    """Artists delete their own artworks after confirming."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(self.artist)
+        self.url = reverse('artworks:delete', args=[self.artwork.pk])
+
+    def test_visitor_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_owner_is_asked_to_confirm_first(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(
+            response, 'artworks/artwork_confirm_delete.html'
+        )
+        self.assertContains(response, 'Delete “Low Tide”?')
+        self.assertContains(response, 'This cannot be undone.')
+        self.assertTrue(Artwork.objects.filter(pk=self.artwork.pk).exists())
+
+    def test_confirming_deletes_artwork_and_its_image(self):
+        image_name = self.artwork.image.name
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.post(self.url, follow=True)
+        self.assertRedirects(response, reverse('artworks:mine'))
+        self.assertFalse(Artwork.objects.filter(pk=self.artwork.pk).exists())
+        self.assertFalse(default_storage.exists(image_name))
+        self.assertContains(response, '“Low Tide” was deleted.')
+
+    def test_another_artist_gets_not_found(self):
+        make_artist('other')
+        self.client.login(username='other', password=PASSWORD)
+        self.assertEqual(self.client.post(self.url).status_code, 404)
+        self.assertTrue(Artwork.objects.filter(pk=self.artwork.pk).exists())
+
+    def test_locked_artwork_cannot_be_deleted(self):
+        self.client.login(username='artist', password=PASSWORD)
+        with patch.object(Artwork, 'can_be_changed', return_value=False):
+            response = self.client.post(self.url, follow=True)
+        self.assertRedirects(response, reverse('artworks:mine'))
+        self.assertTrue(Artwork.objects.filter(pk=self.artwork.pk).exists())
+
+    def test_list_offers_edit_and_delete_for_each_artwork(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(reverse('artworks:mine'))
+        edit_url = reverse('artworks:edit', args=[self.artwork.pk])
+        self.assertContains(response, f'href="{edit_url}"')
+        self.assertContains(response, f'href="{self.url}"')
