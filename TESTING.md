@@ -88,8 +88,13 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_image_in_other_format_is_refused` | Images in formats other than JPG, PNG and WebP are refused | #17 |
 | artworks | `test_form_shows_progress_text_while_uploading` | The submit button carries the "Uploading…" progress text | #17 |
 | artworks | `test_artist_sees_sell_link_in_menu` | Artists see "Sell" in the menu | #17 |
+| artworks | `test_size_reads_height_by_width_by_depth` | The size reads as height × width × depth in centimetres | #17 |
+| artworks | `test_size_without_depth_reads_height_by_width` | Without a depth, the size reads as height × width | #17 |
+| artworks | `test_height_and_width_must_be_at_least_one_cm` | Height and width must be at least 1 cm | #17 |
+| artworks | `test_shipping_can_be_free_but_not_negative` | Shipping can be free but never negative | #17 |
+| artworks | `test_missing_shipping_details_show_errors` | The shipping price and the country it ships from are required | #17 |
 
-Result: 57 tests, all passing.
+Result: 62 tests, all passing.
 
 Uploads in the artwork tests are kept in memory, so the tests never send files to Cloudinary.
 
@@ -167,6 +172,20 @@ Tests that use the database run on a temporary test database, which Django creat
 | Submit a valid artwork with a photo, on a slow connection (Slow 4G) | The button turns grey and reads "Uploading…", then the home page shows "Your artwork was submitted for review." | Pass |
 | Open Artworks in the admin panel | The artwork is listed as Pending with the artist's name | Pass |
 | Open the Cloudinary Media Library | The image is in the `ghost-art-house/artworks/` folder | Pass |
+| Open the form in mobile view | The form fits the screen | Pass |
+
+### Artwork size, signature and shipping (#17)
+
+Added after comparing the artwork page with Catawiki, so buyers know what arrives and what it costs before bidding.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open the submission form | Height, width, depth, a "Signed by the artist" checkbox beside its label, shipping price and country | Pass |
+| Enter a height of 0 | An error under the height field | Pass |
+| Leave the shipping price and country empty | An error under each field | Pass |
+| Enter a shipping price of -5 | An error under the shipping price | Pass |
+| Submit with free shipping (0) and no depth, the rest valid | The artwork is accepted | Pass |
+| Open the earlier test artwork in the admin panel | It shows the placeholder size and shipping from the migration; corrected and saved | Pass |
 | Open the form in mobile view | The form fits the screen | Pass |
 
 ## User Story Testing

@@ -49,3 +49,6 @@ Target: Distinction.
     - "Processing…" indicators during payment and image upload.
     - Main navigation menu built first in milestone 2.
     - TESTING.md created with the first feature and filled in with each one.
+18. Artworks state what buyers need before bidding, after comparing with Catawiki: size in centimetres (height, width, optional depth), signed or not, a fixed shipping price and the country it ships from. Not copied: proxy bidding, reserve prices, estimates, weight and search attributes. More photos per artwork is a could-have.
+19. Time left is calm text; a live countdown appears only in the last 24 hours.
+20. Information in layers on the artwork page: essentials always visible, more details on request.
