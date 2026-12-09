@@ -94,3 +94,69 @@ class AccountMenuTests(TestCase):
             f'<form method="post" action="{reverse("accounts:logout")}"',
         )
         self.assertNotContains(response, '>Log in</a>')
+
+
+class RegisterTests(TestCase):
+    """Visitors create an account with a username, email and password."""
+
+    def setUp(self):
+        self.url = reverse('accounts:register')
+        self.valid_data = {
+            'username': 'newcollector',
+            'email': 'newcollector@example.com',
+            'password1': 'gallery-night-2931',
+            'password2': 'gallery-night-2931',
+        }
+
+    def test_register_page_loads_for_visitors(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'accounts/register.html')
+
+    def test_logged_in_user_is_sent_away_from_register_page(self):
+        User.objects.create_user(username=USERNAME, password=PASSWORD)
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse('home:index'))
+
+    def test_valid_details_create_account_and_log_in(self):
+        response = self.client.post(self.url, self.valid_data, follow=True)
+        self.assertRedirects(response, reverse('home:index'))
+        self.assertTrue(User.objects.filter(username='newcollector').exists())
+        self.assertTrue(response.context['user'].is_authenticated)
+        self.assertContains(response, 'Welcome, your account is ready.')
+
+    def test_email_is_required(self):
+        data = {**self.valid_data, 'email': ''}
+        response = self.client.post(self.url, data)
+        self.assertFormError(
+            response.context['form'], 'email', 'This field is required.'
+        )
+        self.assertFalse(User.objects.filter(username='newcollector').exists())
+
+    def test_email_must_be_unique_ignoring_case(self):
+        User.objects.create_user(
+            username='existing', email='newcollector@example.com',
+            password=PASSWORD,
+        )
+        data = {**self.valid_data, 'email': 'NewCollector@Example.com'}
+        response = self.client.post(self.url, data)
+        self.assertFormError(
+            response.context['form'], 'email',
+            'Use a different email address.',
+        )
+        self.assertFalse(User.objects.filter(username='newcollector').exists())
+
+    def test_mismatched_passwords_show_error_next_to_field(self):
+        data = {**self.valid_data, 'password2': 'another-pass-7730'}
+        response = self.client.post(self.url, data)
+        self.assertTrue(response.context['form'].errors['password2'])
+        self.assertFalse(User.objects.filter(username='newcollector').exists())
+
+    def test_visitor_sees_register_link_in_menu(self):
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(
+            response,
+            f'<a class="nav-link" href="{self.url}">Register</a>',
+            html=True,
+        )
