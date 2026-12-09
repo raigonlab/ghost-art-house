@@ -1,4 +1,4 @@
-"""Tests for the artworks app: submitting an artwork."""
+"""Tests for the artworks app: submitting and listing artworks."""
 
 import io
 from decimal import Decimal
@@ -191,6 +191,7 @@ class SubmitArtworkTests(TestCase):
         artwork = Artwork.objects.get()
         self.assertEqual(artwork.artist, self.artist.artist_profile)
         self.assertEqual(artwork.status, Artwork.Status.PENDING)
+        self.assertRedirects(response, reverse('artworks:mine'))
         self.assertContains(response, 'Your artwork was submitted for review.')
 
     def test_status_sent_by_the_browser_is_ignored(self):
@@ -240,5 +241,86 @@ class SubmitArtworkTests(TestCase):
         self.assertContains(
             response,
             f'<a class="nav-link" href="{self.url}">Sell</a>',
+            html=True,
+        )
+
+
+def make_artwork(artist, **changes):
+    """Save and return an artwork for the given artist user."""
+    details = valid_details(**changes)
+    details['framing_price'] = details['framing_price'] or None
+    details['framing_days'] = details['framing_days'] or None
+    return Artwork.objects.create(
+        artist=artist.artist_profile, image=make_image(), **details
+    )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class MyArtworksTests(TestCase):
+    """Artists see their own artworks and the review status of each."""
+
+    def setUp(self):
+        self.url = reverse('artworks:mine')
+        self.artist = make_artist()
+
+    def test_visitor_is_sent_to_login(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_user_without_artist_profile_is_sent_to_activate_one(self):
+        User.objects.create_user(username='buyer', password=PASSWORD)
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertRedirects(response, reverse('accounts:become_artist'))
+
+    def test_artist_sees_only_their_own_artworks(self):
+        make_artwork(self.artist, title='Low Tide')
+        make_artwork(make_artist('other'), title='Not Mine')
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'artworks/my_artworks.html')
+        self.assertContains(response, 'Low Tide')
+        self.assertNotContains(response, 'Not Mine')
+
+    def test_each_artwork_shows_its_status(self):
+        make_artwork(self.artist, title='Waiting')
+        make_artwork(self.artist, title='Chosen', status='approved')
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Pending review')
+        self.assertContains(response, 'Approved')
+
+    def test_rejected_artwork_shows_the_reason(self):
+        make_artwork(
+            self.artist, title='Blurry', status='rejected',
+            rejection_reason='The photo is out of focus.',
+        )
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Rejected')
+        self.assertContains(response, 'The photo is out of focus.')
+
+    def test_image_has_its_description_as_alt_text(self):
+        make_artwork(self.artist, alt_text='Grey water under a pale sky.')
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'alt="Grey water under a pale sky."')
+
+    def test_empty_list_invites_a_first_submission(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, 'You have not submitted any artworks yet.'
+        )
+        self.assertContains(response, f'href="{reverse("artworks:submit")}"')
+
+    def test_artist_sees_my_artworks_link_in_menu(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(
+            response,
+            f'<a class="nav-link" href="{self.url}">My artworks</a>',
             html=True,
         )
