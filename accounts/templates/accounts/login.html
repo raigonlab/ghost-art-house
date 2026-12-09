@@ -6,32 +6,13 @@
 <section class="account-form" aria-labelledby="login-heading">
     <h1 id="login-heading">Log in</h1>
 
-    <!-- Form layout uses Bootstrap's form classes and alert component:
-         https://getbootstrap.com/docs/5.3/forms/form-control/
-         https://getbootstrap.com/docs/5.3/components/alerts/ -->
     <form method="post" action="{% url 'accounts:login' %}" novalidate>
         {% csrf_token %}
-
-        {% if form.non_field_errors %}
-            <div class="alert alert-danger" role="alert">
-                {% for error in form.non_field_errors %}
-                    <p class="mb-0">{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endif %}
-
-        {% for field in form %}
-            <div class="mb-3">
-                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% for error in field.errors %}
-                    <p class="form-error">{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endfor %}
-
+        {% include 'accounts/includes/form_fields.html' %}
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="btn btn-dark">Log in</button>
     </form>
+
+    <p class="mt-4">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
 </section>
 {% endblock %}

@@ -84,3 +84,8 @@ h1 {
     margin: 0.25rem 0 0;
     color: #a4161a;
 }
+
+/* Space between menu links */
+.site-header .navbar-nav {
+    gap: 0.5rem 1.5rem;
+}

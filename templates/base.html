@@ -39,11 +39,10 @@
                             </li>
                         {% else %}
                             <li class="nav-item">
-                                {% if request.resolver_match.view_name == 'accounts:login' %}
-                                    <a class="nav-link" href="{% url 'accounts:login' %}" aria-current="page">Log in</a>
-                                {% else %}
-                                    <a class="nav-link" href="{% url 'accounts:login' %}">Log in</a>
-                                {% endif %}
+                                <a class="nav-link" href="{% url 'accounts:login' %}"{% if request.resolver_match.view_name == 'accounts:login' %} aria-current="page"{% endif %}>Log in</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:register' %}"{% if request.resolver_match.view_name == 'accounts:register' %} aria-current="page"{% endif %}>Register</a>
                             </li>
                         {% endif %}
                     </ul>
