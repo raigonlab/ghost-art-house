@@ -38,7 +38,7 @@ Target: Distinction.
 - Confirm with the mentor that the similarity to RaigonOS is acceptable.
 
 ### Next step
-- Start milestone 2, Accounts & Artworks: main navigation menu, then registration and login (V4 and B1).
+- See 2026-12-09.
 
 ## 2026-12-09
 
@@ -52,3 +52,31 @@ Target: Distinction.
 18. Artworks state what buyers need before bidding, after comparing with Catawiki: size in centimetres (height, width, optional depth), signed or not, a fixed shipping price and the country it ships from. Not copied: proxy bidding, reserve prices, estimates, weight and search attributes. More photos per artwork is a could-have.
 19. Time left is calm text; a live countdown appears only in the last 24 hours.
 20. Information in layers on the artwork page: essentials always visible, more details on request.
+
+### Done
+- Criteria adjustments recorded in CLAUDE.md (decision 17).
+- Main navigation menu, first version (#42, stays open until all its links exist).
+- Log in and out (#25), registration with a unique email (#10), artist profiles (#16).
+- Cloudinary set up for uploaded images, with its own API key; `CLOUDINARY_URL` in env.py and on Render.
+- Artwork submission (#17), with numeric size, signature and shipping added after comparing with Catawiki.
+- "My artworks" with review status (#19), editing and deleting (#18), curation desk in the admin panel (#36).
+- TESTING.md created and filled in with every feature: 100 automated tests, all passing; first two bugs recorded.
+- README gains Testing and Credits sections; schema updated.
+- Bootstrap 5.3.9 from its CDN with integrity checks; every Bootstrap snippet credited in a comment.
+- Live site deployed with all migrations; production creates tables on each deploy.
+- 13 of 43 issues closed (30%).
+
+### Half done
+- #42 menu: Auctions and an Account page still to come.
+- #43 (milestone 3): lock artworks that have bids; `Artwork.can_be_changed()` is ready for it.
+
+### Open
+- Confirm the AI policy with the mentor (still waiting).
+- Revisit the positioning copy: "emerging artists" may put off established artists (option: "sold by the artists themselves"). Planned for milestone 5.
+- Artist portrait: add with V5 (#11), reusing the Cloudinary setup.
+- Images are served at full size; add Cloudinary thumbnails before Lighthouse testing.
+- Later, outside this project: a personal Claude setup (global CLAUDE.md, a /feature skill, hooks) that follows this workflow.
+- The user's real artworks and a second artist (with written permission and credits) for the sample data.
+
+### Next step
+- D4 (#39): deactivate an abusive account. Then the public artwork page (approved artworks only, information in layers), which also closes A10 (#40) and V8 (#14), followed by V5 (#11) and V1 (#7).
