@@ -10,6 +10,7 @@ from importlib import import_module
 from pathlib import Path
 
 import dj_database_url
+from django.contrib.messages import constants as messages
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -122,6 +123,17 @@ LANGUAGE_CODE = 'en-gb'
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
+
+
+# Authentication: where login lives and where users land afterwards
+
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'home:index'
+LOGOUT_REDIRECT_URL = 'home:index'
+
+# Messages: Bootstrap names the red alert "danger", Django names it "error"
+
+MESSAGE_TAGS = {messages.ERROR: 'danger'}
 
 
 # Static files
