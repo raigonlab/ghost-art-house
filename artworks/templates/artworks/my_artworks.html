@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}My artworks | Ghost Art House{% endblock %}
+
+{% block content %}
+<section aria-labelledby="my-artworks-heading">
+    <div class="page-heading">
+        <h1 id="my-artworks-heading">My artworks</h1>
+        <a class="btn btn-dark" href="{% url 'artworks:submit' %}">Submit an artwork</a>
+    </div>
+
+    {% if artworks %}
+        <ul class="my-artworks">
+            {% for artwork in artworks %}
+                <li class="my-artwork">
+                    <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                    <div>
+                        <h2 class="my-artwork-title">{{ artwork.title }}</h2>
+                        <p class="my-artwork-meta">{{ artwork.medium }} · {{ artwork.size_label }} · {{ artwork.year }}</p>
+                        <!-- Status as words, never colour alone (WCAG 1.4.1) -->
+                        <p class="status status-{{ artwork.status }}">{{ artwork.get_status_display }}</p>
+                        {% if artwork.status == 'rejected' and artwork.rejection_reason %}
+                            <p class="rejection-reason"><strong>Reason:</strong> {{ artwork.rejection_reason }}</p>
+                        {% endif %}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You have not submitted any artworks yet. <a href="{% url 'artworks:submit' %}">Submit your first artwork</a></p>
+    {% endif %}
+</section>
+{% endblock %}
