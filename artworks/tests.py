@@ -579,3 +579,16 @@ class CurationAdminTests(TestCase):
         )
         statuses = set(Artwork.objects.values_list('status', flat=True))
         self.assertEqual(statuses, {Artwork.Status.APPROVED})
+
+    def test_artworks_waiting_for_review_are_listed_first(self):
+        # Newer than the pending artwork, but already decided
+        make_artwork(
+            make_artist('newer'), title='Rejected', status='rejected',
+            rejection_reason='Too dark.',
+        )
+        response = self.client.get(
+            reverse('admin:artworks_artwork_changelist')
+        )
+        listed = response.context['cl'].result_list
+        titles = [artwork.title for artwork in listed]
+        self.assertEqual(titles[0], 'Low Tide')
