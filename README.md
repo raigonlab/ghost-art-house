@@ -369,6 +369,7 @@ Neon was chosen because its free database does not expire.
    | `DJANGO_SETTINGS_MODULE` | `ghost_art_house.settings.production` |
    | `ALLOWED_HOSTS` | Site address without `https://` |
    | `CSRF_TRUSTED_ORIGINS` | Site address with `https://` |
+   | `CLOUDINARY_URL` | API environment variable from the Cloudinary dashboard |
 
 6. Select **Deploy web service**. Render then publishes every push to `main`.
 
@@ -391,7 +392,7 @@ Python 3.12 and a Neon database are required.
    pip install -r requirements.txt
    ```
 
-3. Copy the example secrets file, then fill in `SECRET_KEY` and `DATABASE_URL` in `env.py`:
+3. Copy the example secrets file, then fill in `SECRET_KEY`, `DATABASE_URL` and `CLOUDINARY_URL` in `env.py`:
 
    ```bash
    cp env.example.py env.py

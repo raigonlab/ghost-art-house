@@ -1,7 +1,7 @@
 """Settings for the live site on Render."""
 
 from .base import *  # noqa: F401,F403
-from .base import get_list_env
+from .base import STORAGES, get_list_env
 
 # Always off, even if the environment variable is set by mistake.
 DEBUG = False
@@ -19,11 +19,10 @@ CSRF_COOKIE_SECURE = True
 # site is confirmed to work.
 SECURE_HSTS_SECONDS = 3600
 
-# Compress static files and give each version a unique name.
+# Uploaded images stay on Cloudinary (see base.py). Static files are
+# compressed and each version gets a unique name.
 STORAGES = {
-    'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
-    },
+    **STORAGES,
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
