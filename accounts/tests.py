@@ -291,32 +291,108 @@ class EditArtistProfileTests(TestCase):
         self.assertEqual(other_profile.display_name, 'Other Artist')
 
 
-class ArtistMenuTests(TestCase):
-    """The menu leads users to activate or edit their artist profile."""
+class MainMenuTests(TestCase):
+    """The menu shows only the main areas: Sell and Account (#42)."""
 
     def setUp(self):
         self.user = User.objects.create_user(
             username=USERNAME, password=PASSWORD
         )
-        self.client.login(username=USERNAME, password=PASSWORD)
 
-    def test_user_without_profile_sees_become_an_artist(self):
+    def test_visitor_sees_sell_and_register(self):
         response = self.client.get(reverse('home:index'))
         self.assertContains(
             response,
-            f'<a class="nav-link" href="{reverse("accounts:become_artist")}">'
-            'Become an artist</a>',
+            f'<a class="nav-link" href="{reverse("artworks:submit")}">'
+            'Sell</a>',
+            html=True,
+        )
+        self.assertContains(response, '>Register</a>')
+        self.assertNotContains(response, '>Account</a>')
+
+    def test_logged_in_user_sees_account_link(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(
+            response,
+            f'<a class="nav-link" href="{reverse("accounts:account")}">'
+            'Account</a>',
+            html=True,
+        )
+        self.assertNotContains(response, '>Register</a>')
+
+    def test_personal_links_live_on_the_account_page_not_the_menu(self):
+        ArtistProfile.objects.create(user=self.user, display_name='Rai')
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(reverse('home:index'))
+        self.assertNotContains(response, '>My artworks</a>')
+        self.assertNotContains(response, '>Artist profile</a>')
+
+    def test_account_link_is_marked_on_the_account_page(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(reverse('accounts:account'))
+        self.assertContains(
+            response,
+            f'<a class="nav-link" href="{reverse("accounts:account")}" '
+            'aria-current="page">Account</a>',
             html=True,
         )
 
-    def test_artist_sees_link_to_their_profile(self):
-        ArtistProfile.objects.create(user=self.user, display_name='Rai')
-        response = self.client.get(reverse('home:index'))
+    def test_sell_sends_a_visitor_to_log_in(self):
+        url = reverse('artworks:submit')
+        response = self.client.get(url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={url}'
+        )
+
+    def test_sell_sends_a_buyer_to_become_an_artist(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(reverse('artworks:submit'))
+        self.assertRedirects(response, reverse('accounts:become_artist'))
+
+
+class AccountPageTests(TestCase):
+    """The account page gathers each user's personal links (#42)."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD, email='collector@example.com'
+        )
+        self.url = reverse('accounts:account')
+
+    def test_visitor_is_sent_to_log_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_page_shows_the_users_details(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, '<h1>My account</h1>', html=True)
+        self.assertContains(response, USERNAME)
+        self.assertContains(response, 'collector@example.com')
+
+    def test_buyer_is_invited_to_become_an_artist(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
         self.assertContains(
-            response,
-            '<a class="nav-link" href="'
-            f'{reverse("accounts:edit_artist_profile")}">Artist profile</a>',
-            html=True,
+            response, f'href="{reverse("accounts:become_artist")}"'
+        )
+        self.assertNotContains(response, reverse('artworks:mine'))
+
+    def test_artist_sees_their_artist_links(self):
+        profile = ArtistProfile.objects.create(
+            user=self.user, display_name='Rai'
+        )
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, f'href="{reverse("artworks:mine")}"')
+        self.assertContains(
+            response, f'href="{reverse("accounts:edit_artist_profile")}"'
+        )
+        self.assertContains(
+            response, f'href="{reverse("accounts:artist", args=[profile.pk])}"'
         )
         self.assertNotContains(response, 'Become an artist')
 
