@@ -2,8 +2,12 @@
 
 from django.contrib.auth import get_user_model
 from django.db.models import ProtectedError
-from django.test import TestCase
+from django.core.files.storage import default_storage
+from django.test import TestCase, override_settings
 from django.urls import reverse
+
+from artworks.models import Artwork
+from artworks.tests import IN_MEMORY_STORAGE, make_artwork, make_image
 
 from .models import ArtistProfile
 
@@ -395,3 +399,131 @@ class DeactivateAccountTests(TestCase):
         self.client.login(username='curator', password=PASSWORD)
         response = self.client.get(self.changelist)
         self.assertContains(response, 'column-is_active')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtistPageTests(TestCase):
+    """Visitors learn who made a work: the artist's public page shows
+    their details and their approved artworks only."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='artist', password=PASSWORD
+        )
+        self.profile = ArtistProfile.objects.create(
+            user=self.user, display_name='Rai Viana', bio='Painter of tides.'
+        )
+        self.url = reverse('accounts:artist', args=[self.profile.pk])
+
+    def add_artwork(self, title, status):
+        artwork = make_artwork(self.user, title=title)
+        artwork.status = status
+        artwork.save()
+        return artwork
+
+    def test_artist_page_is_public(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'accounts/artist_detail.html')
+        self.assertContains(response, '<h1>Rai Viana</h1>', html=True)
+        self.assertContains(response, 'Painter of tides.')
+
+    def test_only_approved_artworks_are_listed(self):
+        approved = self.add_artwork('Low Tide', Artwork.Status.APPROVED)
+        self.add_artwork('Unseen', Artwork.Status.PENDING)
+        self.add_artwork('Refused', Artwork.Status.REJECTED)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            f'href="{reverse("artworks:detail", args=[approved.pk])}"',
+        )
+        self.assertNotContains(response, 'Unseen')
+        self.assertNotContains(response, 'Refused')
+
+    def test_artist_sees_the_same_public_list(self):
+        self.add_artwork('Unseen', Artwork.Status.PENDING)
+        self.client.login(username='artist', password=PASSWORD)
+        self.assertNotContains(self.client.get(self.url), 'Unseen')
+
+    def test_artist_without_approved_artworks_says_so(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'No artworks on show yet.')
+
+    def test_missing_artist_returns_404(self):
+        url = reverse('accounts:artist', args=[self.profile.pk + 1])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_deactivated_artist_is_not_found(self):
+        self.user.is_active = False
+        self.user.save()
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_portrait_is_shown_with_a_description(self):
+        self.profile.portrait = make_image('portrait.png')
+        self.profile.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'alt="Portrait of Rai Viana"')
+
+    def test_page_without_portrait_shows_no_image(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Portrait of')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtistPortraitTests(TestCase):
+    """Artists add an optional portrait, with the same upload rules
+    as artworks."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD
+        )
+        self.profile = ArtistProfile.objects.create(
+            user=self.user, display_name='Rai Viana'
+        )
+        self.url = reverse('accounts:edit_artist_profile')
+        self.client.login(username=USERNAME, password=PASSWORD)
+
+    def upload(self, portrait):
+        return self.client.post(
+            self.url,
+            {'display_name': 'Rai Viana', 'bio': '', 'portrait': portrait},
+            follow=True,
+        )
+
+    def test_form_accepts_files_and_links_to_public_page(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'enctype="multipart/form-data"')
+        self.assertContains(
+            response,
+            f'href="{reverse("accounts:artist", args=[self.profile.pk])}"',
+        )
+
+    def test_portrait_is_saved_in_its_own_folder(self):
+        self.upload(make_image('portrait.png'))
+        self.profile.refresh_from_db()
+        self.assertTrue(
+            self.profile.portrait.name.startswith('ghost-art-house/artists/')
+        )
+
+    def test_portrait_over_the_size_limit_is_refused(self):
+        response = self.upload(make_image(padding=10 * 1024 * 1024))
+        self.assertContains(response, 'The image must be 10 MB or smaller.')
+        self.profile.refresh_from_db()
+        self.assertFalse(self.profile.portrait)
+
+    def test_portrait_in_another_format_is_refused(self):
+        response = self.upload(make_image('portrait.gif', 'GIF'))
+        self.assertContains(response, 'File extension')
+        self.profile.refresh_from_db()
+        self.assertFalse(self.profile.portrait)
+
+    def test_new_portrait_replaces_and_deletes_the_old_one(self):
+        self.upload(make_image('first.png'))
+        self.profile.refresh_from_db()
+        old_name = self.profile.portrait.name
+        self.upload(make_image('second.png'))
+        self.profile.refresh_from_db()
+        self.assertNotEqual(self.profile.portrait.name, old_name)
+        self.assertFalse(default_storage.exists(old_name))
+
