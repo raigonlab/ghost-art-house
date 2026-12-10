@@ -315,3 +315,83 @@ class ArtistMenuTests(TestCase):
             html=True,
         )
         self.assertNotContains(response, 'Become an artist')
+
+
+class DeactivateAccountTests(TestCase):
+    """The administrator deactivates abusive accounts instead of deleting
+    them, so the person cannot log in but their history is kept."""
+
+    def setUp(self):
+        self.admin_user = User.objects.create_superuser(
+            username='curator', password=PASSWORD
+        )
+        self.user = User.objects.create_user(
+            username=USERNAME, password=PASSWORD
+        )
+        self.profile = ArtistProfile.objects.create(
+            user=self.user, display_name='Abusive artist'
+        )
+        self.changelist = reverse('admin:auth_user_changelist')
+
+    def deactivate(self, *users):
+        """Runs the admin action on the given users, as the curator."""
+        self.client.login(username='curator', password=PASSWORD)
+        return self.client.post(
+            self.changelist,
+            {
+                'action': 'deactivate_selected',
+                '_selected_action': [user.pk for user in users],
+            },
+            follow=True,
+        )
+
+    def test_deactivated_user_cannot_log_in(self):
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            reverse('accounts:login'),
+            {'username': USERNAME, 'password': PASSWORD},
+        )
+        self.assertFalse(response.context['user'].is_authenticated)
+        # Neutral message: the page does not reveal the account is blocked
+        self.assertContains(
+            response, 'Please enter a correct username and password.'
+        )
+
+    def test_open_session_ends_after_deactivation(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.get(reverse('home:index'))
+        self.assertFalse(response.context['user'].is_authenticated)
+
+    def test_admin_action_deactivates_and_keeps_history(self):
+        response = self.deactivate(self.user)
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.is_active)
+        # The account and its artist profile are still there
+        self.assertTrue(
+            ArtistProfile.objects.filter(pk=self.profile.pk).exists()
+        )
+        self.assertContains(response, '1 account was deactivated.')
+
+    def test_admin_cannot_deactivate_own_account(self):
+        response = self.deactivate(self.admin_user, self.user)
+        self.admin_user.refresh_from_db()
+        self.assertTrue(self.admin_user.is_active)
+        self.assertContains(
+            response, 'You cannot deactivate your own account.'
+        )
+
+    def test_accounts_cannot_be_deleted_in_admin(self):
+        self.client.login(username='curator', password=PASSWORD)
+        response = self.client.get(
+            reverse('admin:auth_user_delete', args=[self.user.pk])
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_user_list_shows_active_status(self):
+        self.client.login(username='curator', password=PASSWORD)
+        response = self.client.get(self.changelist)
+        self.assertContains(response, 'column-is_active')
