@@ -1,7 +1,28 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Ghost Art House</h1>
-<p>Original art by emerging artists, sold at auction.</p>
-<p>Opening soon.</p>
+<div class="home-intro">
+    <h1>Original art by emerging artists, sold at auction.</h1>
+</div>
+
+{% if artworks %}
+    <!-- Drift: a still composition on an invisible grid. Each position is
+         fixed in the stylesheet, so the wall never shuffles or moves. -->
+    <ul class="drift" aria-label="Artworks">
+        {% for artwork in artworks %}
+            <li class="drift-item">
+                <a href="{% url 'artworks:detail' artwork.pk %}">
+                    <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+                    <!-- Caption always visible, never only on hover -->
+                    <span class="drift-caption">
+                        <span class="drift-title">{{ artwork.title }}</span>
+                        <span class="drift-artist">{{ artwork.artist.display_name }}</span>
+                    </span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>The first artworks arrive soon.</p>
+{% endif %}
 {% endblock %}
