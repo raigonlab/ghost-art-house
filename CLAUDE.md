@@ -156,7 +156,7 @@ The target is always Distinction, and the rigour of my previous project, [Raigon
 - **Division of work:** you write the code; I direct, decide and review. My parts are the idea and strategy, the UX and design (user stories, wireframes, interface), the architecture and business decisions, the review of each block, the manual testing and the documentation.
 - **I have to understand everything that goes into the project.** After generating each block, explain to me in a few lines what it does and why, following the explanation model above. Nothing goes into a commit that I cannot explain to the assessor.
 - **Honest AI declaration in the README:** an "AI Usage" section that truthfully says the code was generated with Claude (Anthropic) under my direction, and describes what was done by me. Remind me to keep it up to date; never reduce it to make it look like I wrote code I did not write.
-- Remind me to confirm the AI policy with my Code Institute mentor and to adjust the declaration accordingly.
+- The official assessment document (Unit 4, pages 55–65) is the reference. AI-generated code counts as code from an external source: attributed in the README's "AI Usage" section (page 65). Every custom code file has comments explaining its sections (page 63).
 - Code taken from documentation, tutorials or Stack Overflow: a comment with the source link above it and an entry in the Credits.
 - Third-party images and media: link to the specific author in the Credits.
 

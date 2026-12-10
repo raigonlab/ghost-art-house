@@ -80,3 +80,8 @@ Target: Distinction.
 
 ### Next step
 - D4 (#39): deactivate an abusive account. Then the public artwork page (approved artworks only, information in layers), which also closes A10 (#40) and V8 (#14), followed by V5 (#11) and V1 (#7).
+
+## 2026-12-10
+
+### Decisions
+21. The official assessment document (Unit 4, pages 55–65) is the reference for AI use: AI-generated code is attributed as an external source (page 65). Kept outside the repository, as it is copyrighted.
