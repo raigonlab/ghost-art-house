@@ -2,7 +2,9 @@
 
 from django import forms
 
-from .models import IMAGE_FORMATS, Artwork
+from ghost_art_house.validators import IMAGE_FORMATS
+
+from .models import Artwork
 
 
 class ArtworkForm(forms.ModelForm):

@@ -10,17 +10,11 @@ from django.db import models
 from django.utils import timezone
 
 from accounts.models import ArtistProfile
-
-MAX_IMAGE_MB = 10
-IMAGE_FORMATS = ['jpg', 'jpeg', 'png', 'webp']
-
-
-def validate_image_size(image):
-    """Refuse images over the size limit, to protect the storage quota."""
-    if image.size > MAX_IMAGE_MB * 1024 * 1024:
-        raise ValidationError(
-            f'The image must be {MAX_IMAGE_MB} MB or smaller.'
-        )
+from ghost_art_house.validators import (
+    IMAGE_FORMATS,
+    MAX_IMAGE_MB,
+    validate_image_size,
+)
 
 
 def validate_year_not_in_future(year):
