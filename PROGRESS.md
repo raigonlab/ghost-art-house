@@ -85,3 +85,9 @@ Target: Distinction.
 
 ### Decisions
 21. The official assessment document (Unit 4, pages 55–65) is the reference for AI use: AI-generated code is attributed as an external source (page 65). Kept outside the repository, as it is copyrighted.
+22. Could-have stories B9 watchlist (#33) and B10 password reset (#34) moved out of scope; Should-have stories wait until payment (milestone 4) is done.
+23. Auctions use fixed durations (3, 5, 7, 10 or 14 days); the server sets the end time. One live auction per artwork, enforced by a database constraint.
+24. Manual tests are done in batches: a feature may merge on passing automated tests, but its manual rows enter TESTING.md only after the user has run them.
+
+### Half done
+- A5 (#20) start an auction: merged on automated tests; manual test and TESTING.md rows pending, issue stays open until then.

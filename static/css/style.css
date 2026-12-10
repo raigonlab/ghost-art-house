@@ -508,3 +508,12 @@ h1 {
 .account-links li + li {
     margin-top: 0.5rem;
 }
+
+/* Start an auction: a narrow column, the artwork above the form */
+.start-auction {
+    max-width: 36rem;
+}
+
+.start-auction .my-artwork {
+    margin-bottom: 1.5rem;
+}

@@ -131,6 +131,17 @@ class Artwork(models.Model):
         """
         return True
 
+    def can_be_auctioned(self):
+        """
+        Whether the artist may start an auction: the artwork is approved
+        and has no live auction. 'live' is written out because the
+        auctions app builds on this one, never the other way round.
+        """
+        return (
+            self.status == self.Status.APPROVED
+            and not self.auctions.filter(status='live').exists()
+        )
+
     def save(self, *args, **kwargs):
         # A reason belongs only to a rejection: any other status drops it,
         # whichever page or action saves the artwork

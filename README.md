@@ -72,6 +72,8 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 | High-resolution downloads | The buyer receives the physical artwork. |
 | PDF certificates | The purchase page already shows the certificate and can be printed from the browser. |
 | Offering an unpaid artwork to the second-highest bidder | The artist can relist the artwork instead. |
+| Watchlist ([B9](https://github.com/raigonlab/ghost-art-house/issues/33)) | A "Could have" story, set aside so that time goes to the core flow: bidding, closing and payment. Possible future improvement. |
+| Password reset by email ([B10](https://github.com/raigonlab/ghost-art-house/issues/34)) | A "Could have" story that needs an email service, a new external dependency. The administrator can reset a password in the admin panel instead. Possible future improvement. |
 
 ## User Stories
 
@@ -118,8 +120,8 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [B6](https://github.com/raigonlab/ghost-art-house/issues/30) | As a buyer, I want to enter my shipping address and pay on the site, so that I can complete my purchase. | Must have |
 | [B7](https://github.com/raigonlab/ghost-art-house/issues/31) | As a buyer, I want to see why a payment failed and try again, so that I don't lose the artwork over a card error. | Must have |
 | [B8](https://github.com/raigonlab/ghost-art-house/issues/32) | As a buyer, I want to access my purchase page after paying, so that I have my order details and certificate. | Must have |
-| [B9](https://github.com/raigonlab/ghost-art-house/issues/33) | As a buyer, I want to save auctions to a watchlist, so that I can follow them easily. | Could have |
-| [B10](https://github.com/raigonlab/ghost-art-house/issues/34) | As a buyer, I want to reset my password by email, so that I can recover my account. | Could have |
+| [B9](https://github.com/raigonlab/ghost-art-house/issues/33) | As a buyer, I want to save auctions to a watchlist, so that I can follow them easily. | Could have (out of scope) |
+| [B10](https://github.com/raigonlab/ghost-art-house/issues/34) | As a buyer, I want to reset my password by email, so that I can recover my account. | Could have (out of scope) |
 | [B11](https://github.com/raigonlab/ghost-art-house/issues/35) | As a buyer, I want to buy an artwork immediately at its Buy Now price, so that I don't have to wait for the auction to end. | Should have |
 | [B12](https://github.com/raigonlab/ghost-art-house/issues/41) | As a buyer, I want to choose framed or unframed at checkout and see the total and dispatch time, so that I can decide what suits me. | Should have |
 
@@ -278,10 +280,11 @@ erDiagram
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `artwork` | ForeignKey to `Artwork` | An artwork can be relisted, but has only one live auction at a time |
-| `starting_price` | DecimalField | Above zero |
+| `artwork` | ForeignKey to `Artwork` | Protected from deletion. Only approved artworks; an artwork can be relisted, but the database allows only one live auction at a time |
+| `starting_price` | DecimalField | At least €1 |
 | `buy_now_price` | DecimalField | Optional, higher than the starting price |
-| `starts_at`, `ends_at` | DateTimeField | The end must be after the start |
+| `starts_at` | DateTimeField | Set automatically when the auction starts |
+| `ends_at` | DateTimeField | Set by the server from the duration the artist chooses (3, 5, 7, 10 or 14 days) |
 | `status` | CharField (choices) | Live, Ended or Cancelled |
 
 ### Bid

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Start an auction | Ghost Art House{% endblock %}
+
+{% block content %}
+<section class="start-auction" aria-labelledby="start-auction-heading">
+    <h1 id="start-auction-heading">Start an auction</h1>
+
+    <!-- The artwork being auctioned, so the artist confirms the right one -->
+    <div class="my-artwork">
+        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+        <div>
+            <h2 class="my-artwork-title">{{ artwork.title }}</h2>
+            <p class="my-artwork-meta">{{ artwork.medium }} · {{ artwork.size_label }} · {{ artwork.year }}</p>
+        </div>
+    </div>
+
+    <p>The auction starts as soon as you confirm. Bids are for the unframed artwork.</p>
+
+    <form method="post" novalidate data-processing-form>
+        {% csrf_token %}
+        {% include 'accounts/includes/form_fields.html' %}
+        <button type="submit" class="btn btn-dark" data-processing-text="Starting…">Start auction</button>
+        <a class="btn btn-link" href="{% url 'artworks:mine' %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}
