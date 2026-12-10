@@ -318,15 +318,6 @@ class MyArtworksTests(TestCase):
         )
         self.assertContains(response, f'href="{reverse("artworks:submit")}"')
 
-    def test_artist_sees_my_artworks_link_in_menu(self):
-        self.client.login(username='artist', password=PASSWORD)
-        response = self.client.get(reverse('home:index'))
-        self.assertContains(
-            response,
-            f'<a class="nav-link" href="{self.url}">My artworks</a>',
-            html=True,
-        )
-
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
 class ArtworkReviewRulesTests(TestCase):

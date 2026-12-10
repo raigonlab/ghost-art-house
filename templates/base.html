@@ -29,22 +29,16 @@
 
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="navbar-nav ms-auto">
+                        <!-- Sell is for everyone: visitors are asked to log in, and buyers
+                             to activate an artist profile, before they can submit -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'artworks:submit' %}"{% if request.resolver_match.view_name == 'artworks:submit' %} aria-current="page"{% endif %}>Sell</a>
+                        </li>
                         {% if user.is_authenticated %}
-                            {% if user.artist_profile %}
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{% url 'artworks:submit' %}"{% if request.resolver_match.view_name == 'artworks:submit' %} aria-current="page"{% endif %}>Sell</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{% url 'artworks:mine' %}"{% if request.resolver_match.view_name == 'artworks:mine' %} aria-current="page"{% endif %}>My artworks</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{% url 'accounts:edit_artist_profile' %}"{% if request.resolver_match.view_name == 'accounts:edit_artist_profile' %} aria-current="page"{% endif %}>Artist profile</a>
-                                </li>
-                            {% else %}
-                                <li class="nav-item">
-                                    <a class="nav-link" href="{% url 'accounts:become_artist' %}"{% if request.resolver_match.view_name == 'accounts:become_artist' %} aria-current="page"{% endif %}>Become an artist</a>
-                                </li>
-                            {% endif %}
+                            <!-- Personal links (artworks, artist profile) live on the account page -->
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:account' %}"{% if request.resolver_match.view_name == 'accounts:account' %} aria-current="page"{% endif %}>Account</a>
+                            </li>
                             <li class="nav-item">
                                 <!-- Logout changes data, so it is a POST form, never a link -->
                                 <form method="post" action="{% url 'accounts:logout' %}">

@@ -478,3 +478,33 @@ h1 {
         grid-row: 3;
     }
 }
+
+/* Account page: the user's details and personal links, in one quiet column */
+.account-page {
+    max-width: 36rem;
+}
+
+.account-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.account-details dd {
+    margin: 0;
+}
+
+.account-page h2 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.account-links {
+    padding: 0;
+    list-style: none;
+}
+
+.account-links li + li {
+    margin-top: 0.5rem;
+}

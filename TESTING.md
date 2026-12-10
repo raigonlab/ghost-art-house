@@ -69,8 +69,6 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_artist_sees_form_with_current_details` | The edit form shows the artist's current details | #16 |
 | accounts | `test_artist_updates_own_profile` | An artist can update their own profile and sees a confirmation | #16 |
 | accounts | `test_edit_never_changes_another_artists_profile` | Editing never changes another artist's profile | #16 |
-| accounts | `test_user_without_profile_sees_become_an_artist` | Users without a profile see "Become an artist" in the menu | #16 |
-| accounts | `test_artist_sees_link_to_their_profile` | Artists see "Artist profile" in the menu instead | #16 |
 | accounts | `test_deactivated_user_cannot_log_in` | A deactivated user cannot log in and sees the usual neutral error | #39 |
 | accounts | `test_open_session_ends_after_deactivation` | A deactivated user is logged out on their next page | #39 |
 | accounts | `test_admin_action_deactivates_and_keeps_history` | The admin action deactivates an account and keeps its artist profile | #39 |
@@ -124,7 +122,6 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_rejected_artwork_shows_the_reason` | A rejected artwork shows the reason | #19 |
 | artworks | `test_image_has_its_description_as_alt_text` | Each image uses the artist's description as alternative text | #19 |
 | artworks | `test_empty_list_invites_a_first_submission` | An empty list invites the artist to submit a first artwork | #19 |
-| artworks | `test_artist_sees_my_artworks_link_in_menu` | Artists see "My artworks" in the menu | #19 |
 | artworks | `test_artwork_without_bids_can_be_changed` | An artwork without bids can be edited or deleted (the bid rule joins in milestone 3) | #18 |
 | artworks | `test_marking_for_review_resets_status_and_reason` | Marking for review sets Pending and clears the rejection reason | #18 |
 | artworks | `test_visitor_is_sent_to_login` (edit) | Visitors are sent to log in before editing | #18 |
@@ -174,10 +171,24 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_artwork_of_deactivated_artist_is_hidden` | A deactivated artist's artworks leave public view | #11 |
 | artworks | `test_only_approved_artworks_are_public` | The model's public selection holds approved artworks only | #7 |
 | artworks | `test_deactivated_artists_artworks_are_not_public` | The public selection leaves out deactivated artists' artworks | #7 |
+| accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
+| accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
+| accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
+| accounts | `test_account_link_is_marked_on_the_account_page` | "Account" is marked as the current page on the account page | #42 |
+| accounts | `test_sell_sends_a_visitor_to_log_in` | "Sell" sends a visitor to the login page | #42 |
+| accounts | `test_sell_sends_a_buyer_to_become_an_artist` | "Sell" sends a user without a profile to "Become an artist" | #42 |
+| accounts | `test_visitor_is_sent_to_log_in` | The account page is for logged-in users only | #42 |
+| accounts | `test_page_shows_the_users_details` | The account page shows the user's username and email | #42 |
+| accounts | `test_buyer_is_invited_to_become_an_artist` | A user without a profile is invited to become an artist | #42 |
+| accounts | `test_artist_sees_their_artist_links` | An artist reaches their artworks, profile and public page from the account page | #42 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 143 tests, all passing.
+Result: 150 tests, all passing.
+
+With #42 the personal links moved from the menu to the account page, so the three older menu tests for "Become an artist", "Artist profile" and "My artworks" were replaced by the account page tests above.
+
+The two "Sell" redirect tests passed before any code was written: the artist check from #17 already sends each user to the right place. They stay as a record of that behaviour.
 
 The home page now reads artworks from the database, so its older tests moved from `SimpleTestCase` to `TestCase`.
 
@@ -353,6 +364,20 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Upload another portrait | The old file is removed from the Cloudinary folder | Pass |
 | View the artist's page on a mobile screen | Portrait above the text, artworks in one column | Pass |
 
+### Account page and menu (#42)
+
+Accounts used: `artist-a` on the site (normal window), `buyer-b` on the site (private window) and a logged-out visitor.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `artist-a`, open the home page | The menu shows "Sell", "Account" and "Log out" | Pass |
+| Click "Account" | "My account" opens with username and email; "Account" is marked as the current page | Pass |
+| Follow "My artworks", "Artist profile" and "View your public page" | Each page opens | Pass |
+| As `buyer-b`, open `/accounts/` | The page invites the user to "Become an artist" | Pass |
+| As `buyer-b`, click "Sell" | Sent to "Become an artist" | Pass |
+| As a visitor, open `/accounts/` or click "Sell" | Sent to the login page | Pass |
+| Open the menu in mobile view and move through it with Tab | The toggle opens and closes the menu; each link shows a visible focus outline | Pass |
+
 ### Home page in Drift (#7)
 
 Accounts used: `curator` in the admin panel (private window) and a logged-out visitor on the site.
@@ -372,7 +397,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 
 | User story | Acceptance criteria | How it was verified | Result |
 | --- | --- | --- | --- |
-| Main navigation menu (#42), first version | Labelled navigation on every page; site name links home with the current page marked; keyboard access with visible focus | Automated tests above and manual tests in the browser | Pass |
+| Main navigation menu (#42) | Labelled navigation on every page; site name links home; links to Sell and Account; "Log in" and "Register" for visitors, "Account" and "Log out" for users; current page marked; keyboard access with visible focus; collapsible on mobile. The Auctions link arrives with the auctions list (#8) | Automated tests above and manual tests in the browser | Pass |
 | V4: Create an account (#10) | A visitor can register with valid details; invalid details show a clear error next to the field; the page is not available to logged-in users | Automated tests above and manual tests in the browser | Pass |
 | A1: Activate and edit an artist profile (#16) | Any logged-in user can activate an artist profile; an artist can edit only their own profile | Automated tests above, including one proving another artist's profile never changes, and manual tests in the browser | Pass |
 | A2: Submit an artwork (#17) | Only users with an artist profile can submit; a valid submission is saved as Pending; missing or invalid details show a clear error | Automated tests above and manual tests in the browser | Pass |

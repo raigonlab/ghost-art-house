@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}My account | Ghost Art House{% endblock %}
+
+{% block content %}
+<article class="account-page">
+    <h1>My account</h1>
+
+    <!-- The logged-in user's own details -->
+    <dl class="account-details">
+        <dt>Username</dt>
+        <dd>{{ user.username }}</dd>
+        <dt>Email</dt>
+        <dd>{{ user.email|default:"Not given" }}</dd>
+    </dl>
+
+    <!-- Selling: artists reach their artworks and profile; others are invited to start -->
+    <section aria-labelledby="account-selling-heading">
+        <h2 id="account-selling-heading">Selling</h2>
+        {% if user.artist_profile %}
+            <ul class="account-links">
+                <li><a href="{% url 'artworks:mine' %}">My artworks</a></li>
+                <li><a href="{% url 'accounts:edit_artist_profile' %}">Artist profile</a></li>
+                <li><a href="{% url 'accounts:artist' user.artist_profile.pk %}">View your public page</a></li>
+            </ul>
+        {% else %}
+            <p>Sell your own work at auction.</p>
+            <p><a href="{% url 'accounts:become_artist' %}">Become an artist</a></p>
+        {% endif %}
+    </section>
+</article>
+{% endblock %}
