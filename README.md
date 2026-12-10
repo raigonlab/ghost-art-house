@@ -278,10 +278,11 @@ erDiagram
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `artwork` | ForeignKey to `Artwork` | An artwork can be relisted, but has only one live auction at a time |
-| `starting_price` | DecimalField | Above zero |
+| `artwork` | ForeignKey to `Artwork` | Protected from deletion. Only approved artworks; an artwork can be relisted, but the database allows only one live auction at a time |
+| `starting_price` | DecimalField | At least €1 |
 | `buy_now_price` | DecimalField | Optional, higher than the starting price |
-| `starts_at`, `ends_at` | DateTimeField | The end must be after the start |
+| `starts_at` | DateTimeField | Set automatically when the auction starts |
+| `ends_at` | DateTimeField | Set by the server from the duration the artist chooses (3, 5, 7, 10 or 14 days) |
 | `status` | CharField (choices) | Live, Ended or Cancelled |
 
 ### Bid
