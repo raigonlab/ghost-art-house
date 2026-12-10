@@ -137,10 +137,25 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_artworks_cannot_be_added_in_the_admin` | Artworks cannot be created in the admin panel | #36 |
 | artworks | `test_bulk_action_approves_selected_artworks` | Several artworks can be approved at once | #36 |
 | artworks | `test_artworks_waiting_for_review_are_listed_first` | Artworks waiting for review are listed first | #36 |
+| artworks | `test_approved_artwork_is_public` | Anyone can open an approved artwork's page | #14 |
+| artworks | `test_pending_artwork_is_hidden_from_others` | A pending artwork is not found by other users | #14 |
+| artworks | `test_rejected_artwork_is_hidden_from_visitors` | A rejected artwork is not found by visitors | #14 |
+| artworks | `test_missing_artwork_returns_404` | An artwork that does not exist returns the 404 page | #14 |
+| artworks | `test_artist_previews_own_pending_artwork` | The artist previews their own pending artwork, with a notice | #14 |
+| artworks | `test_approved_artwork_shows_no_preview_notice` | An approved artwork shows no preview notice | #14 |
+| artworks | `test_buyer_essentials_are_always_visible` | Size, signature, shipping and "No buyer's fee" are always visible | #14 |
+| artworks | `test_free_shipping_is_stated` | Free shipping is stated in words | #14 |
+| artworks | `test_unsigned_artwork_says_so` | An unsigned artwork says so | #14 |
+| artworks | `test_details_open_on_request` | Medium, year and description open on request | #14 |
+| artworks | `test_dispatch_time_is_shown` | The dispatch time is shown | #40 |
+| artworks | `test_framing_is_shown_when_available` | Framing price and extra days are shown when available | #40 |
+| artworks | `test_framing_is_not_mentioned_when_unavailable` | Framing is not offered when the artist did not set it | #40 |
+| artworks | `test_image_opens_in_a_larger_view` | The image opens in a larger view with a close button and the same description | #14 |
+| artworks | `test_my_artworks_links_each_title_to_its_page` | Each title in "My artworks" links to its page | #14 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 106 tests, all passing.
+Result: 121 tests, all passing.
 
 The login and session tests for #39 passed before any code was written: Django already refuses inactive users. They stay as a guard for that rule.
 
@@ -289,6 +304,20 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Open an account | No Delete button, and no "Delete selected users" action | Pass |
 | Tick Active on the deactivated account and save | The account can log in again | Pass |
 
+### Artwork page and enlarged view (#40, #14)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| In "My artworks", click an artwork's title | Its page opens | Pass |
+| Open your own pending artwork | "Pending review — only you can see this page." | Pass |
+| Open the same address in a private window | "Not Found" (404) | Pass |
+| Approve the artwork in the admin panel and open it in the private window | The page opens for anyone, without the notice | Pass |
+| Read the page | Size, signature, shipping and "No buyer's fee" visible without opening anything | Pass |
+| Open "About the work" and "Framing and dispatch" | Medium, year, description, dispatch time and framing details | Pass |
+| Click the image | The artwork opens full screen | Pass |
+| Close it with the X, with Esc, and with the keyboard only (Tab, Enter, Esc) | The larger view closes each time | Pass |
+| View the page on a mobile screen | Image first, details below | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -303,6 +332,8 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | A3: Edit or delete an artwork without bids (#18) | Only own artworks; deleting asks for confirmation; an edited approved artwork goes back to Pending. The bid rule is prepared in the model and completed in milestone 3 | Automated tests above and manual tests in the browser | Pass (bid rule pending milestone 3) |
 | D1: Approve or reject artworks (#36) | Artworks can be approved or rejected in the admin panel; rejecting requires a reason | Automated tests above and manual tests in the admin panel | Pass |
 | D4: Deactivate an abusive account (#39) | A deactivated user cannot log in; the user's history is kept | Automated tests above and manual tests in the admin panel and the site | Pass |
+| A10: Offer optional framing (#40) | Every artwork has a dispatch time; framing needs both a price and extra days; the artwork page shows framing when available | Automated tests above and manual tests in the browser | Pass |
+| V8: View an artwork enlarged (#14) | The image opens in a larger view; it closes with a mouse, touch or keyboard | Automated tests above and manual tests in the browser, including keyboard only | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
