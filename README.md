@@ -252,7 +252,7 @@ erDiagram
 | `user` | OneToOneField to `User` | Protected from deletion |
 | `display_name` | CharField | Name shown to buyers |
 | `bio` | TextField | Optional |
-| `portrait` | Image | Optional, stored on Cloudinary |
+| `portrait` | ImageField | Optional; JPG, PNG or WebP up to 10 MB, stored on Cloudinary |
 
 ### Artwork
 
