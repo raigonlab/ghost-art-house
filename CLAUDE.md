@@ -45,16 +45,16 @@ Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the p
 
 ### Design concept
 
-Extremely simple, clean and almost empty: the art is the interface. The home page opens with one short sentence, a Grid / Drift switch and the artworks.
+Extremely simple, clean and almost empty: the art is the interface. The home page opens with one short sentence and the artworks.
 
-- **Drift** is the default on the home page (6 to 8 artworks); **Grid** is the default on the full auction list. The switch is available on both.
+- **Drift** on the home page (6 to 8 artworks); **Grid** on the full auction list. No switch between them (cut on 10 Dec to protect the core flow).
 - **Grid:** evenly spaced. **Drift:** a still composition in different sizes on an invisible grid, like paintings on a wall; never randomised or moving.
 - **The ghost:** in the gallery, a sold artwork becomes an empty outline with its caption (title, "Sold" and final price). The image stays on the artwork page.
 - Ethereal in the gallery, clean on the artwork page, rigorous in bidding and checkout.
 - Neutral interface: colour comes from the art.
-- Both layouts show the same artworks; the site remembers the choice. On mobile, Drift becomes one column with slight offsets.
+- On mobile, Drift becomes one column with slight offsets.
 - Title, current price and time left are always visible, never only on hover.
-- Time left reads as calm text ("4 days left · ends Sun 20:01"). A live countdown (hours, minutes, seconds) appears only in the last 24 hours; screen readers hear milestones (1 hour, 10 minutes, 1 minute), never every second.
+- Time left reads as calm text ("4 days left · ends Sun 20:01"). No live countdown (cut on 10 Dec): the text states the end time.
 - Information in layers: what a buyer needs to decide (image, title, price, time, size, shipping, total) is always visible; the full description and the technical, shipping and framing details open on request, with native `<details>` elements.
 - nothing.tech is an inspiration for simplicity, not something to copy: no dot-matrix type or icons, visible dot grid, clock or names such as "EAR (A)".
 - RaigonOS already has a moving exhibition with a Grid option: do not reuse its code or motion.
@@ -88,7 +88,7 @@ Data shared between apps is **referenced through relationships, never duplicated
 - **All price and bid validation happens on the server**, never trust JavaScript.
 - Editing an artwork in a live auction without bids warns the artist and, if confirmed, cancels the auction.
 - Closing an auction: since free hosting does not run background tasks, closing is checked when the page is requested — if the end time has passed, the auction is closed and the winner is set (highest bid). This logic lives in the **model** (e.g. a `close_if_ended()` method), not in the template.
-- Buy Now: the artist can set an optional price, higher than the starting price. It is available only until the first bid; whoever uses it ends the auction and becomes the winner. It uses the same lock as simultaneous bids.
+- No Buy Now (cut on 10 Dec, see the README's Out of Scope).
 - Every bid is confirmed by the user before it counts.
 - While the winner has a payment pending, a notice at the top of every page shows the deadline and a "Pay now" button.
 - The artist sees the buyer's shipping details only for their own paid sales.
@@ -210,7 +210,7 @@ Each session starts from scratch, so we keep a `PROGRESS.md` file in the root:
 
 - Descriptive, consistent names; files and folders in lowercase, without spaces.
 - HTML, CSS, JS and Python in separate, linked files. CSS in the `<head>`, JS at the end of the `<body>`.
-- **Accessibility: target WCAG 2.2 level AA.** Semantic HTML, labels on all fields, alternative text on artworks, sufficient contrast, keyboard navigation, visible focus, and the auction countdown announced accessibly.
+- **Accessibility: target WCAG 2.2 level AA.** Semantic HTML, labels on all fields, alternative text on artworks, sufficient contrast, keyboard navigation and visible focus.
 - Clear comments explaining the purpose of each section of our own code.
 - Python following PEP8. Separation required by criterion M(vi): **data handling in the models** (field validation, keeping data consistent, e.g. a bid being valid, the database lock, closing an auction and setting the winner), **business logic in the views** (who may do what, which model methods to call, messages and redirects), **presentation in the templates**.
 - Defensive validation of all inputs; errors handled gracefully and communicated to the user.
@@ -239,7 +239,7 @@ Each session starts from scratch, so we keep a `PROGRESS.md` file in the root:
 
 1. **Planning and setup (8–12 Dec):** user stories, database schema, wireframes, initial README, project setup and empty initial deployment (deploy early, not at the end).
 2. **Accounts and artworks (13–17 Dec):** main navigation menu first (every new page plugs into it), then `accounts`, `artworks` with full CRUD and image upload. `TESTING.md` is created with the first feature.
-3. **Auctions (18–22 Dec):** `auctions` with bids, validation, closing and JavaScript countdown.
+3. **Auctions (18–22 Dec):** `auctions` with bids, validation and closing.
 4. **Payment (23–27 Dec, day off on the 25th):** `checkout` with Stripe for the winner and unlocked page.
 5. **Polish (28–29 Dec):** UX, accessibility, 404/500, messages.
 6. **Testing (30–31 Dec):** final tests, validators, Lighthouse, responsiveness and browsers.
