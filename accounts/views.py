@@ -6,7 +6,9 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect
-from django.views.generic import CreateView, DetailView, UpdateView
+from django.views.generic import (
+    CreateView, DetailView, TemplateView, UpdateView,
+)
 
 from .forms import ArtistProfileForm, LoginForm, RegisterForm
 from .models import ArtistProfile
@@ -46,6 +48,16 @@ class LogoutView(auth_views.LogoutView):
         response = super().post(request, *args, **kwargs)
         messages.success(request, 'You are logged out.')
         return response
+
+
+class AccountView(LoginRequiredMixin, TemplateView):
+    """The user's own page: their details and their personal links.
+
+    The template reads everything from the logged-in user, so nobody can
+    open another person's account page.
+    """
+
+    template_name = 'accounts/account.html'
 
 
 class BecomeArtistView(LoginRequiredMixin, CreateView):
