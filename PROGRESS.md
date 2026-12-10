@@ -89,5 +89,7 @@ Target: Distinction.
 23. Auctions use fixed durations (3, 5, 7, 10 or 14 days); the server sets the end time. One live auction per artwork, enforced by a database constraint.
 24. Manual tests are done in batches: a feature may merge on passing automated tests, but its manual rows enter TESTING.md only after the user has run them.
 
+25. Scope cut to protect the core flow (start → browse → bid → close → pay → purchase page): out of scope V6 #12, V7 #13, Buy Now A9 #24 and B11 #35, D2 #37 and the live countdown. Merged: B3 #27 and #43 into B2 #26; B7 #31 into B6 #30; A8 #23 into B5 #29; A6 #21 into B4 #28 (account page: Bids and Sales). B12 #41 framing at checkout kept.
+
 ### Half done
 - A5 (#20) start an auction: merged on automated tests; manual test and TESTING.md rows pending, issue stays open until then.

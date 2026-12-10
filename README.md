@@ -20,7 +20,7 @@ This is my Milestone Project 4 for the Code Institute Full Stack course. Plannin
 2. The administrator approves or rejects it.
 3. The artist puts the approved artwork up for auction.
 4. Registered users place bids until the auction ends.
-5. The highest bidder, or the buyer who used Buy Now, has 48 hours to pay.
+5. The highest bidder has 48 hours to pay.
 6. Once the payment is confirmed, the buyer unlocks the purchase page.
 
 ## Market Research
@@ -38,12 +38,12 @@ Curated auctions are not new. What sets Ghost Art House apart is the combination
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
 - **Drift:** the home page shows six to eight artworks in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid, and it does not move.
-- **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare. Visitors can switch between the two layouts at any time.
+- **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
 - **The ghost:** when an artwork is sold, only its empty outline and caption remain in the gallery, like the mark a painting leaves on a wall.
 - **Neutral interface:** colour comes from the art.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
 - **The full cost before bidding:** the artwork page shows the size, whether it is signed, the shipping price and where it ships from, and states that there is no buyer's fee.
-- **Urgency only when it is real:** time left reads as calm text ("4 days left"); a live countdown in hours, minutes and seconds appears only in the last 24 hours, and screen readers hear milestones, not every second.
+- **No false urgency:** time left reads as calm text ("4 days left · ends Mon 14 Dec, 20:01"), with no ticking countdown.
 - **Information in layers:** what is needed to decide is always visible; the full description and the technical, shipping and framing details open on request, with native `details` elements that work by keyboard and without JavaScript.
 
 ### Inspiration
@@ -58,9 +58,8 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Artwork management:** artists can create, view, edit and delete their own artworks. An artwork that has received bids can no longer be edited or deleted.
 - **Curation:** every artwork needs approval before it can be auctioned. An approved artwork that is edited goes back to review.
 - **Auctions and bidding:** all bids are validated on the server, and artists cannot bid on their own artworks.
-- **Buy Now:** artists can set an optional price at which an artwork can be bought immediately, until the first bid is placed.
 - **Optional framing:** artists can offer framing at a fixed price, with extra production time. Bids are always for the unframed artwork, and the buyer chooses at checkout.
-- **Gallery layouts:** visitors can switch between the Grid and Drift layouts.
+- **Two layouts:** the home page shows a selection in Drift; the full list of auctions is a Grid.
 - **Payment:** the winner pays on the site through the Stripe Payment Element, in test mode.
 - **Purchase page:** after paying, the buyer sees the order and shipping details and a certificate of authenticity section.
 
@@ -72,6 +71,11 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 | High-resolution downloads | The buyer receives the physical artwork. |
 | PDF certificates | The purchase page already shows the certificate and can be printed from the browser. |
 | Offering an unpaid artwork to the second-highest bidder | The artist can relist the artwork instead. |
+| Search and filters ([V6](https://github.com/raigonlab/ghost-art-house/issues/12)) | With a small, curated selection, the list is short enough to browse. Possible future improvement. |
+| Switching between Grid and Drift ([V7](https://github.com/raigonlab/ghost-art-house/issues/13)) | Each layout keeps its own page: Drift on the home page, Grid for the auctions. Set aside to focus on the core flow. |
+| Buy Now ([A9](https://github.com/raigonlab/ghost-art-house/issues/24), [B11](https://github.com/raigonlab/ghost-art-house/issues/35)) | A second way to buy, needing the same locking as bids. Set aside to focus on the core flow. Possible future improvement. |
+| Cancelling an auction in the admin panel ([D2](https://github.com/raigonlab/ghost-art-house/issues/37)) | Deactivating the artist's account already removes their auctions from public view. |
+| A live countdown in the last 24 hours | Calm text that states the end time is clear on its own, and avoids announcing every second to screen readers. |
 | Watchlist ([B9](https://github.com/raigonlab/ghost-art-house/issues/33)) | A "Could have" story, set aside so that time goes to the core flow: bidding, closing and payment. Possible future improvement. |
 | Password reset by email ([B10](https://github.com/raigonlab/ghost-art-house/issues/34)) | A "Could have" story that needs an email service, a new external dependency. The administrator can reset a password in the admin panel instead. Possible future improvement. |
 
@@ -88,8 +92,8 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [V3](https://github.com/raigonlab/ghost-art-house/issues/9) | As a visitor, I want to view an artwork's price, bids and time left, so that I can decide whether to bid. | Must have |
 | [V4](https://github.com/raigonlab/ghost-art-house/issues/10) | As a visitor, I want to create an account, so that I can bid or sell. | Must have |
 | [V5](https://github.com/raigonlab/ghost-art-house/issues/11) | As a visitor, I want to view an artist's profile, so that I can learn who made the work. | Should have |
-| [V6](https://github.com/raigonlab/ghost-art-house/issues/12) | As a visitor, I want to search and filter auctions, so that I can find what I like faster. | Should have |
-| [V7](https://github.com/raigonlab/ghost-art-house/issues/13) | As a visitor, I want to switch between two gallery layouts, so that I can explore art my own way. | Must have |
+| [V6](https://github.com/raigonlab/ghost-art-house/issues/12) | As a visitor, I want to search and filter auctions, so that I can find what I like faster. | Should have (out of scope) |
+| [V7](https://github.com/raigonlab/ghost-art-house/issues/13) | As a visitor, I want to switch between two gallery layouts, so that I can explore art my own way. | Must have (out of scope) |
 | [V8](https://github.com/raigonlab/ghost-art-house/issues/14) | As a visitor, I want to view an artwork enlarged, so that I can appreciate its details. | Should have |
 | [V9](https://github.com/raigonlab/ghost-art-house/issues/15) | As a visitor, I want to use the site with a keyboard or screen reader, so that I can take part regardless of ability. | Must have |
 
@@ -102,10 +106,10 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [A3](https://github.com/raigonlab/ghost-art-house/issues/18) | As an artist, I want to edit or delete an artwork that has no bids, so that I can correct mistakes. | Must have |
 | [A4](https://github.com/raigonlab/ghost-art-house/issues/19) | As an artist, I want to see whether my artwork was approved or rejected, and why, so that I know what to do next. | Must have |
 | [A5](https://github.com/raigonlab/ghost-art-house/issues/20) | As an artist, I want to start an auction with a starting price and end time, so that I can sell my artwork. | Must have |
-| [A6](https://github.com/raigonlab/ghost-art-house/issues/21) | As an artist, I want to see the results of my auctions, so that I know what sold and for how much. | Must have |
+| [A6](https://github.com/raigonlab/ghost-art-house/issues/21) | As an artist, I want to see the results of my auctions, so that I know what sold and for how much. | Must have (merged into B4) |
 | [A7](https://github.com/raigonlab/ghost-art-house/issues/22) | As an artist, I want to see the buyer's shipping details once they have paid, so that I can send the artwork. | Must have |
-| [A8](https://github.com/raigonlab/ghost-art-house/issues/23) | As an artist, I want to relist an artwork that was not sold or paid for, so that I get another chance to sell it. | Should have |
-| [A9](https://github.com/raigonlab/ghost-art-house/issues/24) | As an artist, I want to set an optional Buy Now price, so that I can sell immediately to someone willing to pay it. | Should have |
+| [A8](https://github.com/raigonlab/ghost-art-house/issues/23) | As an artist, I want to relist an artwork that was not sold or paid for, so that I get another chance to sell it. | Should have (merged into B5) |
+| [A9](https://github.com/raigonlab/ghost-art-house/issues/24) | As an artist, I want to set an optional Buy Now price, so that I can sell immediately to someone willing to pay it. | Should have (out of scope) |
 | [A10](https://github.com/raigonlab/ghost-art-house/issues/40) | As an artist, I want to offer optional framing with its own price and production time, so that buyers can receive a ready-to-hang artwork. | Should have |
 
 ### Buyer
@@ -114,15 +118,15 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | --- | --- | --- |
 | [B1](https://github.com/raigonlab/ghost-art-house/issues/25) | As a buyer, I want to log in and out securely, so that only I can use my account. | Must have |
 | [B2](https://github.com/raigonlab/ghost-art-house/issues/26) | As a buyer, I want to place a bid and confirm it before it counts, so that I don't commit by mistake. | Must have |
-| [B3](https://github.com/raigonlab/ghost-art-house/issues/27) | As a buyer, I want to know at once whether my bid was accepted, and why not, so that I can react in time. | Must have |
+| [B3](https://github.com/raigonlab/ghost-art-house/issues/27) | As a buyer, I want to know at once whether my bid was accepted, and why not, so that I can react in time. | Must have (merged into B2) |
 | [B4](https://github.com/raigonlab/ghost-art-house/issues/28) | As a buyer, I want to see all my bids and whether I'm winning, so that I can decide whether to bid again. | Must have |
 | [B5](https://github.com/raigonlab/ghost-art-house/issues/29) | As a buyer, I want to see clearly that I won and my payment deadline, so that I don't lose the artwork. | Must have |
 | [B6](https://github.com/raigonlab/ghost-art-house/issues/30) | As a buyer, I want to enter my shipping address and pay on the site, so that I can complete my purchase. | Must have |
-| [B7](https://github.com/raigonlab/ghost-art-house/issues/31) | As a buyer, I want to see why a payment failed and try again, so that I don't lose the artwork over a card error. | Must have |
+| [B7](https://github.com/raigonlab/ghost-art-house/issues/31) | As a buyer, I want to see why a payment failed and try again, so that I don't lose the artwork over a card error. | Must have (merged into B6) |
 | [B8](https://github.com/raigonlab/ghost-art-house/issues/32) | As a buyer, I want to access my purchase page after paying, so that I have my order details and certificate. | Must have |
 | [B9](https://github.com/raigonlab/ghost-art-house/issues/33) | As a buyer, I want to save auctions to a watchlist, so that I can follow them easily. | Could have (out of scope) |
 | [B10](https://github.com/raigonlab/ghost-art-house/issues/34) | As a buyer, I want to reset my password by email, so that I can recover my account. | Could have (out of scope) |
-| [B11](https://github.com/raigonlab/ghost-art-house/issues/35) | As a buyer, I want to buy an artwork immediately at its Buy Now price, so that I don't have to wait for the auction to end. | Should have |
+| [B11](https://github.com/raigonlab/ghost-art-house/issues/35) | As a buyer, I want to buy an artwork immediately at its Buy Now price, so that I don't have to wait for the auction to end. | Should have (out of scope) |
 | [B12](https://github.com/raigonlab/ghost-art-house/issues/41) | As a buyer, I want to choose framed or unframed at checkout and see the total and dispatch time, so that I can decide what suits me. | Should have |
 
 ### Administrator
@@ -130,7 +134,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | ID | User story | Priority |
 | --- | --- | --- |
 | [D1](https://github.com/raigonlab/ghost-art-house/issues/36) | As an administrator, I want to approve or reject submitted artworks with a reason, so that only suitable work goes to auction. | Must have |
-| [D2](https://github.com/raigonlab/ghost-art-house/issues/37) | As an administrator, I want to cancel an auction that breaks the rules, so that buyers are protected. | Should have |
+| [D2](https://github.com/raigonlab/ghost-art-house/issues/37) | As an administrator, I want to cancel an auction that breaks the rules, so that buyers are protected. | Should have (out of scope) |
 | [D3](https://github.com/raigonlab/ghost-art-house/issues/38) | As an administrator, I want to view all orders and their payment status, so that I can help with any problems. | Must have |
 | [D4](https://github.com/raigonlab/ghost-art-house/issues/39) | As an administrator, I want to deactivate an abusive account, so that the platform stays safe. | Should have |
 
@@ -219,7 +223,6 @@ erDiagram
         int id PK
         int artwork_id FK
         decimal starting_price
-        decimal buy_now_price
         datetime starts_at
         datetime ends_at
         string status
@@ -282,7 +285,6 @@ erDiagram
 | --- | --- | --- |
 | `artwork` | ForeignKey to `Artwork` | Protected from deletion. Only approved artworks; an artwork can be relisted, but the database allows only one live auction at a time |
 | `starting_price` | DecimalField | At least €1 |
-| `buy_now_price` | DecimalField | Optional, higher than the starting price |
 | `starts_at` | DateTimeField | Set automatically when the auction starts |
 | `ends_at` | DateTimeField | Set by the server from the duration the artist chooses (3, 5, 7, 10 or 14 days) |
 | `status` | CharField (choices) | Live, Ended or Cancelled |
@@ -302,13 +304,13 @@ erDiagram
 | --- | --- | --- |
 | `auction` | OneToOneField to `Auction` | Protected from deletion |
 | `buyer` | ForeignKey to `User` | Protected from deletion |
-| `amount` | DecimalField | Winning bid or Buy Now price, fixed when the order is created |
+| `amount` | DecimalField | The winning bid, fixed when the order is created |
 | `framed` | BooleanField | The buyer's choice at checkout |
 | `framing_price` | DecimalField | Copied from the artwork, zero when unframed; added to the amount |
 | `shipping_price` | DecimalField | Copied from the artwork when the order is created; added to the amount |
 | `dispatch_days` | PositiveIntegerField | Total dispatch time for the chosen option |
 | `status` | CharField (choices) | Awaiting payment, Paid or Expired |
-| `payment_due_at` | DateTimeField | 48 hours after the auction ends or Buy Now is used |
+| `payment_due_at` | DateTimeField | 48 hours after the auction ends |
 | `paid_at` | DateTimeField | Empty until Stripe confirms the payment |
 | Shipping details | Several fields | Name and address, completed at checkout |
 | `stripe_payment_intent_id` | CharField | Unique, links the order to its Stripe payment |
@@ -316,7 +318,7 @@ erDiagram
 ### Design Decisions
 
 - **Prices and dates belong to the auction, not the artwork,** so the same artwork can be relisted on different terms.
-- **The winner is stored only in the order,** which is created when an auction ends with bids or Buy Now is used. This avoids duplicated data.
+- **The winner is stored only in the order,** which is created when an auction ends with bids. This avoids duplicated data.
 - **The order keeps its own amount** because it acts as a receipt, which must never change.
 - **Framing is not part of the bid,** so that all bids are for the same thing and can be compared. The order copies the chosen option and its price.
 - **Money uses decimal fields,** because floating-point numbers cannot represent every amount exactly.
