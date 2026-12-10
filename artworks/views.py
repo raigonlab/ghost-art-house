@@ -1,11 +1,13 @@
 """Views for the artworks app."""
 
 from django.contrib import messages
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
     DeleteView,
+    DetailView,
     ListView,
     UpdateView,
 )
@@ -108,3 +110,20 @@ class DeleteArtworkView(OwnArtworkMixin, DeleteView):
         image.delete(save=False)
         messages.success(self.request, f'“{title}” was deleted.')
         return response
+
+
+class ArtworkDetailView(DetailView):
+    """The public page of an artwork.
+
+    Visitors see approved artworks only; anything else is simply not
+    found. The artist may also preview their own artwork while it waits
+    for review or after it was rejected.
+    """
+
+    model = Artwork
+
+    def get_queryset(self):
+        visible = Q(status=Artwork.Status.APPROVED)
+        if self.request.user.is_authenticated:
+            visible |= Q(artist__user=self.request.user)
+        return Artwork.objects.filter(visible).select_related('artist')
