@@ -66,6 +66,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_edit_never_changes_another_artists_profile` | Editing never changes another artist's profile | #16 |
 | accounts | `test_user_without_profile_sees_become_an_artist` | Users without a profile see "Become an artist" in the menu | #16 |
 | accounts | `test_artist_sees_link_to_their_profile` | Artists see "Artist profile" in the menu instead | #16 |
+| accounts | `test_deactivated_user_cannot_log_in` | A deactivated user cannot log in and sees the usual neutral error | #39 |
+| accounts | `test_open_session_ends_after_deactivation` | A deactivated user is logged out on their next page | #39 |
+| accounts | `test_admin_action_deactivates_and_keeps_history` | The admin action deactivates an account and keeps its artist profile | #39 |
+| accounts | `test_admin_cannot_deactivate_own_account` | The administrator cannot deactivate their own account | #39 |
+| accounts | `test_accounts_cannot_be_deleted_in_admin` | Accounts cannot be deleted in the admin panel | #39 |
+| accounts | `test_user_list_shows_active_status` | The user list shows whether each account is active | #39 |
 | ghost_art_house | `test_uploaded_files_are_stored_on_cloudinary` | Uploaded images are stored on Cloudinary, not on the server's temporary disk | Setup |
 | ghost_art_house | `test_static_files_are_not_sent_to_cloudinary` | Static files (CSS, JavaScript) stay with the site | Setup |
 | artworks | `test_new_artwork_waits_for_review` | A new artwork starts as Pending and is named by its title | #17 |
@@ -134,7 +140,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 100 tests, all passing.
+Result: 106 tests, all passing.
+
+The login and session tests for #39 passed before any code was written: Django already refuses inactive users. They stay as a guard for that rule.
 
 The two "locked" tests stand in for the bid rule: they make the model report that an artwork cannot change and check that both views refuse. When bids exist in milestone 3, a test with a real bid joins them.
 
@@ -270,6 +278,17 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Select two artworks and run "Approve selected artworks" | "2 artwork(s) approved." | Pass |
 | Use the status filter | The list shows only artworks with the chosen status | Pass |
 
+### Deactivate an account (#39)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open Users in the admin panel | An "Active" column and a filter by active status | Pass |
+| Select an account and run "Deactivate selected accounts" | "1 account was deactivated." | Pass |
+| Log in to the site with that account | "Please enter a correct username and password…"; not logged in | Pass |
+| Run the action on your own account and another one | "You cannot deactivate your own account."; only the other account is deactivated | Pass |
+| Open an account | No Delete button, and no "Delete selected users" action | Pass |
+| Tick Active on the deactivated account and save | The account can log in again | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -283,6 +302,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | A4: See artwork review status (#19) | The artist sees the status of each of their artworks; a rejected artwork shows the reason | Automated tests above, including one proving other artists' artworks are never listed, and manual tests in the browser | Pass |
 | A3: Edit or delete an artwork without bids (#18) | Only own artworks; deleting asks for confirmation; an edited approved artwork goes back to Pending. The bid rule is prepared in the model and completed in milestone 3 | Automated tests above and manual tests in the browser | Pass (bid rule pending milestone 3) |
 | D1: Approve or reject artworks (#36) | Artworks can be approved or rejected in the admin panel; rejecting requires a reason | Automated tests above and manual tests in the admin panel | Pass |
+| D4: Deactivate an abusive account (#39) | A deactivated user cannot log in; the user's history is kept | Automated tests above and manual tests in the admin panel and the site | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
