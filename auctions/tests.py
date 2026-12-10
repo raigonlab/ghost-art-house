@@ -1,4 +1,4 @@
-"""Tests for the auctions app: starting and browsing auctions."""
+"""Tests for the auctions app: starting, browsing and viewing auctions."""
 
 from datetime import timedelta
 from decimal import Decimal
@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import dateformat, timezone
 
 from artworks.models import Artwork
 from artworks.tests import (
@@ -319,3 +319,60 @@ class TimeLeftTests(TestCase):
 
     def test_ended(self):
         self.assertEqual(self.read(minutes=-1), 'Ended')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtworkAuctionPanelTests(TestCase):
+    """The artwork page shows the price, bids and time left (#9)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.url = reverse('artworks:detail', args=[self.artwork.pk])
+
+    def test_live_auction_shows_price_bids_and_time_left(self):
+        make_auction(self.artwork, starting_price=Decimal('120.00'))
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Starting price')
+        self.assertContains(response, '€120')
+        self.assertContains(response, 'No bids yet')
+        self.assertContains(response, 'days left')
+
+    def test_time_left_carries_the_end_time_held_on_the_server(self):
+        auction = make_auction(self.artwork)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, f'datetime="{dateformat.format(auction.ends_at, "c")}"'
+        )
+
+    def test_visitor_is_asked_to_log_in_to_bid(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            f'href="{reverse("accounts:login")}?next={self.url}"',
+        )
+        self.assertContains(response, 'Log in to bid')
+
+    def test_logged_in_user_is_not_asked_to_log_in(self):
+        make_auction(self.artwork)
+        User.objects.create_user(username='buyer', password=PASSWORD)
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Log in to bid')
+
+    def test_artwork_without_live_auction_says_so(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Not at auction right now.')
+        self.assertNotContains(response, 'Starting price')
+
+    def test_ended_or_expired_auction_is_not_shown_as_live(self):
+        auction = make_auction(self.artwork)
+        Auction.objects.filter(pk=auction.pk).update(
+            ends_at=timezone.now() - timedelta(minutes=1)
+        )
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Not at auction right now.')
+        self.assertNotContains(response, 'Log in to bid')
