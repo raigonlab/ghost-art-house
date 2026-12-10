@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ artwork.title }} by {{ artwork.artist.display_name }} | Ghost Art House{% endblock %}
+
+{% block content %}
+<article class="artwork-page">
+    {% if artwork.status != 'approved' %}
+        <!-- Only the artist reaches this page before approval -->
+        <p class="preview-notice" role="status">{{ artwork.get_status_display }} — only you can see this page.</p>
+    {% endif %}
+
+    <!-- The image itself is the button that opens the larger view -->
+    <div class="artwork-image">
+        <button type="button" class="artwork-enlarge" data-bs-toggle="modal" data-bs-target="#artwork-enlarged">
+            <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+            <span class="artwork-enlarge-label">Enlarge</span>
+        </button>
+    </div>
+
+    <div class="artwork-info">
+        <h1>{{ artwork.title }}</h1>
+        <p class="artwork-artist">by {{ artwork.artist.display_name }}</p>
+
+        <!-- What a buyer needs to decide is always visible -->
+        <ul class="artwork-facts">
+            <li>{{ artwork.size_label }}</li>
+            <li>{% if artwork.signed %}Signed{% else %}Unsigned{% endif %}</li>
+            <li>
+                {% if artwork.shipping_price %}
+                    Shipping €{{ artwork.shipping_price }} from {{ artwork.ships_from }}
+                {% else %}
+                    Free shipping from {{ artwork.ships_from }}
+                {% endif %}
+            </li>
+            <li>No buyer's fee</li>
+        </ul>
+
+        <!-- Everything else opens on request, with native details elements -->
+        <details class="artwork-more">
+            <summary>About the work</summary>
+            <p>{{ artwork.medium }}, {{ artwork.year }}</p>
+            {{ artwork.description|linebreaks }}
+        </details>
+
+        <details class="artwork-more">
+            <summary>Framing and dispatch</summary>
+            <p>Dispatched within {{ artwork.dispatch_days }} day{{ artwork.dispatch_days|pluralize }} of payment.</p>
+            {% if artwork.framing_price %}
+                <p>Framing available: +€{{ artwork.framing_price }}, +{{ artwork.framing_days }} day{{ artwork.framing_days|pluralize }}. You choose at checkout; bids are for the unframed artwork.</p>
+            {% else %}
+                <p>Sold unframed.</p>
+            {% endif %}
+        </details>
+    </div>
+</article>
+
+<!-- Larger view of the artwork. Modal markup adapted from Bootstrap 5.3:
+     https://getbootstrap.com/docs/5.3/components/modal/ -->
+<div class="modal fade" id="artwork-enlarged" tabindex="-1" aria-labelledby="artwork-enlarged-title" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content artwork-modal">
+            <div class="modal-header">
+                <h2 class="modal-title fs-6" id="artwork-enlarged-title">{{ artwork.title }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

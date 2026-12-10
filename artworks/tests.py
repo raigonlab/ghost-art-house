@@ -615,3 +615,113 @@ class CurationAdminTests(TestCase):
         listed = response.context['cl'].result_list
         titles = [artwork.title for artwork in listed]
         self.assertEqual(titles[0], 'Low Tide')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtworkPageTests(TestCase):
+    """The public artwork page shows approved artworks, with what a buyer
+    needs to decide always visible and the rest on request."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(self.artist)
+        self.artwork.approve()
+        self.artwork.save()
+        self.url = reverse('artworks:detail', args=[self.artwork.pk])
+
+    def hide(self, status, reason=''):
+        """Puts the artwork back out of public view."""
+        self.artwork.status = status
+        self.artwork.rejection_reason = reason
+        self.artwork.save()
+
+    def test_approved_artwork_is_public(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'artworks/artwork_detail.html')
+        self.assertContains(response, '<h1>Low Tide</h1>', html=True)
+        self.assertContains(response, 'Artist')
+
+    def test_pending_artwork_is_hidden_from_others(self):
+        self.hide(Artwork.Status.PENDING)
+        make_artist('visitor')
+        self.client.login(username='visitor', password=PASSWORD)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_rejected_artwork_is_hidden_from_visitors(self):
+        self.hide(Artwork.Status.REJECTED, 'Image too dark.')
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_missing_artwork_returns_404(self):
+        url = reverse('artworks:detail', args=[self.artwork.pk + 1])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_artist_previews_own_pending_artwork(self):
+        self.hide(Artwork.Status.PENDING)
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, 'Pending review — only you can see this page.'
+        )
+
+    def test_approved_artwork_shows_no_preview_notice(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'only you can see this page')
+
+    def test_buyer_essentials_are_always_visible(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, '60 × 80 × 3 cm')
+        self.assertContains(response, 'Signed')
+        self.assertContains(response, 'Shipping €25.00 from Portugal')
+        self.assertContains(response, "No buyer's fee")
+
+    def test_free_shipping_is_stated(self):
+        self.artwork.shipping_price = Decimal('0')
+        self.artwork.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Free shipping from Portugal')
+
+    def test_unsigned_artwork_says_so(self):
+        self.artwork.signed = False
+        self.artwork.save()
+        self.assertContains(self.client.get(self.url), 'Unsigned')
+
+    def test_details_open_on_request(self):
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, '<summary>About the work</summary>', html=True
+        )
+        self.assertContains(response, 'A grey morning on the estuary.')
+        self.assertContains(response, 'Oil on canvas')
+
+    def test_dispatch_time_is_shown(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Dispatched within 5 days of payment')
+
+    def test_framing_is_shown_when_available(self):
+        self.artwork.framing_price = Decimal('60.00')
+        self.artwork.framing_days = 7
+        self.artwork.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Framing available: +€60.00, +7 days')
+
+    def test_framing_is_not_mentioned_when_unavailable(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Framing available')
+
+    def test_image_opens_in_a_larger_view(self):
+        response = self.client.get(self.url)
+        # The button names its purpose and the artwork for screen readers
+        self.assertContains(response, 'data-bs-target="#artwork-enlarged"')
+        self.assertContains(response, 'Enlarge')
+        self.assertContains(response, 'id="artwork-enlarged"')
+        # The larger view has a close button and the same description
+        self.assertContains(response, 'aria-label="Close"')
+        self.assertContains(response, self.artwork.alt_text, count=2)
+
+    def test_my_artworks_links_each_title_to_its_page(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(reverse('artworks:mine'))
+        self.assertContains(response, f'href="{self.url}"')

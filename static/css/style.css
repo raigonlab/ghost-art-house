@@ -187,3 +187,103 @@ h1 {
     color: #555555;
     font-size: 0.875rem;
 }
+
+/* Artwork page: image first, then the facts; side by side on wide screens */
+.artwork-page {
+    display: grid;
+    gap: 2rem;
+    margin: 1rem 0 3rem;
+}
+
+@media (min-width: 768px) {
+    .artwork-page {
+        grid-template-columns: 3fr 2fr;
+        align-items: start;
+    }
+
+    .preview-notice {
+        grid-column: 1 / -1;
+    }
+}
+
+.preview-notice {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid currentColor;
+}
+
+/* The image is a plain button: no frame, so the art stays the interface */
+.artwork-enlarge {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+}
+
+.artwork-enlarge img {
+    display: block;
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+.artwork-enlarge-label {
+    display: block;
+    margin-top: 0.5rem;
+    color: #555555;
+    font-size: 0.875rem;
+    text-align: left;
+}
+
+.artwork-info h1 {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+.artwork-artist {
+    margin: 0.25rem 0 1.5rem;
+    color: #555555;
+}
+
+.artwork-facts {
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.artwork-facts li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #dddddd;
+}
+
+.artwork-more {
+    border-bottom: 1px solid #dddddd;
+}
+
+.artwork-more summary {
+    padding: 0.75rem 0;
+    cursor: pointer;
+}
+
+.artwork-more p {
+    margin: 0 0 0.75rem;
+}
+
+/* Larger view: the artwork fills the screen on a calm, neutral ground */
+.artwork-modal {
+    background-color: var(--background);
+}
+
+.artwork-modal .modal-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.artwork-modal .modal-body img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
