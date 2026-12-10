@@ -29,6 +29,9 @@
 
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'auctions:list' %}"{% if request.resolver_match.view_name == 'auctions:list' %} aria-current="page"{% endif %}>Auctions</a>
+                        </li>
                         <!-- Sell is for everyone: visitors are asked to log in, and buyers
                              to activate an artist profile, before they can submit -->
                         <li class="nav-item">

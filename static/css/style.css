@@ -517,3 +517,47 @@ h1 {
 .start-auction .my-artwork {
     margin-bottom: 1.5rem;
 }
+
+/* Auctions in Grid: equal columns and spacing, so artworks compare easily */
+.auction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 2.5rem 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.auction-card a {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+/* A square frame for every artwork; the whole image shows inside it */
+.auction-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    object-position: left bottom;
+}
+
+.auction-caption {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.auction-caption > span {
+    display: block;
+}
+
+.auction-artist,
+.auction-time {
+    color: #555555;
+}
+
+.auction-card a:hover .auction-title,
+.auction-card a:focus-visible .auction-title {
+    text-decoration: underline;
+}
