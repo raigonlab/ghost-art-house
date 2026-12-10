@@ -8,8 +8,6 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect
 from django.views.generic import CreateView, DetailView, UpdateView
 
-from artworks.models import Artwork
-
 from .forms import ArtistProfileForm, LoginForm, RegisterForm
 from .models import ArtistProfile
 
@@ -113,8 +111,6 @@ class ArtistDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['artworks'] = self.object.artworks.filter(
-            status=Artwork.Status.APPROVED
-        )
+        context['artworks'] = self.object.artworks.public()
         return context
 

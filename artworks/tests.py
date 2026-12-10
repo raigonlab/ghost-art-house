@@ -737,3 +737,29 @@ class ArtworkPageTests(TestCase):
         self.client.login(username='artist', password=PASSWORD)
         response = self.client.get(reverse('artworks:mine'))
         self.assertContains(response, f'href="{self.url}"')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class PublicArtworksTests(TestCase):
+    """The model decides, in one place, which artworks anyone may see."""
+
+    def setUp(self):
+        self.artist = make_artist()
+
+    def add(self, title, status):
+        artwork = make_artwork(self.artist, title=title)
+        artwork.status = status
+        artwork.save()
+        return artwork
+
+    def test_only_approved_artworks_are_public(self):
+        approved = self.add('Shown', Artwork.Status.APPROVED)
+        self.add('Waiting', Artwork.Status.PENDING)
+        self.add('Refused', Artwork.Status.REJECTED)
+        self.assertQuerySetEqual(Artwork.objects.public(), [approved])
+
+    def test_deactivated_artists_artworks_are_not_public(self):
+        self.add('Shown', Artwork.Status.APPROVED)
+        self.artist.is_active = False
+        self.artist.save()
+        self.assertFalse(Artwork.objects.public().exists())

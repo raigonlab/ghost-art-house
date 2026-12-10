@@ -1,7 +1,6 @@
 """Views for the artworks app."""
 
 from django.contrib import messages
-from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -123,10 +122,8 @@ class ArtworkDetailView(DetailView):
     model = Artwork
 
     def get_queryset(self):
-        visible = Q(status=Artwork.Status.APPROVED)
+        artworks = Artwork.objects.public()
         if self.request.user.is_authenticated:
-            visible |= Q(artist__user=self.request.user)
-        # A deactivated artist's artworks leave public view with them
-        return Artwork.objects.filter(
-            visible, artist__user__is_active=True
-        ).select_related('artist')
+            # The artist may also preview their own artworks
+            artworks |= Artwork.objects.filter(artist__user=self.request.user)
+        return artworks.select_related('artist')
