@@ -72,6 +72,19 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_admin_cannot_deactivate_own_account` | The administrator cannot deactivate their own account | #39 |
 | accounts | `test_accounts_cannot_be_deleted_in_admin` | Accounts cannot be deleted in the admin panel | #39 |
 | accounts | `test_user_list_shows_active_status` | The user list shows whether each account is active | #39 |
+| accounts | `test_artist_page_is_public` | Anyone can open an artist's page, with name and bio | #11 |
+| accounts | `test_only_approved_artworks_are_listed` | The artist's page lists approved artworks only, each linking to its page | #11 |
+| accounts | `test_artist_sees_the_same_public_list` | The artist sees the same public list, without pending artworks | #11 |
+| accounts | `test_artist_without_approved_artworks_says_so` | An artist with nothing approved shows "No artworks on show yet." | #11 |
+| accounts | `test_missing_artist_returns_404` | An artist that does not exist returns the 404 page | #11 |
+| accounts | `test_deactivated_artist_is_not_found` | A deactivated artist's page is not found | #11 |
+| accounts | `test_portrait_is_shown_with_a_description` | The portrait is shown with "Portrait of …" as its description | #11 |
+| accounts | `test_page_without_portrait_shows_no_image` | No portrait means no empty image | #11 |
+| accounts | `test_form_accepts_files_and_links_to_public_page` | The profile form accepts files and links to the public page | #11 |
+| accounts | `test_portrait_is_saved_in_its_own_folder` | Portraits are stored in their own Cloudinary folder | #11 |
+| accounts | `test_portrait_over_the_size_limit_is_refused` | A portrait over 10 MB is refused | #11 |
+| accounts | `test_portrait_in_another_format_is_refused` | A portrait in another format is refused | #11 |
+| accounts | `test_new_portrait_replaces_and_deletes_the_old_one` | A new portrait deletes the old file | #11 |
 | ghost_art_house | `test_uploaded_files_are_stored_on_cloudinary` | Uploaded images are stored on Cloudinary, not on the server's temporary disk | Setup |
 | ghost_art_house | `test_static_files_are_not_sent_to_cloudinary` | Static files (CSS, JavaScript) stay with the site | Setup |
 | artworks | `test_new_artwork_waits_for_review` | A new artwork starts as Pending and is named by its title | #17 |
@@ -152,10 +165,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_framing_is_not_mentioned_when_unavailable` | Framing is not offered when the artist did not set it | #40 |
 | artworks | `test_image_opens_in_a_larger_view` | The image opens in a larger view with a close button and the same description | #14 |
 | artworks | `test_my_artworks_links_each_title_to_its_page` | Each title in "My artworks" links to its page | #14 |
+| artworks | `test_artwork_page_links_to_the_artist` | The artwork page links to the artist's page | #11 |
+| artworks | `test_artwork_of_deactivated_artist_is_hidden` | A deactivated artist's artworks leave public view | #11 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 121 tests, all passing.
+Result: 136 tests, all passing.
 
 The login and session tests for #39 passed before any code was written: Django already refuses inactive users. They stay as a guard for that rule.
 
@@ -318,6 +333,17 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Close it with the X, with Esc, and with the keyboard only (Tab, Enter, Esc) | The larger view closes each time | Pass |
 | View the page on a mobile screen | Image first, details below | Pass |
 
+### Artist page and portrait (#11)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| In Artist profile, upload a JPG or PNG portrait and save | "Saving…", then "Your artist profile is updated." | Pass |
+| Click "View your public page" | Portrait, name, bio and approved artworks only | Pass |
+| On an artwork page, click the artist's name | The artist's page opens | Pass |
+| Upload a GIF or a file over 10 MB | A clear error; nothing is saved | Pass |
+| Upload another portrait | The old file is removed from the Cloudinary folder | Pass |
+| View the artist's page on a mobile screen | Portrait above the text, artworks in one column | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -334,6 +360,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | D4: Deactivate an abusive account (#39) | A deactivated user cannot log in; the user's history is kept | Automated tests above and manual tests in the admin panel and the site | Pass |
 | A10: Offer optional framing (#40) | Every artwork has a dispatch time; framing needs both a price and extra days; the artwork page shows framing when available | Automated tests above and manual tests in the browser | Pass |
 | V8: View an artwork enlarged (#14) | The image opens in a larger view; it closes with a mouse, touch or keyboard | Automated tests above and manual tests in the browser, including keyboard only | Pass |
+| V5: View an artist's profile (#11) | The artwork page links to the artist's profile; the profile shows the artist's details and approved artworks only | Automated tests above and manual tests in the browser | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.

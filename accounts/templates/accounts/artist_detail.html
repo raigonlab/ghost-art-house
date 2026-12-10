@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ artist.display_name }} | Ghost Art House{% endblock %}
+
+{% block content %}
+<article class="artist-page">
+    <header class="artist-header">
+        {% if artist.portrait %}
+            <img class="artist-portrait" src="{{ artist.portrait.url }}" alt="Portrait of {{ artist.display_name }}">
+        {% endif %}
+        <div>
+            <h1>{{ artist.display_name }}</h1>
+            {% if artist.bio %}
+                <div class="artist-bio">{{ artist.bio|linebreaks }}</div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Only approved artworks, each leading to its own page -->
+    <section aria-labelledby="artist-artworks-heading">
+        <h2 id="artist-artworks-heading" class="artist-artworks-heading">Artworks</h2>
+        {% if artworks %}
+            <ul class="artist-artworks">
+                {% for artwork in artworks %}
+                    <li>
+                        <a href="{% url 'artworks:detail' artwork.pk %}">
+                            <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                            <span class="artist-artwork-title">{{ artwork.title }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No artworks on show yet.</p>
+        {% endif %}
+    </section>
+</article>
+{% endblock %}

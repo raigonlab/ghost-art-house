@@ -287,3 +287,71 @@ h1 {
     max-height: 100%;
     object-fit: contain;
 }
+
+/* Artist page: portrait and words first, then the artworks on show */
+.artist-page {
+    margin: 1rem 0 3rem;
+}
+
+.artist-header {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+@media (min-width: 768px) {
+    .artist-header {
+        grid-template-columns: 12rem 1fr;
+        align-items: start;
+    }
+}
+
+.artist-portrait {
+    width: 12rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.artist-header h1 {
+    margin: 0 0 0.75rem;
+    font-size: 1.75rem;
+}
+
+.artist-bio {
+    max-width: 40rem;
+}
+
+.artist-artworks-heading {
+    font-size: 1.125rem;
+}
+
+.artist-artworks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 2rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.artist-artworks a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.artist-artworks img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.artist-artwork-title {
+    display: block;
+    margin-top: 0.5rem;
+}
+
+.artist-artworks a:hover .artist-artwork-title,
+.artist-artworks a:focus-visible .artist-artwork-title {
+    text-decoration: underline;
+}

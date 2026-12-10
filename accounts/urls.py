@@ -11,6 +11,9 @@ urlpatterns = [
     path('login/', views.LoginView.as_view(), name='login'),
     path('logout/', views.LogoutView.as_view(), name='logout'),
     path(
+        'artist/<int:pk>/', views.ArtistDetailView.as_view(), name='artist'
+    ),
+    path(
         'artist/new/', views.BecomeArtistView.as_view(), name='become_artist'
     ),
     path(

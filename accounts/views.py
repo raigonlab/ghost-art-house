@@ -6,9 +6,12 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect
-from django.views.generic import CreateView, UpdateView
+from django.views.generic import CreateView, DetailView, UpdateView
+
+from artworks.models import Artwork
 
 from .forms import ArtistProfileForm, LoginForm, RegisterForm
+from .models import ArtistProfile
 
 
 class RegisterView(CreateView):
@@ -84,6 +87,34 @@ class EditArtistProfileView(LoginRequiredMixin, UpdateView):
         return self.request.user.artist_profile
 
     def form_valid(self, form):
+        # Read the stored portrait first, so it can be removed if replaced
+        old_portrait = ArtistProfile.objects.get(pk=self.object.pk).portrait
         form.save()
+        if 'portrait' in form.changed_data and old_portrait:
+            # Also removes the file from Cloudinary, so no orphans remain
+            old_portrait.delete(save=False)
         messages.success(self.request, 'Your artist profile is updated.')
         return redirect('home:index')
+
+
+class ArtistDetailView(DetailView):
+    """The public page of an artist: who they are and what is on show.
+
+    A deactivated account is simply not found, and only approved
+    artworks are listed, even when the artist views their own page.
+    """
+
+    model = ArtistProfile
+    template_name = 'accounts/artist_detail.html'
+    context_object_name = 'artist'
+
+    def get_queryset(self):
+        return ArtistProfile.objects.filter(user__is_active=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['artworks'] = self.object.artworks.filter(
+            status=Artwork.Status.APPROVED
+        )
+        return context
+

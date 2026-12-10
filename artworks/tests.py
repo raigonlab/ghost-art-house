@@ -721,6 +721,18 @@ class ArtworkPageTests(TestCase):
         self.assertContains(response, 'aria-label="Close"')
         self.assertContains(response, self.artwork.alt_text, count=2)
 
+    def test_artwork_page_links_to_the_artist(self):
+        profile = self.artist.artist_profile
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, f'href="{reverse("accounts:artist", args=[profile.pk])}"'
+        )
+
+    def test_artwork_of_deactivated_artist_is_hidden(self):
+        self.artist.is_active = False
+        self.artist.save()
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
     def test_my_artworks_links_each_title_to_its_page(self):
         self.client.login(username='artist', password=PASSWORD)
         response = self.client.get(reverse('artworks:mine'))
