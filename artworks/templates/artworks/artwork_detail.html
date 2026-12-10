@@ -19,7 +19,7 @@
 
     <div class="artwork-info">
         <h1>{{ artwork.title }}</h1>
-        <p class="artwork-artist">by {{ artwork.artist.display_name }}</p>
+        <p class="artwork-artist">by <a href="{% url 'accounts:artist' artwork.artist.pk %}">{{ artwork.artist.display_name }}</a></p>
 
         <!-- What a buyer needs to decide is always visible -->
         <ul class="artwork-facts">

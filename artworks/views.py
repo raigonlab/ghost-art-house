@@ -126,4 +126,7 @@ class ArtworkDetailView(DetailView):
         visible = Q(status=Artwork.Status.APPROVED)
         if self.request.user.is_authenticated:
             visible |= Q(artist__user=self.request.user)
-        return Artwork.objects.filter(visible).select_related('artist')
+        # A deactivated artist's artworks leave public view with them
+        return Artwork.objects.filter(
+            visible, artist__user__is_active=True
+        ).select_related('artist')

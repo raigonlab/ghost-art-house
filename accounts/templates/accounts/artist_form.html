@@ -6,16 +6,16 @@
 <section class="account-form" aria-labelledby="artist-heading">
     {% if object %}
         <h1 id="artist-heading">Artist profile</h1>
-        <p>This is how buyers will see you next to your artworks.</p>
+        <p>This is how buyers will see you next to your artworks. <a href="{% url 'accounts:artist' object.pk %}">View your public page</a></p>
     {% else %}
         <h1 id="artist-heading">Become an artist</h1>
         <p>Activate your artist profile to submit artworks for auction. You keep the same account to bid.</p>
     {% endif %}
 
-    <form method="post" novalidate>
+    <form method="post" enctype="multipart/form-data" novalidate data-processing-form>
         {% csrf_token %}
         {% include 'accounts/includes/form_fields.html' %}
-        <button type="submit" class="btn btn-dark">{% if object %}Save changes{% else %}Activate profile{% endif %}</button>
+        <button type="submit" class="btn btn-dark" data-processing-text="Saving…">{% if object %}Save changes{% else %}Activate profile{% endif %}</button>
     </form>
 </section>
 {% endblock %}

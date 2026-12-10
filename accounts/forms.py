@@ -5,6 +5,8 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 
+from ghost_art_house.validators import IMAGE_FORMATS
+
 from .models import ArtistProfile
 
 User = get_user_model()
@@ -62,8 +64,16 @@ class ArtistProfileForm(forms.ModelForm):
 
     class Meta:
         model = ArtistProfile
-        fields = ('display_name', 'bio')
+        fields = ('display_name', 'bio', 'portrait')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        add_bootstrap_classes(self, {'display_name': 'name', 'bio': 'off'})
+        add_bootstrap_classes(self, {
+            'display_name': 'name',
+            'bio': 'off',
+            'portrait': 'off',
+        })
+        # Lets the file picker show only the accepted formats
+        self.fields['portrait'].widget.attrs['accept'] = ', '.join(
+            f'.{extension}' for extension in IMAGE_FORMATS
+        )
