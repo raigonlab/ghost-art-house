@@ -32,10 +32,15 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | App | Test | What it checks | Issue |
 | --- | --- | --- | --- |
 | home | `test_home_page_loads_without_login` | The home page is public and uses its template | #5 |
-| home | `test_home_page_explains_the_site` | The home page shows the site name and its one-sentence purpose | #5 |
+| home | `test_home_page_explains_the_site` | The home page shows the site name, with its one-sentence purpose as the main heading | #5, #7 |
 | home | `test_page_has_labelled_main_navigation` | Every page has a main navigation landmark with an accessible label | #42 |
 | home | `test_site_name_links_home_and_marks_current_page` | The site name links home and is marked as the current page there | #42 |
 | home | `test_skip_link_jumps_to_main_content` | A skip link leads to the main content, for keyboard users | #42 |
+| home | `test_approved_artwork_is_shown_with_title_and_artist` | The home page shows approved artworks with link, title, artist and description | #7 |
+| home | `test_artworks_not_public_are_left_out` | Pending and rejected artworks stay off the home page | #7 |
+| home | `test_shows_the_eight_newest_artworks` | The home page shows the eight newest artworks, newest first | #7 |
+| home | `test_artworks_sit_in_the_drift_layout` | Artworks sit in the Drift layout | #7 |
+| home | `test_empty_gallery_says_artworks_are_coming` | With no artworks, the home page says they arrive soon | #7 |
 | accounts | `test_login_page_loads_for_visitors` | Visitors can open the login page | #25 |
 | accounts | `test_logged_in_user_is_sent_away_from_login_page` | Logged-in users are redirected away from the login page | #25 |
 | accounts | `test_valid_login_signs_in_and_confirms` | Correct details log the user in, redirect home and confirm with a message | #25 |
@@ -167,10 +172,14 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_my_artworks_links_each_title_to_its_page` | Each title in "My artworks" links to its page | #14 |
 | artworks | `test_artwork_page_links_to_the_artist` | The artwork page links to the artist's page | #11 |
 | artworks | `test_artwork_of_deactivated_artist_is_hidden` | A deactivated artist's artworks leave public view | #11 |
+| artworks | `test_only_approved_artworks_are_public` | The model's public selection holds approved artworks only | #7 |
+| artworks | `test_deactivated_artists_artworks_are_not_public` | The public selection leaves out deactivated artists' artworks | #7 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 136 tests, all passing.
+Result: 143 tests, all passing.
+
+The home page now reads artworks from the database, so its older tests moved from `SimpleTestCase` to `TestCase`.
 
 The login and session tests for #39 passed before any code was written: Django already refuses inactive users. They stay as a guard for that rule.
 
@@ -344,6 +353,19 @@ Added after comparing the artwork page with Catawiki, so buyers know what arrive
 | Upload another portrait | The old file is removed from the Cloudinary folder | Pass |
 | View the artist's page on a mobile screen | Portrait above the text, artworks in one column | Pass |
 
+### Home page in Drift (#7)
+
+Accounts used: `curator` in the admin panel (private window) and a logged-out visitor on the site.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, approve three artworks | "3 artwork(s) approved." | Pass |
+| As a visitor, open the home page | The sentence as heading, then the approved artworks with title and artist | Pass |
+| Click an artwork | Its page opens | Pass |
+| Reload several times | The composition never changes | Pass |
+| Move through the page with Tab | Each artwork receives a visible focus outline, in reading order | Pass |
+| View the home page on a mobile screen | One column with gentle offsets left and right | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -361,6 +383,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | A10: Offer optional framing (#40) | Every artwork has a dispatch time; framing needs both a price and extra days; the artwork page shows framing when available | Automated tests above and manual tests in the browser | Pass |
 | V8: View an artwork enlarged (#14) | The image opens in a larger view; it closes with a mouse, touch or keyboard | Automated tests above and manual tests in the browser, including keyboard only | Pass |
 | V5: View an artist's profile (#11) | The artwork page links to the artist's profile; the profile shows the artist's details and approved artworks only | Automated tests above and manual tests in the browser | Pass |
+| V1: Understand the site from the home page (#7) | The home page explains the site in one short sentence; artworks are visible without logging in | Automated tests above and manual tests in the browser as a logged-out visitor | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
