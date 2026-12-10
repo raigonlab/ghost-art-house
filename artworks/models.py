@@ -23,6 +23,17 @@ def validate_year_not_in_future(year):
         raise ValidationError('The year cannot be in the future.')
 
 
+class ArtworkQuerySet(models.QuerySet):
+    """Ready-made selections of artworks, so each rule is written once."""
+
+    def public(self):
+        """Artworks anyone may see: approved, by an artist whose account
+        is still active."""
+        return self.filter(
+            status=Artwork.Status.APPROVED, artist__user__is_active=True
+        )
+
+
 class Artwork(models.Model):
     """One physical artwork submitted by an artist for review."""
 
@@ -103,6 +114,8 @@ class Artwork(models.Model):
         help_text='Optional. Extra working days needed to frame it.',
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ArtworkQuerySet.as_manager()
 
     class Meta:
         ordering = ['-created_at']
