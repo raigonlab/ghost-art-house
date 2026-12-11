@@ -132,13 +132,17 @@ class Artwork(models.Model):
 
     def can_be_auctioned(self):
         """
-        Whether the artist may start an auction: the artwork is approved
-        and has no live auction. 'live' is written out because the
-        auctions app builds on this one, never the other way round.
+        Whether the artist may start an auction: the artwork is approved,
+        has no live auction, and is neither sold nor waiting for the
+        winner's payment. Statuses are written out because the auctions
+        and checkout apps build on this one, never the other way round.
         """
         return (
             self.status == self.Status.APPROVED
             and not self.auctions.filter(status='live').exists()
+            and not self.auctions.filter(
+                order__status__in=['awaiting_payment', 'paid']
+            ).exists()
         )
 
     def save(self, *args, **kwargs):

@@ -63,6 +63,13 @@
         </nav>
     </header>
 
+    <!-- While the user's payment is pending, every page says so -->
+    {% if pending_order %}
+        <div class="payment-notice" role="status">
+            You won {{ pending_order.auction.artwork.title }}. Pay by {{ pending_order.payment_due_at|date:"D j M, H:i T" }}.
+        </div>
+    {% endif %}
+
     <!-- Feedback messages, announced by screen readers when they appear.
          Dismissible alert markup from Bootstrap's documentation:
          https://getbootstrap.com/docs/5.3/components/alerts/#dismissing -->

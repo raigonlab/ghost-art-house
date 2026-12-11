@@ -73,6 +73,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Closes ended auctions and expires unpaid orders on each request
+    'checkout.middleware.AuctionClockMiddleware',
 ]
 
 ROOT_URLCONF = 'ghost_art_house.urls'
@@ -89,6 +91,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'checkout.context_processors.pending_payment',
             ],
         },
     },
