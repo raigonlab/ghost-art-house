@@ -1,4 +1,5 @@
-"""Tests for the auctions app: starting, browsing, viewing and bidding."""
+"""Tests for the auctions app: starting, browsing, viewing and bidding,
+and how editing or deleting an artwork affects its auctions."""
 
 from datetime import timedelta
 from decimal import Decimal
@@ -14,7 +15,7 @@ from django.utils import dateformat, timezone
 
 from artworks.models import Artwork
 from artworks.tests import (
-    IN_MEMORY_STORAGE, PASSWORD, make_artist, make_artwork,
+    IN_MEMORY_STORAGE, PASSWORD, edit_details, make_artist, make_artwork,
 )
 
 from .models import Auction, Bid
@@ -609,3 +610,96 @@ class ArtworkLockTests(TestCase):
         self.assertNotContains(
             response, reverse('artworks:delete', args=[self.artwork.pk])
         )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class EditArtworkInLiveAuctionTests(TestCase):
+    """Editing an artwork at auction warns, then cancels the auction."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(self.artwork)
+        self.url = reverse('artworks:edit', args=[self.artwork.pk])
+        self.client.login(username='artist', password=PASSWORD)
+
+    def test_edit_page_warns_that_saving_cancels_the_auction(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'This artwork is at auction.')
+        self.assertContains(response, 'name="confirm_cancel_auction"')
+
+    def test_no_warning_without_a_live_auction(self):
+        self.auction.status = Auction.Status.ENDED
+        self.auction.save()
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'This artwork is at auction.')
+        self.assertNotContains(response, 'name="confirm_cancel_auction"')
+
+    def test_saving_without_confirming_changes_nothing(self):
+        response = self.client.post(self.url, edit_details(title='High Tide'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'confirm that saving cancels')
+        self.auction.refresh_from_db()
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.auction.status, Auction.Status.LIVE)
+        self.assertEqual(self.artwork.title, 'Low Tide')
+
+    def test_confirmed_edit_cancels_the_auction_and_says_so(self):
+        response = self.client.post(
+            self.url,
+            edit_details(title='High Tide', confirm_cancel_auction='on'),
+            follow=True,
+        )
+        self.auction.refresh_from_db()
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.auction.status, Auction.Status.CANCELLED)
+        self.assertEqual(self.artwork.status, Artwork.Status.PENDING)
+        self.assertContains(response, 'The auction was cancelled')
+
+    def test_review_cancels_only_the_live_auction(self):
+        ended = make_artwork(
+            self.artist, title='Quiet', status=Artwork.Status.APPROVED
+        )
+        old = make_auction(ended, status=Auction.Status.ENDED)
+        ended.mark_for_review()
+        old.refresh_from_db()
+        self.assertEqual(old.status, Auction.Status.ENDED)
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class DeleteArtworkWithEmptyAuctionsTests(TestCase):
+    """An artwork that never received a bid can still be deleted."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.url = reverse('artworks:delete', args=[self.artwork.pk])
+        self.client.login(username='artist', password=PASSWORD)
+
+    def test_artwork_whose_auction_ended_without_bids_can_be_deleted(self):
+        make_auction(self.artwork, status=Auction.Status.ENDED)
+        response = self.client.post(self.url, follow=True)
+        self.assertRedirects(response, reverse('artworks:mine'))
+        self.assertFalse(Artwork.objects.filter(pk=self.artwork.pk).exists())
+        self.assertFalse(Auction.objects.exists())
+
+    def test_delete_page_warns_that_a_live_auction_ends_too(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Its live auction will end too.')
+
+    def test_artwork_in_a_live_auction_without_bids_can_be_deleted(self):
+        make_auction(self.artwork)
+        self.client.post(self.url)
+        self.assertFalse(Artwork.objects.filter(pk=self.artwork.pk).exists())
+
+    def test_artwork_with_bids_is_never_deleted_with_its_auctions(self):
+        auction = make_auction(self.artwork)
+        auction.place_bid(make_buyer(), Decimal('100.00'))
+        with self.assertRaises(ProtectedError):
+            self.artwork.delete_with_empty_auctions()
+        self.assertTrue(Artwork.objects.filter(pk=self.artwork.pk).exists())
