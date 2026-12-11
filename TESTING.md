@@ -171,6 +171,45 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_artwork_of_deactivated_artist_is_hidden` | A deactivated artist's artworks leave public view | #11 |
 | artworks | `test_only_approved_artworks_are_public` | The model's public selection holds approved artworks only | #7 |
 | artworks | `test_deactivated_artists_artworks_are_not_public` | The public selection leaves out deactivated artists' artworks | #7 |
+| auctions | `test_new_auction_is_live_and_starts_now` | A new auction is live and starts at once | #20 |
+| auctions | `test_auction_reads_as_its_artwork` | An auction reads as "Auction of" its artwork | #20 |
+| auctions | `test_starting_price_below_one_euro_is_refused` | The starting price must be at least €1 | #20 |
+| auctions | `test_artwork_not_approved_cannot_be_auctioned` | Only approved artworks can be auctioned | #20 |
+| auctions | `test_end_must_be_after_the_start` | The end must be after the start | #20 |
+| auctions | `test_second_live_auction_is_refused_by_validation` | A second live auction of the same artwork is refused with a message | #20 |
+| auctions | `test_second_live_auction_is_refused_by_the_database` | The database itself refuses a second live auction | #20 |
+| auctions | `test_ended_auction_allows_a_new_one` | An artwork can be auctioned again after its auction ends | #20 |
+| auctions | `test_artwork_with_an_auction_cannot_be_deleted` | An artwork with an auction history cannot be deleted | #20 |
+| auctions | `test_only_approved_artwork_without_live_auction_can_be_auctioned` | The model says when an auction may start | #20 |
+| auctions | `test_visitor_is_sent_to_log_in` | Starting an auction needs a login | #20 |
+| auctions | `test_user_without_profile_is_sent_to_become_an_artist` | Users without an artist profile are sent to "Become an artist" | #20 |
+| auctions | `test_another_artists_artwork_is_not_found` | An artist cannot auction another artist's artwork (404) | #20 |
+| auctions | `test_form_offers_fixed_durations` | The form offers 3, 5, 7, 10 or 14 days | #20 |
+| auctions | `test_valid_auction_starts_and_ends_after_the_chosen_days` | The server sets the end from the chosen duration; success message shown | #20 |
+| auctions | `test_starting_price_of_zero_shows_an_error` | A starting price of zero shows an error | #20 |
+| auctions | `test_duration_outside_the_list_is_refused` | A duration outside the list is refused | #20 |
+| auctions | `test_pending_artwork_is_refused_with_a_message` | A pending artwork is refused with a clear message | #20 |
+| auctions | `test_artwork_already_live_is_refused` | An artwork already at auction is refused | #20 |
+| auctions | `test_my_artworks_offers_start_auction_only_when_possible` | "Start auction" appears only when an auction may start | #20 |
+| auctions | `test_list_is_public` | The auction list is public | #8 |
+| auctions | `test_live_auction_shows_title_price_and_time_left` | Each auction shows title, price and time left | #8 |
+| auctions | `test_each_auction_links_to_its_artwork` | Each auction links to its artwork page | #8 |
+| auctions | `test_ended_and_cancelled_auctions_are_not_listed` | Ended and cancelled auctions are not listed | #8 |
+| auctions | `test_auction_past_its_end_is_not_listed` | An auction past its end leaves the list at once | #8 |
+| auctions | `test_deactivated_artists_auction_is_not_listed` | A deactivated artist's auctions are not listed | #8 |
+| auctions | `test_empty_list_shows_a_clear_message` | An empty list shows a clear message | #8 |
+| auctions | `test_menu_links_to_auctions_and_marks_it` | The menu links to Auctions and marks it as the current page | #8 |
+| auctions | `test_days_left_with_the_end` | Time left reads in days, with the end date | #8 |
+| auctions | `test_one_day_is_singular` | "1 day" is singular | #8 |
+| auctions | `test_hours_left_on_the_last_day` | On the last day, time left reads in hours | #8 |
+| auctions | `test_minutes_left_in_the_last_hour` | In the last hour, time left reads in minutes | #8 |
+| auctions | `test_ended` | A past end time reads "Ended" | #8 |
+| auctions | `test_live_auction_shows_price_bids_and_time_left` | The artwork page shows the starting price, bids and time left | #9 |
+| auctions | `test_time_left_carries_the_end_time_held_on_the_server` | The time left carries the exact end time from the server | #9 |
+| auctions | `test_visitor_is_asked_to_log_in_to_bid` | A visitor is asked to log in to bid, and returns to the artwork | #9 |
+| auctions | `test_logged_in_user_is_not_asked_to_log_in` | A logged-in user is not asked to log in | #9 |
+| auctions | `test_artwork_without_live_auction_says_so` | An artwork without a live auction says so | #9 |
+| auctions | `test_ended_or_expired_auction_is_not_shown_as_live` | An expired auction is not shown as live | #9 |
 | accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
 | accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
 | accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
@@ -184,7 +223,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 150 tests, all passing.
+Result: 189 tests, all passing.
 
 With #42 the personal links moved from the menu to the account page, so the three older menu tests for "Become an artist", "Artist profile" and "My artworks" were replaced by the account page tests above.
 
@@ -378,6 +417,19 @@ Accounts used: `artist-a` on the site (normal window), `buyer-b` on the site (pr
 | As a visitor, open `/accounts/` or click "Sell" | Sent to the login page | Pass |
 | Open the menu in mobile view and move through it with Tab | The toggle opens and closes the menu; each link shows a visible focus outline | Pass |
 
+### Start an auction (#20) and browse auctions (#8)
+
+Accounts used: `artist-a` on the site (normal window) and a logged-out visitor on the site (private window).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `artist-a`, open "My artworks" | Only approved artworks show "Start auction" | Pass |
+| Submit the form with a starting price of 0 | An error next to the field; no auction starts | Pass |
+| Submit €120 and 5 days | The artwork page opens with "Your auction is live. It ends …"; the button leaves "My artworks" | Pass |
+| Open the same start address again | Back on "My artworks" with a clear error | Pass |
+| As a visitor, click "Auctions" in the menu | "Auctions" is marked; the card shows image, title, artist, €120 and time left | Pass |
+| View the list on a mobile screen | The cards stack in one column | Pass |
+
 ### Home page in Drift (#7)
 
 Accounts used: `curator` in the admin panel (private window) and a logged-out visitor on the site.
@@ -409,6 +461,8 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | V8: View an artwork enlarged (#14) | The image opens in a larger view; it closes with a mouse, touch or keyboard | Automated tests above and manual tests in the browser, including keyboard only | Pass |
 | V5: View an artist's profile (#11) | The artwork page links to the artist's profile; the profile shows the artist's details and approved artworks only | Automated tests above and manual tests in the browser | Pass |
 | V1: Understand the site from the home page (#7) | The home page explains the site in one short sentence; artworks are visible without logging in | Automated tests above and manual tests in the browser as a logged-out visitor | Pass |
+| A5: Start an auction (#20) | Only the artist's own approved artworks; starting price above zero and an end in the future; never two live auctions of one artwork | Automated tests above, including the database constraint, and manual tests in the browser | Pass |
+| V2: Browse current auctions (#8) | Live auctions visible without logging in; title, price and time left always visible; a clear message when there are none; an Auctions link in the menu | Automated tests above and manual tests in the browser | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.

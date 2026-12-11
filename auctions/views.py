@@ -3,13 +3,23 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import dateformat, timezone
-from django.views.generic import CreateView
+from django.views.generic import CreateView, ListView
 
 from accounts.mixins import ArtistRequiredMixin
 from artworks.models import Artwork
 
 from .forms import StartAuctionForm
 from .models import Auction
+
+
+class AuctionListView(ListView):
+    """Every live auction, in a Grid, open to everyone."""
+
+    template_name = 'auctions/auction_list.html'
+    context_object_name = 'auctions'
+
+    def get_queryset(self):
+        return Auction.objects.live().select_related('artwork__artist')
 
 
 class StartAuctionView(ArtistRequiredMixin, CreateView):

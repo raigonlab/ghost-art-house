@@ -10,6 +10,22 @@ from django.utils import timezone
 from artworks.models import Artwork
 
 
+class AuctionQuerySet(models.QuerySet):
+    """Selections of auctions, defined once and used by every page."""
+
+    def live(self):
+        """
+        Auctions open for bids right now: live, not past their end, and of
+        a public artwork. One past its end leaves the list at once, even
+        before it is formally closed.
+        """
+        return self.filter(
+            status=Auction.Status.LIVE,
+            ends_at__gt=timezone.now(),
+            artwork__in=Artwork.objects.public(),
+        )
+
+
 class Auction(models.Model):
     """
     One auction of one artwork. An artwork can be auctioned again later,
@@ -36,6 +52,8 @@ class Auction(models.Model):
         max_length=10, choices=Status.choices, default=Status.LIVE
     )
 
+    objects = AuctionQuerySet.as_manager()
+
     class Meta:
         ordering = ['ends_at']
         constraints = [
@@ -51,6 +69,16 @@ class Auction(models.Model):
 
     def __str__(self):
         return f'Auction of {self.artwork}'
+
+    @property
+    def current_price(self):
+        """The price to beat. Until bids exist (B2, #26), the starting price."""
+        return self.starting_price
+
+    @property
+    def bid_count(self):
+        """How many bids the auction has. Zero until bids exist (B2, #26)."""
+        return 0
 
     def clean(self):
         """Keep the auction consistent before it is saved."""

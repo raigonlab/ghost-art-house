@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load auction_tags %}
+
+{% block title %}Auctions | Ghost Art House{% endblock %}
+
+{% block content %}
+<section aria-labelledby="auctions-heading">
+    <h1 id="auctions-heading">Auctions</h1>
+
+    {% if auctions %}
+        <!-- Grid: evenly spaced, so artworks are easy to compare -->
+        <ul class="auction-grid">
+            {% for auction in auctions %}
+                <li class="auction-card">
+                    <a href="{% url 'artworks:detail' auction.artwork.pk %}">
+                        <img src="{{ auction.artwork.image.url }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                        <!-- Title, price and time left: always visible, never only on hover -->
+                        <span class="auction-caption">
+                            <span class="auction-title">{{ auction.artwork.title }}</span>
+                            <span class="auction-artist">{{ auction.artwork.artist.display_name }}</span>
+                            <span class="auction-price">€{{ auction.current_price|floatformat:"-2" }}</span>
+                            <span class="auction-time">{{ auction.ends_at|time_left }}</span>
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No live auctions right now. New artworks arrive soon.</p>
+    {% endif %}
+</section>
+{% endblock %}
