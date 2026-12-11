@@ -92,4 +92,4 @@ Target: Distinction.
 25. Scope cut to protect the core flow (start → browse → bid → close → pay → purchase page): out of scope V6 #12, V7 #13, Buy Now A9 #24 and B11 #35, D2 #37 and the live countdown. Merged: B3 #27 and #43 into B2 #26; B7 #31 into B6 #30; A8 #23 into B5 #29; A6 #21 into B4 #28 (account page: Bids and Sales). B12 #41 framing at checkout kept.
 
 ### Half done
-- A5 (#20) start an auction: merged on automated tests; manual test and TESTING.md rows pending, issue stays open until then.
+- V3 (#9) auction on the artwork page: merged on automated tests; manual test pending (panel, "Log in to bid" returns to the artwork, auction visible in the admin). Issue stays open until then.
