@@ -14,6 +14,19 @@ from artworks.models import Artwork
 # Each new bid must beat the current one by at least this much
 BID_INCREMENT = Decimal('1')
 
+# How each order status reads, for the winner and for the artist. Written
+# out because checkout builds on auctions, never the other way round
+WINNER_PAYMENT_LABELS = {
+    'awaiting_payment': 'Payment pending',
+    'paid': 'Paid',
+    'expired': 'Payment expired',
+}
+ARTIST_RESULT_LABELS = {
+    'awaiting_payment': 'Awaiting payment',
+    'paid': 'Sold',
+    'expired': 'Payment expired',
+}
+
 
 def format_euros(amount):
     """'€130' for whole euros, '€130.50' otherwise."""
@@ -36,6 +49,10 @@ class AuctionQuerySet(models.QuerySet):
             ends_at__gt=timezone.now(),
             artwork__in=Artwork.objects.public(),
         )
+
+    def bid_on_by(self, user):
+        """Every auction the user has bid on, once each."""
+        return self.filter(bids__bidder=user).distinct()
 
     def close_ended(self):
         """Close every live auction already past its end."""
@@ -111,6 +128,36 @@ class Auction(models.Model):
         if highest:
             return highest.amount + BID_INCREMENT
         return self.starting_price
+
+    def get_order(self):
+        """The order that followed this auction, or None."""
+        # A missing one-to-one raises an AttributeError subclass
+        return getattr(self, 'order', None)
+
+    def bid_status_for(self, user):
+        """Where a bidder stands, in words: Winning, Outbid, Won or Lost."""
+        highest = self.highest_bid()
+        leading = highest is not None and highest.bidder_id == user.pk
+        if self.status == self.Status.LIVE:
+            return 'Winning' if leading else 'Outbid'
+        if not leading:
+            return 'Lost'
+        order = self.get_order()
+        if order is None:
+            return 'Won'
+        return f'Won · {WINNER_PAYMENT_LABELS[order.status]}'
+
+    @property
+    def result_label(self):
+        """How the auction ended, for its artist, in words."""
+        if self.status == self.Status.LIVE:
+            return 'Live'
+        if self.status == self.Status.CANCELLED:
+            return 'Cancelled'
+        order = self.get_order()
+        if order is None:
+            return 'Unsold'
+        return ARTIST_RESULT_LABELS[order.status]
 
     def is_open(self):
         """Live and not yet past its end time."""

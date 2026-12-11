@@ -617,3 +617,12 @@ h1 {
     border-left: 3px solid var(--ink);
     background-color: #f4f4f4;
 }
+
+/* Account sections: Bids, Selling and Sales, well apart */
+.account-page section {
+    margin-bottom: 2.5rem;
+}
+
+.account-table {
+    font-size: 0.875rem;
+}
