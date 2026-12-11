@@ -323,6 +323,7 @@ erDiagram
 - **Framing is not part of the bid,** so that all bids are for the same thing and can be compared. The order copies the chosen option and its price.
 - **Money uses decimal fields,** because floating-point numbers cannot represent every amount exactly.
 - **Bids and orders are protected from deletion,** which keeps the auction history trustworthy.
+- **Auctions close when a page is requested,** because free hosting runs no background tasks. A small middleware asks the models, on every request, to close auctions past their end (creating the winner's order under a database lock) and to expire orders unpaid after 48 hours. The query is cheap: it looks only for live auctions already past their end.
 - **Editing an artwork in a live auction without bids cancels that auction,** after a warning, because the artwork goes back to review.
 
 ## Planned Technologies
