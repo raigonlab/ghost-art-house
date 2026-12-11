@@ -610,3 +610,10 @@ h1 {
     color: #ffffff;
     font-size: 0.875rem;
 }
+
+/* Warning before an action that would end an auction */
+.auction-warning {
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--ink);
+    background-color: #f4f4f4;
+}

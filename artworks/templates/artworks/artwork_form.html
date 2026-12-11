@@ -7,6 +7,10 @@
     {% if object %}
         <h1 id="artwork-heading">Edit artwork</h1>
         <p>Saved changes are reviewed again before the artwork can go to auction.</p>
+        {% if object.has_live_auction %}
+            <!-- Warned before acting: saving would cancel the auction -->
+            <p class="auction-warning"><strong>This artwork is at auction.</strong> Saving your changes cancels the auction, because the artwork goes back to review.</p>
+        {% endif %}
         <figure class="current-image">
             <img src="{{ object.image.url }}" alt="{{ object.alt_text }}">
             <figcaption>Current image. Choose a new file below only to replace it.</figcaption>

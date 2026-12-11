@@ -6,7 +6,7 @@ from django.core.validators import (
     MaxValueValidator,
     MinValueValidator,
 )
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from accounts.models import ArtistProfile
@@ -156,9 +156,27 @@ class Artwork(models.Model):
         """Approve the artwork for auction."""
         self.status = self.Status.APPROVED
 
+    def has_live_auction(self):
+        return self.auctions.filter(status='live').exists()
+
     def mark_for_review(self):
-        """An edited artwork is reviewed again before it can go to auction."""
+        """
+        An edited artwork is reviewed again before it can go to auction,
+        so its live auction (which has no bids, or the artwork could not
+        be edited) is cancelled. Returns how many auctions were cancelled.
+        """
         self.status = self.Status.PENDING
+        return self.auctions.filter(status='live').update(status='cancelled')
+
+    def delete_with_empty_auctions(self):
+        """
+        Delete the artwork together with its auctions that never received a
+        bid: they hold no history worth keeping. If any auction has bids,
+        the database refuses (ProtectedError) and nothing is deleted.
+        """
+        with transaction.atomic():
+            self.auctions.filter(bids__isnull=True).delete()
+            self.delete()
 
     @property
     def size_label(self):

@@ -8,6 +8,9 @@
     <h1 id="delete-heading">Delete “{{ object.title }}”?</h1>
     <img class="delete-preview" src="{{ object.image.url }}" alt="{{ object.alt_text }}">
     <p>The artwork and its image will be removed. This cannot be undone.</p>
+    {% if object.has_live_auction %}
+        <p class="auction-warning"><strong>Its live auction will end too.</strong></p>
+    {% endif %}
 
     <form method="post">
         {% csrf_token %}
