@@ -1,15 +1,18 @@
 """Views for the auctions app."""
 
 from django.contrib import messages
-from django.shortcuts import get_object_or_404, redirect
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import dateformat, timezone
+from django.views import View
 from django.views.generic import CreateView, ListView
 
 from accounts.mixins import ArtistRequiredMixin
 from artworks.models import Artwork
 
-from .forms import StartAuctionForm
-from .models import Auction
+from .forms import BidForm, StartAuctionForm
+from .models import Auction, format_euros
 
 
 class AuctionListView(ListView):
@@ -76,3 +79,40 @@ class StartAuctionView(ArtistRequiredMixin, CreateView):
         )
         messages.success(self.request, f'Your auction is live. It ends {ends}.')
         return redirect('artworks:detail', pk=self.get_artwork().pk)
+
+
+class PlaceBidView(LoginRequiredMixin, View):
+    """
+    A bid in two steps. The first post checks the amount and asks the
+    buyer to confirm; only the second post, with confirm=yes, saves it.
+    The rules themselves live in the Auction model.
+    """
+
+    http_method_names = ['post']
+
+    def post(self, request, pk):
+        auction = get_object_or_404(
+            Auction.objects.select_related('artwork__artist'), pk=pk
+        )
+        artwork = auction.artwork
+        form = BidForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, 'Enter a valid amount in euros.')
+            return redirect('artworks:detail', pk=artwork.pk)
+        amount = form.cleaned_data['amount']
+        try:
+            if request.POST.get('confirm') != 'yes':
+                # Step one: check without saving, then ask to confirm
+                auction.check_bid(request.user, amount)
+                return render(request, 'auctions/confirm_bid.html', {
+                    'auction': auction, 'artwork': artwork, 'amount': amount,
+                })
+            # Step two: save under the database lock
+            auction.place_bid(request.user, amount)
+        except ValidationError as error:
+            messages.error(request, error.messages[0])
+            return redirect('artworks:detail', pk=artwork.pk)
+        messages.success(
+            request, f'Your bid of {format_euros(amount)} is the highest bid.'
+        )
+        return redirect('artworks:detail', pk=artwork.pk)

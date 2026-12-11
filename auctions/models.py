@@ -1,13 +1,24 @@
-"""Models for the auctions app: an auction of one artwork."""
+"""Models for the auctions app: an auction of one artwork and its bids."""
 
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from artworks.models import Artwork
+
+# Each new bid must beat the current one by at least this much
+BID_INCREMENT = Decimal('1')
+
+
+def format_euros(amount):
+    """'€130' for whole euros, '€130.50' otherwise."""
+    if amount == amount.to_integral_value():
+        return f'€{amount:.0f}'
+    return f'€{amount:.2f}'
 
 
 class AuctionQuerySet(models.QuerySet):
@@ -70,15 +81,62 @@ class Auction(models.Model):
     def __str__(self):
         return f'Auction of {self.artwork}'
 
+    def highest_bid(self):
+        """The leading bid, or None before the first bid."""
+        return self.bids.order_by('-amount').first()
+
     @property
     def current_price(self):
-        """The price to beat. Until bids exist (B2, #26), the starting price."""
-        return self.starting_price
+        """The highest bid, or the starting price before the first bid."""
+        highest = self.highest_bid()
+        return highest.amount if highest else self.starting_price
 
     @property
     def bid_count(self):
-        """How many bids the auction has. Zero until bids exist (B2, #26)."""
-        return 0
+        return self.bids.count()
+
+    @property
+    def minimum_bid(self):
+        """The lowest amount the next bid may be."""
+        highest = self.highest_bid()
+        if highest:
+            return highest.amount + BID_INCREMENT
+        return self.starting_price
+
+    def is_open(self):
+        """Live and not yet past its end time."""
+        return (
+            self.status == self.Status.LIVE and self.ends_at > timezone.now()
+        )
+
+    def check_bid(self, user, amount):
+        """Raise a ValidationError with the reason if this bid is not valid."""
+        if not self.is_open():
+            raise ValidationError('This auction has ended.')
+        if self.artwork.artist.user_id == user.pk:
+            raise ValidationError('You cannot bid on your own artwork.')
+        highest = self.highest_bid()
+        if highest and highest.bidder_id == user.pk:
+            raise ValidationError('You already have the highest bid.')
+        if amount < self.minimum_bid:
+            raise ValidationError(
+                f'Your bid must be at least {format_euros(self.minimum_bid)}.'
+            )
+
+    def place_bid(self, user, amount):
+        """
+        Save a bid, one at a time. The auction's row is locked until the
+        bid is saved, so a second bid arriving at the same moment waits,
+        then is checked against the new highest bid:
+        https://docs.djangoproject.com/en/5.2/ref/models/querysets/#select-for-update
+        """
+        with transaction.atomic():
+            locked = Auction.objects.select_for_update().get(pk=self.pk)
+            # Checked again on fresh data: this copy may be out of date
+            locked.check_bid(user, amount)
+            return Bid.objects.create(
+                auction=locked, bidder=user, amount=amount
+            )
 
     def clean(self):
         """Keep the auction consistent before it is saved."""
@@ -102,3 +160,30 @@ class Auction(models.Model):
                 raise ValidationError(
                     'This artwork already has a live auction.'
                 )
+
+
+class Bid(models.Model):
+    """One bid by one user in one auction. Bids are never edited."""
+
+    # PROTECT: an auction or a user with bids is never deleted
+    auction = models.ForeignKey(
+        Auction, on_delete=models.PROTECT, related_name='bids'
+    )
+    bidder = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        related_name='bids',
+    )
+    amount = models.DecimalField(max_digits=8, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-amount']
+        constraints = [
+            # Two bids of the same amount can never both stand
+            models.UniqueConstraint(
+                fields=['auction', 'amount'], name='unique_amount_per_auction'
+            ),
+        ]
+
+    def __str__(self):
+        return f'{format_euros(self.amount)} on {self.auction.artwork}'

@@ -125,11 +125,10 @@ class Artwork(models.Model):
 
     def can_be_changed(self):
         """
-        Whether the artist may still edit or delete this artwork.
-        Always true until auctions exist: in milestone 3 this becomes
-        false once the artwork has received a bid.
+        Whether the artist may still edit or delete this artwork: only
+        until it receives its first bid, so bidders know what they bid on.
         """
-        return True
+        return not self.auctions.filter(bids__isnull=False).exists()
 
     def can_be_auctioned(self):
         """

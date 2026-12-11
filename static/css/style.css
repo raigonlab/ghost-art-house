@@ -583,3 +583,22 @@ h1 {
     font-size: 0.875rem;
     color: #555555;
 }
+
+/* Bidding: a short form under the price, and a plain confirmation page */
+.bid-form {
+    max-width: 16rem;
+    margin-top: 1rem;
+}
+
+.bid-form .btn {
+    margin-top: 0.75rem;
+}
+
+.confirm-bid {
+    max-width: 36rem;
+}
+
+.confirm-bid-amount {
+    font-size: 2rem;
+    margin-bottom: 0;
+}
