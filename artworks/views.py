@@ -127,3 +127,9 @@ class ArtworkDetailView(DetailView):
             # The artist may also preview their own artworks
             artworks |= Artwork.objects.filter(artist__user=self.request.user)
         return artworks.select_related('artist')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Through the reverse relation, so this app never imports auctions
+        context['auction'] = self.object.auctions.live().first()
+        return context

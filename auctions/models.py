@@ -75,6 +75,11 @@ class Auction(models.Model):
         """The price to beat. Until bids exist (B2, #26), the starting price."""
         return self.starting_price
 
+    @property
+    def bid_count(self):
+        """How many bids the auction has. Zero until bids exist (B2, #26)."""
+        return 0
+
     def clean(self):
         """Keep the auction consistent before it is saved."""
         if self.ends_at and self.starts_at and self.ends_at <= self.starts_at:

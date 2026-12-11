@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load auction_tags %}
 
 {% block title %}{{ artwork.title }} by {{ artwork.artist.display_name }} | Ghost Art House{% endblock %}
 
@@ -20,6 +21,24 @@
     <div class="artwork-info">
         <h1>{{ artwork.title }}</h1>
         <p class="artwork-artist">by <a href="{% url 'accounts:artist' artwork.artist.pk %}">{{ artwork.artist.display_name }}</a></p>
+
+        <!-- The auction: price, bids and time left, always visible -->
+        <section class="auction-panel" aria-label="Auction">
+            {% if auction %}
+                <p class="auction-panel-price">
+                    <span class="auction-panel-label">Starting price</span>
+                    €{{ auction.current_price|floatformat:"-2" }}
+                </p>
+                <p>{% if auction.bid_count %}{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}{% else %}No bids yet{% endif %}</p>
+                <!-- datetime holds the exact end time from the server -->
+                <p><time datetime="{{ auction.ends_at|date:'c' }}">{{ auction.ends_at|time_left }}</time></p>
+                {% if not user.is_authenticated %}
+                    <p><a class="btn btn-dark" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to bid</a></p>
+                {% endif %}
+            {% else %}
+                <p>Not at auction right now.</p>
+            {% endif %}
+        </section>
 
         <!-- What a buyer needs to decide is always visible -->
         <ul class="artwork-facts">
