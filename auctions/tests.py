@@ -1,13 +1,14 @@
-"""Tests for the auctions app: starting, browsing and viewing auctions."""
+"""Tests for the auctions app: starting, browsing, viewing and bidding."""
 
 from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import dateformat, timezone
 
@@ -16,7 +17,7 @@ from artworks.tests import (
     IN_MEMORY_STORAGE, PASSWORD, make_artist, make_artwork,
 )
 
-from .models import Auction
+from .models import Auction, Bid
 from .templatetags.auction_tags import time_left
 
 User = get_user_model()
@@ -376,3 +377,235 @@ class ArtworkAuctionPanelTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'Not at auction right now.')
         self.assertNotContains(response, 'Log in to bid')
+
+
+def make_buyer(username='buyer'):
+    """Return a user without an artist profile, who can bid."""
+    return User.objects.create_user(username=username, password=PASSWORD)
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class BidRulesTests(TestCase):
+    """The auction model accepts only valid bids, one at a time (#26)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(
+            self.artwork, starting_price=Decimal('100.00')
+        )
+        self.buyer = make_buyer()
+
+    def test_first_bid_at_the_starting_price_is_accepted(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        self.assertEqual(self.auction.current_price, Decimal('100.00'))
+        self.assertEqual(self.auction.bid_count, 1)
+
+    def test_first_bid_below_the_starting_price_is_refused(self):
+        with self.assertRaisesMessage(ValidationError, 'at least €100'):
+            self.auction.place_bid(self.buyer, Decimal('99.00'))
+        self.assertFalse(Bid.objects.exists())
+
+    def test_next_bid_must_beat_the_current_bid_by_one_euro(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        rival = make_buyer('rival')
+        with self.assertRaisesMessage(ValidationError, 'at least €101'):
+            self.auction.place_bid(rival, Decimal('100.50'))
+        self.auction.place_bid(rival, Decimal('101.00'))
+        self.assertEqual(self.auction.current_price, Decimal('101.00'))
+
+    def test_minimum_bid_follows_the_bids(self):
+        self.assertEqual(self.auction.minimum_bid, Decimal('100.00'))
+        self.auction.place_bid(self.buyer, Decimal('130.00'))
+        self.assertEqual(self.auction.minimum_bid, Decimal('131.00'))
+
+    def test_artist_cannot_bid_on_their_own_artwork(self):
+        with self.assertRaisesMessage(ValidationError, 'your own artwork'):
+            self.auction.place_bid(self.artist, Decimal('100.00'))
+
+    def test_highest_bidder_cannot_outbid_themselves(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        with self.assertRaisesMessage(
+            ValidationError, 'You already have the highest bid.'
+        ):
+            self.auction.place_bid(self.buyer, Decimal('150.00'))
+
+    def test_bid_after_the_end_is_refused(self):
+        Auction.objects.filter(pk=self.auction.pk).update(
+            ends_at=timezone.now() - timedelta(minutes=1)
+        )
+        self.auction.refresh_from_db()
+        with self.assertRaisesMessage(ValidationError, 'has ended'):
+            self.auction.place_bid(self.buyer, Decimal('100.00'))
+
+    def test_bid_on_a_cancelled_auction_is_refused(self):
+        Auction.objects.filter(pk=self.auction.pk).update(
+            status=Auction.Status.CANCELLED
+        )
+        self.auction.refresh_from_db()
+        with self.assertRaisesMessage(ValidationError, 'has ended'):
+            self.auction.place_bid(self.buyer, Decimal('100.00'))
+
+    def test_placing_a_bid_locks_the_auction_row(self):
+        with CaptureQueriesContext(connection) as queries:
+            self.auction.place_bid(self.buyer, Decimal('100.00'))
+        self.assertTrue(
+            any('FOR UPDATE' in query['sql'] for query in queries)
+        )
+
+    def test_rules_are_checked_again_after_the_lock(self):
+        # Another request bids €150 while this copy of the auction,
+        # loaded earlier, still believes there are no bids
+        stale_copy = Auction.objects.get(pk=self.auction.pk)
+        self.auction.place_bid(make_buyer('rival'), Decimal('150.00'))
+        with self.assertRaisesMessage(ValidationError, 'at least €151'):
+            stale_copy.place_bid(self.buyer, Decimal('120.00'))
+        self.assertEqual(Bid.objects.count(), 1)
+
+    def test_the_database_refuses_two_bids_of_the_same_amount(self):
+        Bid.objects.create(
+            auction=self.auction, bidder=self.buyer, amount=Decimal('100')
+        )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Bid.objects.create(
+                auction=self.auction, bidder=make_buyer('rival'),
+                amount=Decimal('100'),
+            )
+
+    def test_auction_with_bids_cannot_be_deleted(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        with self.assertRaises(ProtectedError):
+            self.auction.delete()
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class PlaceBidTests(TestCase):
+    """A buyer places a bid and confirms it before it counts (#26, #27)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(
+            self.artwork, starting_price=Decimal('100.00')
+        )
+        self.url = reverse('auctions:bid', args=[self.auction.pk])
+        self.artwork_url = reverse('artworks:detail', args=[self.artwork.pk])
+        make_buyer()
+
+    def log_in(self):
+        self.client.login(username='buyer', password=PASSWORD)
+
+    def test_visitor_is_sent_to_log_in(self):
+        response = self.client.post(self.url, {'amount': '130'})
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_bid_page_only_accepts_posts(self):
+        self.log_in()
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 405)
+
+    def test_first_step_asks_for_confirmation_and_saves_nothing(self):
+        self.log_in()
+        response = self.client.post(self.url, {'amount': '130'})
+        self.assertContains(response, 'Confirm your bid')
+        self.assertContains(response, '€130')
+        self.assertContains(response, 'name="confirm"')
+        self.assertFalse(Bid.objects.exists())
+
+    def test_confirmed_bid_counts_and_says_so(self):
+        self.log_in()
+        response = self.client.post(
+            self.url, {'amount': '130', 'confirm': 'yes'}, follow=True
+        )
+        self.assertRedirects(response, self.artwork_url)
+        self.assertEqual(Bid.objects.get().amount, Decimal('130'))
+        self.assertContains(response, 'Your bid of €130 is the highest bid.')
+
+    def test_too_low_bid_is_refused_with_the_reason_before_confirming(self):
+        self.log_in()
+        response = self.client.post(
+            self.url, {'amount': '50'}, follow=True
+        )
+        self.assertRedirects(response, self.artwork_url)
+        self.assertContains(response, 'at least €100')
+        self.assertNotContains(response, 'Confirm your bid')
+
+    def test_too_low_bid_is_refused_even_when_confirmed(self):
+        self.log_in()
+        response = self.client.post(
+            self.url, {'amount': '50', 'confirm': 'yes'}, follow=True
+        )
+        self.assertContains(response, 'at least €100')
+        self.assertFalse(Bid.objects.exists())
+
+    def test_amount_that_is_not_a_number_shows_an_error(self):
+        self.log_in()
+        response = self.client.post(
+            self.url, {'amount': 'abc'}, follow=True
+        )
+        self.assertContains(response, 'Enter a valid amount')
+        self.assertFalse(Bid.objects.exists())
+
+    def test_artwork_page_offers_a_bid_form_with_the_minimum(self):
+        self.log_in()
+        response = self.client.get(self.artwork_url)
+        self.assertContains(response, f'action="{self.url}"')
+        self.assertContains(response, 'Next minimum bid €100')
+
+    def test_artwork_page_shows_the_current_bid_and_count(self):
+        self.auction.place_bid(make_buyer('rival'), Decimal('130.00'))
+        response = self.client.get(self.artwork_url)
+        self.assertContains(response, 'Current bid')
+        self.assertContains(response, '€130')
+        self.assertContains(response, '1 bid')
+
+    def test_artist_sees_no_bid_form_on_their_own_artwork(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.artwork_url)
+        self.assertContains(response, 'This is your auction.')
+        self.assertNotContains(response, f'action="{self.url}"')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtworkLockTests(TestCase):
+    """An artwork stops changing once it has a real bid (#43)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(self.artwork)
+        self.client.login(username='artist', password=PASSWORD)
+
+    def test_artwork_without_bids_can_still_change(self):
+        self.assertTrue(self.artwork.can_be_changed())
+
+    def test_artwork_with_a_bid_is_locked(self):
+        self.auction.place_bid(make_buyer(), Decimal('100.00'))
+        self.assertFalse(self.artwork.can_be_changed())
+
+    def test_edit_and_delete_are_refused_after_a_bid(self):
+        self.auction.place_bid(make_buyer(), Decimal('100.00'))
+        for name in ('artworks:edit', 'artworks:delete'):
+            response = self.client.get(
+                reverse(name, args=[self.artwork.pk]), follow=True
+            )
+            self.assertRedirects(response, reverse('artworks:mine'))
+            self.assertContains(response, 'can no longer be changed')
+
+    def test_edit_and_delete_links_are_hidden_after_a_bid(self):
+        self.auction.place_bid(make_buyer(), Decimal('100.00'))
+        response = self.client.get(reverse('artworks:mine'))
+        self.assertNotContains(
+            response, reverse('artworks:edit', args=[self.artwork.pk])
+        )
+        self.assertNotContains(
+            response, reverse('artworks:delete', args=[self.artwork.pk])
+        )
