@@ -263,6 +263,26 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_delete_page_warns_that_a_live_auction_ends_too` | The delete page warns that a live auction ends too | Fix |
 | auctions | `test_artwork_in_a_live_auction_without_bids_can_be_deleted` | An artwork in a live auction without bids can be deleted | Fix |
 | auctions | `test_artwork_with_bids_is_never_deleted_with_its_auctions` | An artwork with bids is never deleted | Fix |
+| checkout | `test_highest_bidder_in_an_open_auction_is_winning` | The highest bidder in an open auction reads "Winning" | #28 |
+| checkout | `test_overtaken_bidder_is_outbid` | An overtaken bidder reads "Outbid" | #28 |
+| checkout | `test_winner_waiting_to_pay` | The winner reads "Won · Payment pending" | #28 |
+| checkout | `test_winner_who_paid` | A winner who paid reads "Won · Paid" | #28 |
+| checkout | `test_winner_who_did_not_pay_in_time` | A winner who did not pay in time reads "Won · Payment expired" | #28 |
+| checkout | `test_bidder_who_did_not_win_lost` | A bidder who did not win reads "Lost" | #28 |
+| checkout | `test_auctions_bid_on_are_listed_once_each` | Each auction bid on is listed once, however many bids | #28 |
+| checkout | `test_live` | A live auction reads "Live" for its artist | #21 |
+| checkout | `test_ended_without_bids_is_unsold` | An auction ended without bids reads "Unsold" | #21 |
+| checkout | `test_ended_with_a_winner_awaits_payment` | An auction with a winner reads "Awaiting payment" | #21 |
+| checkout | `test_paid_is_sold` | A paid auction reads "Sold" | #21 |
+| checkout | `test_unpaid_in_time_is_payment_expired` | An unpaid auction reads "Payment expired" | #21 |
+| checkout | `test_cancelled` | A cancelled auction reads "Cancelled" | #21 |
+| checkout | `test_buyer_sees_their_bids_with_price_and_status` | The account page lists the buyer's bids with price and status | #28 |
+| checkout | `test_buyer_without_bids_is_told_so` | A buyer without bids is told so | #28 |
+| checkout | `test_buyer_never_sees_other_peoples_bids` | Nobody sees other people's bids | #28 |
+| checkout | `test_buyer_without_artist_profile_has_no_sales_section` | Users without an artist profile have no Sales section | #21 |
+| checkout | `test_artist_sees_their_sales_with_final_price_and_result` | The artist sees their sales with the final price and result | #21 |
+| checkout | `test_artist_never_sees_other_artists_sales` | An artist never sees another artist's sales | #21 |
+| checkout | `test_auction_past_its_end_is_shown_as_closed` | An auction past its end is shown as closed | #21 |
 | accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
 | accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
 | accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
@@ -276,7 +296,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 242 tests, all passing.
+Result: 262 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -525,6 +545,17 @@ Accounts used: `artist-a` on the site (normal window) and a logged-out visitor.
 | As a visitor, open the auction list | The artwork is no longer listed | Pass |
 | As `artist-a`, delete the artwork | It is deleted with a confirmation message, with no error page | Pass |
 
+### Bids and sales on the account page (#28, #21)
+
+Accounts used: `curator` on the site (private window), as the winner of Quiet Tide; `artist-a` on the site (normal window); `buyer-b` on the site.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, open the account page | Bids: Quiet Tide · €1000 · "Won · Payment pending" | Pass |
+| As `artist-a`, open the account page | Sales: Quiet Tide · €1000 · "Awaiting payment"; Bids: "You have not placed any bids yet." with a link to the auctions | Pass |
+| As `buyer-b`, open the account page | No one else's bids or sales; no Sales section | Pass |
+| View the account page on a mobile screen | The tables fit the screen | Pass |
+
 ### Home page in Drift (#7)
 
 Accounts used: `curator` in the admin panel (private window) and a logged-out visitor on the site.
@@ -561,6 +592,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | V3: View artwork price, bids and time left (#9) | The page shows the image, details, current price, bids and time left; the time left matches the end time on the server; a visitor is asked to log in to bid | Automated tests above and manual tests in the browser | Pass |
 | B2: Place and confirm a bid (#26), with B3 (#27) and #43 | Bids confirmed before they count; checked on the server against the starting price and current bid; refused after the end and on own artworks; one bid at a time under a database lock; clear success and error messages; an artwork with bids is locked | Automated tests above and manual tests in the browser and the admin panel | Pass |
 | B5: See that I won and the payment deadline (#29), with A8 (#23) | A notice on every page while a payment is pending, with the deadline; 48 hours from the end of the auction; an artwork can be relisted after an auction without bids or an expired order, never once sold. The Pay now button arrives with #30 | Automated tests above and manual tests in the browser and the admin panel | Pass |
+| B4: See my bids and sales on the account page (#28), with A6 (#21) | The account page lists the auctions the user bid on, each as Winning, Outbid, Won or Lost; the artist sees the final price and result of their own auctions; an auction past its end is shown as closed | Automated tests above, including two proving other users' bids and sales never show, and manual tests in the browser | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
