@@ -254,6 +254,15 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_winner_sees_the_notice_with_the_deadline_on_every_page` | The winner sees "You won …. Pay by …" on every page | #29 |
 | checkout | `test_other_users_and_visitors_see_no_notice` | Other users and visitors see no notice | #29 |
 | checkout | `test_notice_disappears_when_the_order_expires` | The notice disappears when the order expires | #29 |
+| auctions | `test_edit_page_warns_that_saving_cancels_the_auction` | Editing an artwork at auction shows a warning and a confirmation box | Fix |
+| auctions | `test_no_warning_without_a_live_auction` | No warning or box without a live auction | Fix |
+| auctions | `test_saving_without_confirming_changes_nothing` | Saving without confirming shows an error and changes nothing | Fix |
+| auctions | `test_confirmed_edit_cancels_the_auction_and_says_so` | A confirmed edit cancels the auction and sends the artwork to review, with a message | Fix |
+| auctions | `test_review_cancels_only_the_live_auction` | Only the live auction is cancelled, never an ended one | Fix |
+| auctions | `test_artwork_whose_auction_ended_without_bids_can_be_deleted` | An artwork whose auction ended without bids can be deleted | Fix |
+| auctions | `test_delete_page_warns_that_a_live_auction_ends_too` | The delete page warns that a live auction ends too | Fix |
+| auctions | `test_artwork_in_a_live_auction_without_bids_can_be_deleted` | An artwork in a live auction without bids can be deleted | Fix |
+| auctions | `test_artwork_with_bids_is_never_deleted_with_its_auctions` | An artwork with bids is never deleted | Fix |
 | accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
 | accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
 | accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
@@ -267,7 +276,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 233 tests, all passing.
+Result: 242 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -503,6 +512,19 @@ Accounts used: `curator` on the site (private window), as the winner; `artist-a`
 | As a visitor, open the auction list and the artwork | No notice; "No live auctions right now."; "Not at auction right now." | Pass |
 | As `curator`, open Auctions in the admin panel | The auction shows the status "Ended" | Pass |
 
+### Edit or delete an artwork at auction (fix)
+
+Accounts used: `artist-a` on the site (normal window) and a logged-out visitor.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `artist-a`, start an auction for an approved artwork | "Your auction is live. It ends Fri 18 Dec, 14:29 UTC." | Pass |
+| Click "Edit" on that artwork | "This artwork is at auction." and a confirmation box at the end of the form | Pass |
+| Change the title and save without ticking the box | An error asks for confirmation; nothing is saved | Pass |
+| Tick the box and save | "… The auction was cancelled."; the artwork shows "Pending review" | Pass |
+| As a visitor, open the auction list | The artwork is no longer listed | Pass |
+| As `artist-a`, delete the artwork | It is deleted with a confirmation message, with no error page | Pass |
+
 ### Home page in Drift (#7)
 
 Accounts used: `curator` in the admin panel (private window) and a logged-out visitor on the site.
@@ -562,4 +584,6 @@ Bugs found while testing are recorded here, with their cause and fix.
 | Bug | Cause | Fix |
 | --- | --- | --- |
 | An approved artwork kept its old rejection reason in the database, although the page hid it | The admin form saves whatever is in the reason field, and only the bulk action cleared it | The model clears the reason on every save unless the status is Rejected, whatever page or action saves it; covered by two tests |
+| Deleting an artwork that had been at auction showed a server error (500) | Auctions protect their artwork from deletion (`PROTECT`), even auctions that never received a bid | The model deletes auctions without bids together with the artwork, in one transaction; an artwork with bids is still never deleted; covered by four tests |
+| Editing an artwork at auction left the auction live but hidden | The edit sent the artwork back to review without touching its auction | Editing now warns the artist, requires a confirmation checked on the server, and cancels the live auction in the same transaction; covered by five tests |
 | The curation list did not show waiting artworks first | The admin changelist applies its own ordering on top of the query | The ordering moved to the admin's `get_ordering`, covered by a test |
