@@ -295,7 +295,7 @@ erDiagram
 | --- | --- | --- |
 | `auction` | ForeignKey to `Auction` | Protected: an auction with bids cannot be deleted |
 | `bidder` | ForeignKey to `User` | Protected from deletion |
-| `amount` | DecimalField | Unique within each auction |
+| `amount` | DecimalField | Unique within each auction. At least the starting price, then at least €1 above the current bid; checked on the server while the auction is locked |
 | `created_at` | DateTimeField | Set automatically |
 
 ### Order

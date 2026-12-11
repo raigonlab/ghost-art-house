@@ -1,6 +1,7 @@
 """Forms for the auctions app."""
 
 from datetime import timedelta
+from decimal import Decimal
 
 from django import forms
 from django.utils import timezone
@@ -43,3 +44,11 @@ class StartAuctionForm(forms.ModelForm):
         if days:
             self.instance.ends_at = timezone.now() + timedelta(days=days)
         return cleaned_data
+
+
+class BidForm(forms.Form):
+    """The amount of a bid. Whether it is high enough is the model's call."""
+
+    amount = forms.DecimalField(
+        max_digits=8, decimal_places=2, min_value=Decimal('1')
+    )

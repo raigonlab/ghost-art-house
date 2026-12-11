@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm your bid | Ghost Art House{% endblock %}
+
+{% block content %}
+<!-- Step two of two: nothing is saved until the buyer confirms -->
+<section class="confirm-bid" aria-labelledby="confirm-bid-heading">
+    <h1 id="confirm-bid-heading">Confirm your bid</h1>
+
+    <p class="confirm-bid-amount">€{{ amount|floatformat:"-2" }}</p>
+    <p>on <strong>{{ artwork.title }}</strong> by {{ artwork.artist.display_name }}</p>
+    <p>
+        {% if artwork.shipping_price %}
+            Plus €{{ artwork.shipping_price|floatformat:"-2" }} shipping from {{ artwork.ships_from }}.
+        {% else %}
+            Free shipping from {{ artwork.ships_from }}.
+        {% endif %}
+        No buyer's fee.
+    </p>
+    <p>A bid cannot be withdrawn. If you win, you have 48 hours to pay.</p>
+
+    <form method="post" action="{% url 'auctions:bid' auction.pk %}" data-processing-form>
+        {% csrf_token %}
+        <input type="hidden" name="amount" value="{{ amount }}">
+        <input type="hidden" name="confirm" value="yes">
+        <button type="submit" class="btn btn-dark" data-processing-text="Placing bid…">Confirm bid</button>
+        <a class="btn btn-link" href="{% url 'artworks:detail' artwork.pk %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

@@ -26,7 +26,7 @@
         <section class="auction-panel" aria-label="Auction">
             {% if auction %}
                 <p class="auction-panel-price">
-                    <span class="auction-panel-label">Starting price</span>
+                    <span class="auction-panel-label">{% if auction.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
                     €{{ auction.current_price|floatformat:"-2" }}
                 </p>
                 <p>{% if auction.bid_count %}{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}{% else %}No bids yet{% endif %}</p>
@@ -34,6 +34,17 @@
                 <p><time datetime="{{ auction.ends_at|date:'c' }}">{{ auction.ends_at|time_left }}</time></p>
                 {% if not user.is_authenticated %}
                     <p><a class="btn btn-dark" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to bid</a></p>
+                {% elif user.pk == artwork.artist.user_id %}
+                    <p>This is your auction.</p>
+                {% else %}
+                    <!-- Step one of two: the next page asks to confirm the bid -->
+                    <form class="bid-form" method="post" action="{% url 'auctions:bid' auction.pk %}">
+                        {% csrf_token %}
+                        <label class="form-label" for="bid-amount">Your bid (€)</label>
+                        <input class="form-control" id="bid-amount" name="amount" type="number" inputmode="decimal" step="0.01" min="{{ auction.minimum_bid|floatformat:'-2' }}" value="{{ auction.minimum_bid|floatformat:'-2' }}" aria-describedby="bid-amount-help" required>
+                        <div class="form-text" id="bid-amount-help">Next minimum bid €{{ auction.minimum_bid|floatformat:"-2" }}</div>
+                        <button type="submit" class="btn btn-dark">Place bid</button>
+                    </form>
                 {% endif %}
             {% else %}
                 <p>Not at auction right now.</p>

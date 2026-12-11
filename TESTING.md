@@ -210,6 +210,32 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_logged_in_user_is_not_asked_to_log_in` | A logged-in user is not asked to log in | #9 |
 | auctions | `test_artwork_without_live_auction_says_so` | An artwork without a live auction says so | #9 |
 | auctions | `test_ended_or_expired_auction_is_not_shown_as_live` | An expired auction is not shown as live | #9 |
+| auctions | `test_first_bid_at_the_starting_price_is_accepted` | A first bid at the starting price is accepted | #26 |
+| auctions | `test_first_bid_below_the_starting_price_is_refused` | A first bid below the starting price is refused with the reason | #26 |
+| auctions | `test_next_bid_must_beat_the_current_bid_by_one_euro` | Each new bid beats the current one by at least €1 | #26 |
+| auctions | `test_minimum_bid_follows_the_bids` | The next minimum bid follows the bids | #26 |
+| auctions | `test_artist_cannot_bid_on_their_own_artwork` | Artists cannot bid on their own artworks | #26 |
+| auctions | `test_highest_bidder_cannot_outbid_themselves` | The highest bidder cannot outbid themselves | #26 |
+| auctions | `test_bid_after_the_end_is_refused` | Bids after the end time are refused | #26 |
+| auctions | `test_bid_on_a_cancelled_auction_is_refused` | Bids on a cancelled auction are refused | #26 |
+| auctions | `test_placing_a_bid_locks_the_auction_row` | Placing a bid locks the auction row (SELECT … FOR UPDATE) | #26 |
+| auctions | `test_rules_are_checked_again_after_the_lock` | The rules are checked again on fresh data after the lock | #26 |
+| auctions | `test_the_database_refuses_two_bids_of_the_same_amount` | The database refuses two bids of the same amount | #26 |
+| auctions | `test_auction_with_bids_cannot_be_deleted` | An auction with bids cannot be deleted | #26 |
+| auctions | `test_visitor_is_sent_to_log_in` | Bidding needs a login | #26 |
+| auctions | `test_bid_page_only_accepts_posts` | The bid address accepts only posts | #26 |
+| auctions | `test_first_step_asks_for_confirmation_and_saves_nothing` | The first step asks to confirm and saves nothing | #26 |
+| auctions | `test_confirmed_bid_counts_and_says_so` | A confirmed bid counts, with a success message | #27 |
+| auctions | `test_too_low_bid_is_refused_with_the_reason_before_confirming` | A too-low bid shows the reason before any confirmation | #27 |
+| auctions | `test_too_low_bid_is_refused_even_when_confirmed` | A too-low bid is refused even if confirmed | #26 |
+| auctions | `test_amount_that_is_not_a_number_shows_an_error` | An amount that is not a number shows an error | #27 |
+| auctions | `test_artwork_page_offers_a_bid_form_with_the_minimum` | The artwork page offers a bid form with the next minimum bid | #26 |
+| auctions | `test_artwork_page_shows_the_current_bid_and_count` | The artwork page shows the current bid and the number of bids | #9 |
+| auctions | `test_artist_sees_no_bid_form_on_their_own_artwork` | Artists see "This is your auction." and no bid form | #26 |
+| auctions | `test_artwork_without_bids_can_still_change` | An artwork at auction without bids can still change | #43 |
+| auctions | `test_artwork_with_a_bid_is_locked` | An artwork with a bid can no longer change | #43 |
+| auctions | `test_edit_and_delete_are_refused_after_a_bid` | Edit and delete are refused after a bid, with a message | #43 |
+| auctions | `test_edit_and_delete_links_are_hidden_after_a_bid` | The Edit and Delete links are hidden after a bid | #43 |
 | accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
 | accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
 | accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
@@ -223,7 +249,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 189 tests, all passing.
+Result: 215 tests, all passing.
+
+True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
 With #42 the personal links moved from the menu to the account page, so the three older menu tests for "Become an artist", "Artist profile" and "My artworks" were replaced by the account page tests above.
 
@@ -430,6 +458,21 @@ Accounts used: `artist-a` on the site (normal window) and a logged-out visitor o
 | As a visitor, click "Auctions" in the menu | "Auctions" is marked; the card shows image, title, artist, €120 and time left | Pass |
 | View the list on a mobile screen | The cards stack in one column | Pass |
 
+### Auction on the artwork page and bidding (#9, #26, #43)
+
+Accounts used: a logged-out visitor and `buyer-b` on the site (private window), `artist-a` on the site (normal window) and `curator` in the admin panel.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As a visitor, open an artwork at auction | The panel shows the price, "No bids yet", the time left and "Log in to bid" | Pass |
+| Click "Log in to bid" and log in as `buyer-b` | Back on the same artwork, with a bid form | Pass |
+| Bid below the minimum and click "Place bid" | A message with the reason; no confirmation page | Pass |
+| Bid €130 and click "Place bid", then "Cancel" | The confirmation page shows the amount, shipping and "No buyer's fee"; Cancel saves nothing | Pass |
+| Bid €130 again and click "Confirm bid" | "Your bid of €130 is the highest bid."; the panel shows "Current bid €130" and "1 bid" | Pass |
+| As `buyer-b`, bid again | "You already have the highest bid." | Pass |
+| As `artist-a`, open the artwork and "My artworks" | "This is your auction."; Edit and Delete are gone | Pass |
+| As `curator`, open Bids in the admin panel | The bid is listed and cannot be added, changed or deleted | Pass |
+
 ### Home page in Drift (#7)
 
 Accounts used: `curator` in the admin panel (private window) and a logged-out visitor on the site.
@@ -463,6 +506,8 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | V1: Understand the site from the home page (#7) | The home page explains the site in one short sentence; artworks are visible without logging in | Automated tests above and manual tests in the browser as a logged-out visitor | Pass |
 | A5: Start an auction (#20) | Only the artist's own approved artworks; starting price above zero and an end in the future; never two live auctions of one artwork | Automated tests above, including the database constraint, and manual tests in the browser | Pass |
 | V2: Browse current auctions (#8) | Live auctions visible without logging in; title, price and time left always visible; a clear message when there are none; an Auctions link in the menu | Automated tests above and manual tests in the browser | Pass |
+| V3: View artwork price, bids and time left (#9) | The page shows the image, details, current price, bids and time left; the time left matches the end time on the server; a visitor is asked to log in to bid | Automated tests above and manual tests in the browser | Pass |
+| B2: Place and confirm a bid (#26), with B3 (#27) and #43 | Bids confirmed before they count; checked on the server against the starting price and current bid; refused after the end and on own artworks; one bid at a time under a database lock; clear success and error messages; an artwork with bids is locked | Automated tests above and manual tests in the browser and the admin panel | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
