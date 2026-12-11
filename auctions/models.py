@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
@@ -35,6 +36,14 @@ class AuctionQuerySet(models.QuerySet):
             ends_at__gt=timezone.now(),
             artwork__in=Artwork.objects.public(),
         )
+
+    def close_ended(self):
+        """Close every live auction already past its end."""
+        overdue = self.filter(
+            status=Auction.Status.LIVE, ends_at__lte=timezone.now()
+        )
+        for auction in overdue:
+            auction.close_if_ended()
 
 
 class Auction(models.Model):
@@ -122,6 +131,35 @@ class Auction(models.Model):
             raise ValidationError(
                 f'Your bid must be at least {format_euros(self.minimum_bid)}.'
             )
+
+    def close_if_ended(self):
+        """
+        Close the auction once its end has passed and, if it has bids,
+        create the winner's order. The row is locked, so two requests
+        closing at the same moment can never create two orders.
+        """
+        # Looked up by name: checkout builds on auctions, so importing it
+        # at the top of this file would make the imports go in a circle
+        order_model = apps.get_model('checkout', 'Order')
+        with transaction.atomic():
+            locked = Auction.objects.select_for_update().get(pk=self.pk)
+            if (locked.status != self.Status.LIVE
+                    or locked.ends_at > timezone.now()):
+                return
+            locked.status = self.Status.ENDED
+            locked.save(update_fields=['status'])
+            winning = locked.highest_bid()
+            if winning:
+                order_model.objects.create(
+                    auction=locked,
+                    buyer=winning.bidder,
+                    amount=winning.amount,
+                    shipping_price=locked.artwork.shipping_price,
+                    payment_due_at=(
+                        locked.ends_at + order_model.PAYMENT_WINDOW
+                    ),
+                )
+        self.status = locked.status
 
     def place_bid(self, user, amount):
         """

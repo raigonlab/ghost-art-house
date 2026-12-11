@@ -236,6 +236,24 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_artwork_with_a_bid_is_locked` | An artwork with a bid can no longer change | #43 |
 | auctions | `test_edit_and_delete_are_refused_after_a_bid` | Edit and delete are refused after a bid, with a message | #43 |
 | auctions | `test_edit_and_delete_links_are_hidden_after_a_bid` | The Edit and Delete links are hidden after a bid | #43 |
+| checkout | `test_ended_auction_with_bids_closes_with_an_order_for_the_winner` | An ended auction with bids closes; the winner gets an order with the amount, shipping and a 48-hour deadline | #29 |
+| checkout | `test_ended_auction_without_bids_closes_without_an_order` | An ended auction without bids closes with no order | #29 |
+| checkout | `test_auction_before_its_end_stays_live` | An auction before its end stays live | #29 |
+| checkout | `test_closing_twice_creates_only_one_order` | Closing twice creates only one order | #29 |
+| checkout | `test_closing_locks_the_auction_row` | Closing locks the auction row (SELECT … FOR UPDATE) | #29 |
+| checkout | `test_any_page_request_closes_ended_auctions` | Any page request closes ended auctions (middleware) | #29 |
+| checkout | `test_order_reads_as_its_artwork` | An order reads as "Order for" its artwork | #29 |
+| checkout | `test_overdue_order_expires` | An unpaid order past 48 hours expires | #29 |
+| checkout | `test_order_within_its_deadline_stays_open` | An order within its deadline stays open | #29 |
+| checkout | `test_paid_order_never_expires` | A paid order never expires | #29 |
+| checkout | `test_any_page_request_expires_overdue_orders` | Any page request expires overdue orders (middleware) | #29 |
+| checkout | `test_artwork_awaiting_payment_cannot_be_relisted` | An artwork awaiting payment cannot be relisted | #23 |
+| checkout | `test_artwork_can_be_relisted_after_the_order_expires` | An artwork can be relisted once its order expires | #23 |
+| checkout | `test_sold_artwork_cannot_be_relisted` | A sold artwork can never be relisted | #23 |
+| checkout | `test_artwork_can_be_relisted_after_an_auction_without_bids` | An artwork can be relisted after an auction without bids | #23 |
+| checkout | `test_winner_sees_the_notice_with_the_deadline_on_every_page` | The winner sees "You won …. Pay by …" on every page | #29 |
+| checkout | `test_other_users_and_visitors_see_no_notice` | Other users and visitors see no notice | #29 |
+| checkout | `test_notice_disappears_when_the_order_expires` | The notice disappears when the order expires | #29 |
 | accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
 | accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
 | accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
@@ -249,7 +267,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 215 tests, all passing.
+Result: 233 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -460,18 +478,30 @@ Accounts used: `artist-a` on the site (normal window) and a logged-out visitor o
 
 ### Auction on the artwork page and bidding (#9, #26, #43)
 
-Accounts used: a logged-out visitor and `buyer-b` on the site (private window), `artist-a` on the site (normal window) and `curator` in the admin panel.
+Accounts used: a logged-out visitor, then a buyer on the site (private window), `artist-a` on the site (normal window) and `curator` in the admin panel. The buyer was `curator` logged in on the site, as the admin login also counts on the site; any account other than the artist's behaves the same. (Corrected on 11 Dec: this table first named `buyer-b`.)
 
 | Action | Expected | Result |
 | --- | --- | --- |
 | As a visitor, open an artwork at auction | The panel shows the price, "No bids yet", the time left and "Log in to bid" | Pass |
-| Click "Log in to bid" and log in as `buyer-b` | Back on the same artwork, with a bid form | Pass |
+| Click "Log in to bid" and log in as the buyer | Back on the same artwork, with a bid form | Pass |
 | Bid below the minimum and click "Place bid" | A message with the reason; no confirmation page | Pass |
 | Bid €130 and click "Place bid", then "Cancel" | The confirmation page shows the amount, shipping and "No buyer's fee"; Cancel saves nothing | Pass |
 | Bid €130 again and click "Confirm bid" | "Your bid of €130 is the highest bid."; the panel shows "Current bid €130" and "1 bid" | Pass |
-| As `buyer-b`, bid again | "You already have the highest bid." | Pass |
+| As the same buyer, bid again | "You already have the highest bid." | Pass |
 | As `artist-a`, open the artwork and "My artworks" | "This is your auction."; Edit and Delete are gone | Pass |
 | As `curator`, open Bids in the admin panel | The bid is listed and cannot be added, changed or deleted | Pass |
+
+### Close an auction and the payment deadline (#29, #23)
+
+Accounts used: `curator` on the site (private window), as the winner; `artist-a` on the site (normal window); a logged-out visitor; and `curator` in the admin panel. To avoid waiting days, the end of the auction was moved one minute into the past in the development database.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As the winner, open the home page | The auction closes; the notice reads "You won Quiet Tide. Pay by Sun 13 Dec, 12:32 UTC." | Pass |
+| Open the auction list and the artwork page | The same notice on every page | Pass |
+| As `artist-a`, open "My artworks" | No "Start auction" for the artwork awaiting payment; Edit and Delete stay hidden | Pass |
+| As a visitor, open the auction list and the artwork | No notice; "No live auctions right now."; "Not at auction right now." | Pass |
+| As `curator`, open Auctions in the admin panel | The auction shows the status "Ended" | Pass |
 
 ### Home page in Drift (#7)
 
@@ -508,6 +538,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | V2: Browse current auctions (#8) | Live auctions visible without logging in; title, price and time left always visible; a clear message when there are none; an Auctions link in the menu | Automated tests above and manual tests in the browser | Pass |
 | V3: View artwork price, bids and time left (#9) | The page shows the image, details, current price, bids and time left; the time left matches the end time on the server; a visitor is asked to log in to bid | Automated tests above and manual tests in the browser | Pass |
 | B2: Place and confirm a bid (#26), with B3 (#27) and #43 | Bids confirmed before they count; checked on the server against the starting price and current bid; refused after the end and on own artworks; one bid at a time under a database lock; clear success and error messages; an artwork with bids is locked | Automated tests above and manual tests in the browser and the admin panel | Pass |
+| B5: See that I won and the payment deadline (#29), with A8 (#23) | A notice on every page while a payment is pending, with the deadline; 48 hours from the end of the auction; an artwork can be relisted after an auction without bids or an expired order, never once sold. The Pay now button arrives with #30 | Automated tests above and manual tests in the browser and the admin panel | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
