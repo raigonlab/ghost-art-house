@@ -1,4 +1,5 @@
-"""Tests for the checkout app: closing auctions, orders and deadlines."""
+"""Tests for the checkout app: closing auctions, orders and deadlines,
+and the account page that follows bids and sales."""
 
 from datetime import timedelta
 from decimal import Decimal
@@ -208,3 +209,189 @@ class PendingPaymentNoticeTests(TestCase):
         self.client.login(username='buyer', password=PASSWORD)
         response = self.client.get(reverse('home:index'))
         self.assertNotContains(response, 'You won')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class BidStatusTests(TestCase):
+    """Each auction tells a bidder where they stand, in words (#28)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(
+            self.artwork, starting_price=Decimal('100.00')
+        )
+        self.buyer = make_buyer()
+        self.rival = make_buyer('rival')
+
+    def win(self, order_status=None):
+        self.auction.place_bid(self.buyer, Decimal('130.00'))
+        end_now(self.auction)
+        self.auction.close_if_ended()
+        if order_status:
+            Order.objects.update(status=order_status)
+
+    def test_highest_bidder_in_an_open_auction_is_winning(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        self.assertEqual(self.auction.bid_status_for(self.buyer), 'Winning')
+
+    def test_overtaken_bidder_is_outbid(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        self.auction.place_bid(self.rival, Decimal('120.00'))
+        self.assertEqual(self.auction.bid_status_for(self.buyer), 'Outbid')
+
+    def test_winner_waiting_to_pay(self):
+        self.win()
+        self.assertEqual(
+            self.auction.bid_status_for(self.buyer), 'Won · Payment pending'
+        )
+
+    def test_winner_who_paid(self):
+        self.win(Order.Status.PAID)
+        self.assertEqual(
+            self.auction.bid_status_for(self.buyer), 'Won · Paid'
+        )
+
+    def test_winner_who_did_not_pay_in_time(self):
+        self.win(Order.Status.EXPIRED)
+        self.assertEqual(
+            self.auction.bid_status_for(self.buyer), 'Won · Payment expired'
+        )
+
+    def test_bidder_who_did_not_win_lost(self):
+        self.auction.place_bid(self.rival, Decimal('100.00'))
+        self.win()
+        self.assertEqual(self.auction.bid_status_for(self.rival), 'Lost')
+
+    def test_auctions_bid_on_are_listed_once_each(self):
+        self.auction.place_bid(self.buyer, Decimal('100.00'))
+        self.auction.place_bid(self.rival, Decimal('110.00'))
+        self.auction.place_bid(self.buyer, Decimal('120.00'))
+        other = make_auction(
+            make_artwork(
+                self.artist, title='Quiet', status=Artwork.Status.APPROVED
+            )
+        )
+        self.assertEqual(
+            list(Auction.objects.bid_on_by(self.buyer)), [self.auction]
+        )
+        self.assertNotIn(other, Auction.objects.bid_on_by(self.buyer))
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class AuctionResultTests(TestCase):
+    """Each auction tells its artist how it ended, in words (#28, #21)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(self.artwork)
+
+    def close_with_a_bid(self, order_status=None):
+        self.auction.place_bid(make_buyer(), Decimal('130.00'))
+        end_now(self.auction)
+        self.auction.close_if_ended()
+        if order_status:
+            Order.objects.update(status=order_status)
+
+    def test_live(self):
+        self.assertEqual(self.auction.result_label, 'Live')
+
+    def test_ended_without_bids_is_unsold(self):
+        end_now(self.auction)
+        self.auction.close_if_ended()
+        self.assertEqual(self.auction.result_label, 'Unsold')
+
+    def test_ended_with_a_winner_awaits_payment(self):
+        self.close_with_a_bid()
+        self.assertEqual(self.auction.result_label, 'Awaiting payment')
+
+    def test_paid_is_sold(self):
+        self.close_with_a_bid(Order.Status.PAID)
+        self.assertEqual(self.auction.result_label, 'Sold')
+
+    def test_unpaid_in_time_is_payment_expired(self):
+        self.close_with_a_bid(Order.Status.EXPIRED)
+        self.assertEqual(self.auction.result_label, 'Payment expired')
+
+    def test_cancelled(self):
+        self.auction.status = Auction.Status.CANCELLED
+        self.auction.save()
+        self.assertEqual(self.auction.result_label, 'Cancelled')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class AccountBidsAndSalesTests(TestCase):
+    """The account page lists the user's own bids and sales (#28, #21)."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(self.artwork)
+        self.buyer = make_buyer()
+        self.url = reverse('accounts:account')
+
+    def test_buyer_sees_their_bids_with_price_and_status(self):
+        self.auction.place_bid(self.buyer, Decimal('130.00'))
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, '<h2 id="account-bids-heading">Bids</h2>', html=True
+        )
+        self.assertContains(response, 'Low Tide')
+        self.assertContains(response, '€130')
+        self.assertContains(response, 'Winning')
+
+    def test_buyer_without_bids_is_told_so(self):
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'You have not placed any bids yet.')
+
+    def test_buyer_never_sees_other_peoples_bids(self):
+        self.auction.place_bid(make_buyer('rival'), Decimal('130.00'))
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Low Tide')
+
+    def test_buyer_without_artist_profile_has_no_sales_section(self):
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'account-sales-heading')
+
+    def test_artist_sees_their_sales_with_final_price_and_result(self):
+        self.auction.place_bid(self.buyer, Decimal('130.00'))
+        end_now(self.auction)
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, '<h2 id="account-sales-heading">Sales</h2>',
+            html=True,
+        )
+        self.assertContains(response, 'Low Tide')
+        self.assertContains(response, '€130')
+        self.assertContains(response, 'Awaiting payment')
+
+    def test_artist_never_sees_other_artists_sales(self):
+        other = make_artist('other')
+        make_auction(
+            make_artwork(
+                other, title='Elsewhere', status=Artwork.Status.APPROVED
+            )
+        )
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Elsewhere')
+
+    def test_auction_past_its_end_is_shown_as_closed(self):
+        self.auction.place_bid(self.buyer, Decimal('130.00'))
+        end_now(self.auction)
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Won · Payment pending')
+        self.assertNotContains(response, 'Winning')
