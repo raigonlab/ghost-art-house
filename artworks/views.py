@@ -1,6 +1,7 @@
 """Views for the artworks app."""
 
 from django.contrib import messages
+from django.db import transaction
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -84,14 +85,16 @@ class EditArtworkView(OwnArtworkMixin, UpdateView):
         # Read the stored image first, so it can be removed if replaced
         old_image = Artwork.objects.get(pk=self.object.pk).image
         artwork = form.save(commit=False)
-        artwork.mark_for_review()
-        artwork.save()
+        # Both changes are saved together, or neither is
+        with transaction.atomic():
+            cancelled = artwork.mark_for_review()
+            artwork.save()
         if 'image' in form.changed_data:
             old_image.delete(save=False)
-        messages.success(
-            self.request,
-            'Your changes were saved. The artwork will be reviewed again.',
-        )
+        message = 'Your changes were saved. The artwork will be reviewed again.'
+        if cancelled:
+            message += ' The auction was cancelled.'
+        messages.success(self.request, message)
         return redirect('artworks:mine')
 
 
@@ -104,11 +107,12 @@ class DeleteArtworkView(OwnArtworkMixin, DeleteView):
     def form_valid(self, form):
         image = self.object.image
         title = self.object.title
-        response = super().form_valid(form)
+        # Auctions that never had a bid go with the artwork
+        self.object.delete_with_empty_auctions()
         # Also removes the file from Cloudinary, so no orphan images remain
         image.delete(save=False)
         messages.success(self.request, f'“{title}” was deleted.')
-        return response
+        return redirect(self.success_url)
 
 
 class ArtworkDetailView(DetailView):

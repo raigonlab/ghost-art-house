@@ -39,3 +39,17 @@ class ArtworkForm(forms.ModelForm):
         self.fields['image'].widget.attrs['accept'] = ', '.join(
             f'.{extension}' for extension in IMAGE_FORMATS
         )
+        # Editing an artwork at auction cancels the auction: the artist
+        # must confirm it, and the server checks that they did
+        if self.instance.pk and self.instance.has_live_auction():
+            self.fields['confirm_cancel_auction'] = forms.BooleanField(
+                label='I understand that saving cancels the live auction.',
+                error_messages={
+                    'required': (
+                        'Please confirm that saving cancels the live auction.'
+                    ),
+                },
+            )
+            self.fields['confirm_cancel_auction'].widget.attrs['class'] = (
+                'form-check-input'
+            )
