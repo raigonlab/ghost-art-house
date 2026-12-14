@@ -308,10 +308,20 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_a_second_visit_reuses_the_payment_intent` | A second visit reuses the same Stripe payment | #30 |
 | checkout | `test_successful_payment_is_acknowledged_but_not_yet_paid` | A successful payment is acknowledged but not yet marked paid | #30 |
 | checkout | `test_failed_payment_explains_and_offers_another_try` | A failed payment explains and offers another try | #30 |
+| checkout | `test_signed_success_marks_the_order_paid` | Stripe's signed notice of success marks the order paid, with the time | #30 |
+| checkout | `test_repeated_notice_changes_nothing` | A repeated notice changes nothing | #30 |
+| checkout | `test_forged_signature_is_refused` | A forged signature is refused (400) | #30 |
+| checkout | `test_notice_without_signature_is_refused` | A notice without a signature is refused (400) | #30 |
+| checkout | `test_amount_different_from_the_total_is_not_paid` | An amount different from the order's total is not marked paid | #30 |
+| checkout | `test_unknown_payment_changes_nothing` | A payment that belongs to no order changes nothing | #30 |
+| checkout | `test_other_events_are_acknowledged_and_ignored` | Other events are acknowledged and ignored | #30 |
+| checkout | `test_payment_confirmed_after_the_deadline_still_counts` | A payment confirmed just after the deadline still counts | #30 |
+| checkout | `test_get_is_not_allowed` | The webhook accepts POST only (405) | #30 |
+| checkout | `test_paid_order_ends_the_notice_and_reads_sold` | A paid order ends the "Pay now" notice and reads "Sold" | #30 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 277 tests, all passing.
+Result: 287 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -600,7 +610,21 @@ Accounts used: `curator` on the site, as the winner of Silent Bloom (€800 bid 
 | View the payment step on a narrow screen | The summary, card form and button fit the screen | Pass |
 | As `curator`, open the account page | Quiet Tide, unpaid since 13 Dec, reads "Won · Payment expired" | Pass |
 
-The order stays "Payment pending" until Stripe's webhook confirms it; the webhook is the next part of #30. Stripe showed its messages in Portuguese, the browser's language.
+The order stays "Payment pending" until Stripe's webhook confirms it, tested below. Stripe showed its messages in Portuguese, the browser's language.
+
+### Payment confirmed by Stripe's webhook (#30)
+
+Accounts used: `artist-a` on the site, to start an auction of Adam; `curator` on the site, as the winner (€100, free shipping). The Stripe CLI forwarded Stripe's notices to the local site. To avoid waiting days, the end of the auction was moved one minute into the past in the development database.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, open the checkout of the new order | The address is prefilled from the last order; shipping reads "Free"; the total is €100 | Pass |
+| Pay with the declined card 4000 0000 0000 0002 | The CLI shows `payment_intent.payment_failed` answered with `[200]`; the order is unchanged | Pass |
+| Pay with the card 4242 4242 4242 4242 | The CLI shows `payment_intent.succeeded` answered with `[200]`; the order becomes "Paid" with its time | Pass |
+| As `curator`, open the account page | Adam reads as paid | Pass |
+| Reload any page | The "You won Adam" notice is gone | Pass |
+
+The earlier Silent Bloom payment was made before the webhook existed, so its order stayed unpaid. This is the case the webhook prevents.
 
 ## User Story Testing
 
