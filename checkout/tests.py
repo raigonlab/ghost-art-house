@@ -1,10 +1,17 @@
 """Tests for the checkout app: closing auctions, orders and deadlines,
-and the account page that follows bids and sales."""
+the account page that follows bids and sales, and paying with Stripe."""
 
+import hashlib
+import hmac
+import json
+import time
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.messages import get_messages
 from django.db import connection
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -395,3 +402,371 @@ class AccountBidsAndSalesTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'Won · Payment pending')
         self.assertNotContains(response, 'Winning')
+
+
+# Stripe is never called in tests: its answers are imitated here
+FAKE_INTENT = SimpleNamespace(
+    id='pi_test_123', client_secret='pi_test_123_secret_abc',
+    status='requires_payment_method',
+)
+STRIPE_TEST_KEYS = {
+    'STRIPE_PUBLIC_KEY': 'pk_test_dummy',
+    'STRIPE_SECRET_KEY': 'sk_test_dummy',
+}
+SHIPPING = {
+    'full_name': 'Ana Buyer',
+    'address_line1': '1 Harbour Street',
+    'address_line2': '',
+    'city': 'Porto',
+    'postcode': '4000-001',
+    'country': 'Portugal',
+}
+
+
+def make_won_order(buyer, shipping_price='25.00', **artwork_changes):
+    """Return the awaiting order of an auction the buyer won with €130."""
+    artist = make_artist(f'artist-{Artwork.objects.count()}')
+    artwork = make_artwork(
+        artist, status=Artwork.Status.APPROVED,
+        shipping_price=shipping_price, **artwork_changes
+    )
+    auction = make_auction(artwork, starting_price=Decimal('100.00'))
+    auction.place_bid(buyer, Decimal('130.00'))
+    end_now(auction)
+    auction.close_if_ended()
+    return auction.order
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class CheckoutAccessTests(TestCase):
+    """Only the winner can pay, and only within 48 hours (#30)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.order = make_won_order(self.buyer)
+        self.url = reverse('checkout:shipping', args=[self.order.pk])
+
+    def test_visitor_is_sent_to_log_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_another_user_cannot_find_the_order(self):
+        make_buyer('rival')
+        self.client.login(username='rival', password=PASSWORD)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_paid_order_cannot_be_paid_again(self):
+        Order.objects.update(status=Order.Status.PAID)
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url, follow=True)
+        self.assertRedirects(response, reverse('accounts:account'))
+        self.assertContains(response, 'This order is already paid.')
+
+    def test_order_past_its_deadline_cannot_be_paid(self):
+        Order.objects.update(
+            payment_due_at=timezone.now() - timedelta(minutes=1)
+        )
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(self.url, follow=True)
+        self.assertRedirects(response, reverse('accounts:account'))
+        self.assertContains(response, 'The payment deadline has passed.')
+
+    def test_pending_notice_offers_pay_now(self):
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(response, f'href="{self.url}"')
+        self.assertContains(response, 'Pay now')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class ShippingStepTests(TestCase):
+    """Step one: the total and the shipping address (#30)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.order = make_won_order(self.buyer)
+        self.url = reverse('checkout:shipping', args=[self.order.pk])
+        self.client.login(username='buyer', password=PASSWORD)
+
+    def test_page_shows_the_total_set_by_the_server(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Low Tide')
+        self.assertContains(response, '€130')
+        self.assertContains(response, '€25')
+        self.assertContains(response, '€155')
+        self.assertContains(response, "No buyer's fee")
+
+    def test_order_total_adds_shipping_to_the_winning_bid(self):
+        self.assertEqual(self.order.total, Decimal('155.00'))
+        self.assertEqual(self.order.total_in_cents, 15500)
+
+    def test_valid_address_is_saved_and_leads_to_payment(self):
+        response = self.client.post(self.url, SHIPPING)
+        self.assertRedirects(
+            response, reverse('checkout:pay', args=[self.order.pk]),
+            fetch_redirect_response=False,
+        )
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.city, 'Porto')
+
+    def test_missing_address_shows_errors_and_saves_nothing(self):
+        response = self.client.post(self.url, {**SHIPPING, 'city': ''})
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.full_name, '')
+
+    def test_address_is_prefilled_from_the_last_order(self):
+        Order.objects.filter(pk=self.order.pk).update(
+            status=Order.Status.PAID, **SHIPPING
+        )
+        newer = make_won_order(self.buyer, title='Quiet')
+        response = self.client.get(
+            reverse('checkout:shipping', args=[newer.pk])
+        )
+        self.assertContains(response, 'value="1 Harbour Street"')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class PaymentStepTests(TestCase):
+    """Step two: Stripe's Payment Element, for the server's amount (#30)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.order = make_won_order(self.buyer)
+        self.url = reverse('checkout:pay', args=[self.order.pk])
+        self.client.login(username='buyer', password=PASSWORD)
+
+    def add_shipping(self):
+        Order.objects.filter(pk=self.order.pk).update(**SHIPPING)
+
+    def test_payment_needs_a_shipping_address_first(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, reverse('checkout:shipping', args=[self.order.pk])
+        )
+
+    @patch('checkout.payments.stripe.PaymentIntent.create')
+    def test_payment_intent_is_created_for_the_server_amount(self, create):
+        create.return_value = FAKE_INTENT
+        self.add_shipping()
+        response = self.client.get(self.url)
+        create.assert_called_once()
+        kwargs = create.call_args.kwargs
+        self.assertEqual(kwargs['amount'], 15500)
+        self.assertEqual(kwargs['currency'], 'eur')
+        self.assertEqual(kwargs['metadata'], {'order_id': self.order.pk})
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.stripe_payment_intent_id, 'pi_test_123')
+        self.assertContains(
+            response, 'data-client-secret="pi_test_123_secret_abc"'
+        )
+        self.assertContains(response, 'data-public-key="pk_test_dummy"')
+        self.assertContains(response, 'https://js.stripe.com/')
+
+    @patch('checkout.payments.stripe.PaymentIntent.retrieve')
+    @patch('checkout.payments.stripe.PaymentIntent.create')
+    def test_a_second_visit_reuses_the_payment_intent(self, create, retrieve):
+        retrieve.return_value = FAKE_INTENT
+        self.add_shipping()
+        Order.objects.filter(pk=self.order.pk).update(
+            stripe_payment_intent_id='pi_test_123'
+        )
+        self.client.get(self.url)
+        create.assert_not_called()
+        retrieve.assert_called_once_with('pi_test_123')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class PaymentReturnTests(TestCase):
+    """After Stripe, the buyer hears what happened; only the webhook
+    marks the order as paid (#30, #31)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.order = make_won_order(self.buyer)
+        Order.objects.filter(pk=self.order.pk).update(
+            stripe_payment_intent_id='pi_test_123', **SHIPPING
+        )
+        self.url = reverse('checkout:complete', args=[self.order.pk])
+        self.client.login(username='buyer', password=PASSWORD)
+
+    @patch('checkout.payments.stripe.PaymentIntent.retrieve')
+    def test_successful_payment_is_acknowledged_but_not_yet_paid(
+        self, retrieve
+    ):
+        retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='succeeded'
+        )
+        response = self.client.get(self.url, follow=True)
+        self.assertContains(response, 'Payment received.')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    @patch('checkout.payments.stripe.PaymentIntent.retrieve')
+    def test_failed_payment_explains_and_offers_another_try(self, retrieve):
+        retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='requires_payment_method'
+        )
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, reverse('checkout:pay', args=[self.order.pk]),
+            fetch_redirect_response=False,
+        )
+        notes = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertIn(
+            'Your payment did not go through. Please try again.', notes
+        )
+
+
+WEBHOOK_SECRET = 'whsec_test_dummy'
+
+
+def signed_event(event_type, intent):
+    """
+    Return a Stripe event and its signature header, signed the way Stripe
+    signs them, so the view's real signature check runs in the tests.
+    https://docs.stripe.com/webhooks#verify-manually
+    """
+    payload = json.dumps({
+        'id': 'evt_test_1', 'object': 'event', 'type': event_type,
+        'data': {'object': intent},
+    })
+    timestamp = int(time.time())
+    signature = hmac.new(
+        WEBHOOK_SECRET.encode(), f'{timestamp}.{payload}'.encode(),
+        hashlib.sha256,
+    ).hexdigest()
+    return payload, f't={timestamp},v1={signature}'
+
+
+@override_settings(
+    STORAGES=IN_MEMORY_STORAGE, STRIPE_WEBHOOK_SECRET=WEBHOOK_SECRET,
+    **STRIPE_TEST_KEYS
+)
+class WebhookTests(TestCase):
+    """Only Stripe's signed notice marks an order as paid (#30)."""
+
+    def setUp(self):
+        self.order = make_won_order(make_buyer())
+        self.order.stripe_payment_intent_id = 'pi_test_123'
+        self.order.save()
+        self.url = reverse('checkout:webhook')
+        # The server asks Stripe again; by default Stripe confirms it
+        patcher = patch('checkout.payments.stripe.PaymentIntent.retrieve')
+        self.retrieve = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='succeeded', amount_received=15500,
+        )
+
+    def intent(self, **changes):
+        """The PaymentIntent Stripe sends: €130 bid plus €25 shipping."""
+        intent = {
+            'id': 'pi_test_123', 'object': 'payment_intent',
+            'amount_received': 15500, 'status': 'succeeded',
+        }
+        intent.update(changes)
+        return intent
+
+    def send(self, event_type='payment_intent.succeeded', **changes):
+        payload, header = signed_event(event_type, self.intent(**changes))
+        return self.client.post(
+            self.url, payload, content_type='application/json',
+            HTTP_STRIPE_SIGNATURE=header,
+        )
+
+    def test_signed_success_marks_the_order_paid(self):
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertIsNotNone(self.order.paid_at)
+
+    def test_repeated_notice_changes_nothing(self):
+        self.send()
+        self.order.refresh_from_db()
+        first_paid_at = self.order.paid_at
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(self.order.paid_at, first_paid_at)
+
+    def test_forged_signature_is_refused(self):
+        payload, header = signed_event(
+            'payment_intent.succeeded', self.intent()
+        )
+        response = self.client.post(
+            self.url, payload, content_type='application/json',
+            HTTP_STRIPE_SIGNATURE=header[:-4] + 'abcd',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_notice_without_signature_is_refused(self):
+        payload, _ = signed_event('payment_intent.succeeded', self.intent())
+        response = self.client.post(
+            self.url, payload, content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_amount_different_from_the_total_is_not_paid(self):
+        # The amount Stripe confirms is the one that counts
+        self.retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='succeeded', amount_received=100,
+        )
+        response = self.send(amount_received=100)
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_unknown_payment_changes_nothing(self):
+        response = self.send(id='pi_someone_else')
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_other_events_are_acknowledged_and_ignored(self):
+        response = self.send(
+            'payment_intent.payment_failed', status='requires_payment_method'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_payment_confirmed_after_the_deadline_still_counts(self):
+        # The buyer paid in time; Stripe's notice arrived a little later
+        self.order.status = Order.Status.EXPIRED
+        self.order.save()
+        self.send()
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+
+    def test_signed_notice_stripe_does_not_confirm_is_not_paid(self):
+        # A leaked webhook secret could sign a fake notice; Stripe itself
+        # still says the payment did not succeed, so nothing changes
+        self.retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='requires_payment_method',
+            amount_received=0,
+        )
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.retrieve.assert_called_once_with('pi_test_123')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_paid_order_ends_the_notice_and_reads_sold(self):
+        self.send()
+        self.client.force_login(self.order.buyer)
+        response = self.client.get(reverse('home:index'))
+        self.assertNotContains(response, 'Pay now')
+        auction = Auction.objects.get(pk=self.order.auction_id)
+        self.assertEqual(auction.result_label, 'Sold')

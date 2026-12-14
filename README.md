@@ -391,8 +391,22 @@ Neon was chosen because its free database does not expire.
    | `ALLOWED_HOSTS` | Site address without `https://` |
    | `CSRF_TRUSTED_ORIGINS` | Site address with `https://` |
    | `CLOUDINARY_URL` | API environment variable from the Cloudinary dashboard |
+   | `STRIPE_PUBLIC_KEY` | Publishable test key (`pk_test_…`) from the Stripe dashboard |
+   | `STRIPE_SECRET_KEY` | Secret test key (`sk_test_…`) from the Stripe dashboard |
+   | `STRIPE_WEBHOOK_SECRET` | Signing secret of the live site's webhook, see below |
 
 6. Select **Deploy web service**. Render then publishes every push to `main`.
+
+### Payments on Stripe
+
+The site uses Stripe in test mode only, so no real money moves.
+
+1. Create an account on [Stripe](https://stripe.com) and stay in **Test mode**.
+2. Under **Developers**, then **API keys**, copy the publishable and secret keys into Render.
+3. Under **Developers**, then **Webhooks**, add an endpoint with the address `https://ghost-art-house.onrender.com/checkout/webhook/` and the events `payment_intent.succeeded` and `payment_intent.payment_failed`.
+4. Copy the endpoint's signing secret (`whsec_…`) into Render as `STRIPE_WEBHOOK_SECRET`.
+
+Only this signed notice from Stripe marks an order as paid. The buyer's return to the site only shows a message, because a browser can be closed or faked.
 
 ### Local Development
 
@@ -413,7 +427,7 @@ Python 3.12 and a Neon database are required.
    pip install -r requirements.txt
    ```
 
-3. Copy the example secrets file, then fill in `SECRET_KEY`, `DATABASE_URL` and `CLOUDINARY_URL` in `env.py`:
+3. Copy the example secrets file, then fill in `SECRET_KEY`, `DATABASE_URL`, `CLOUDINARY_URL` and the two Stripe test keys in `env.py`:
 
    ```bash
    cp env.example.py env.py
@@ -428,12 +442,21 @@ Python 3.12 and a Neon database are required.
 
 5. Open `http://127.0.0.1:8000` in a browser.
 
+6. To test payments locally, install the [Stripe CLI](https://docs.stripe.com/stripe-cli), log in with `stripe login`, then forward Stripe's notices to the local site:
+
+   ```bash
+   stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to 127.0.0.1:8000/checkout/webhook/
+   ```
+
+   Copy the signing secret it prints into `env.py` as `STRIPE_WEBHOOK_SECRET` and keep the command running. Pay with Stripe's test card `4242 4242 4242 4242`, any future date and any CVC.
+
 ## Credits
 
 ### Code
 
 - [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/): layout, the collapsible navigation menu, alerts and form styling. Each use is marked with a comment linking to the documentation it came from.
 - [Django documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/): the built-in authentication views used for logging in and out.
+- [Stripe documentation](https://docs.stripe.com/payments/accept-a-payment?platform=web&ui=elements): creating the payment on the server and mounting the Payment Element in `checkout/payments.py` and `static/js/checkout.js`, both marked with a comment linking to it. Its [webhook guide](https://docs.stripe.com/webhooks) for checking the signature of Stripe's notices, in `checkout/payments.py` and the tests.
 
 ## AI Usage
 

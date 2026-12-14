@@ -626,3 +626,40 @@ h1 {
 .account-table {
     font-size: 0.875rem;
 }
+
+.payment-notice-link {
+    margin-left: 0.5rem;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Checkout: one narrow column, the total always above the form */
+.checkout {
+    max-width: 32rem;
+}
+
+.checkout-step {
+    color: #555555;
+}
+
+.checkout-summary {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid #dddddd;
+    border-bottom: 1px solid #dddddd;
+}
+
+.checkout-summary dd {
+    margin: 0;
+    text-align: right;
+}
+
+.checkout-total {
+    font-weight: 600;
+}
+
+#payment-element {
+    margin: 1.5rem 0 1rem;
+}

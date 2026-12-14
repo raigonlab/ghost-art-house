@@ -1,0 +1,17 @@
+"""URLs for the checkout app."""
+
+from django.urls import path
+
+from . import views
+
+app_name = 'checkout'
+
+urlpatterns = [
+    path('webhook/', views.StripeWebhookView.as_view(), name='webhook'),
+    path('<int:pk>/', views.ShippingView.as_view(), name='shipping'),
+    path('<int:pk>/pay/', views.PayView.as_view(), name='pay'),
+    path(
+        '<int:pk>/complete/', views.PaymentReturnView.as_view(),
+        name='complete',
+    ),
+]

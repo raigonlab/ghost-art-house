@@ -293,10 +293,36 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_page_shows_the_users_details` | The account page shows the user's username and email | #42 |
 | accounts | `test_buyer_is_invited_to_become_an_artist` | A user without a profile is invited to become an artist | #42 |
 | accounts | `test_artist_sees_their_artist_links` | An artist reaches their artworks, profile and public page from the account page | #42 |
+| checkout | `test_visitor_is_sent_to_log_in` | Checkout is for logged-in users only | #30 |
+| checkout | `test_another_user_cannot_find_the_order` | Another user's order is not found (404) | #30 |
+| checkout | `test_paid_order_cannot_be_paid_again` | A paid order cannot be paid again | #30 |
+| checkout | `test_order_past_its_deadline_cannot_be_paid` | An order past its deadline cannot be paid | #30 |
+| checkout | `test_pending_notice_offers_pay_now` | The payment notice offers "Pay now" | #30 |
+| checkout | `test_page_shows_the_total_set_by_the_server` | The checkout shows the total set by the server | #30 |
+| checkout | `test_order_total_adds_shipping_to_the_winning_bid` | The total is the winning bid plus shipping | #30 |
+| checkout | `test_valid_address_is_saved_and_leads_to_payment` | A valid address is saved and leads to payment | #30 |
+| checkout | `test_missing_address_shows_errors_and_saves_nothing` | A missing address shows errors and saves nothing | #30 |
+| checkout | `test_address_is_prefilled_from_the_last_order` | The address is prefilled from the buyer's last order | #30 |
+| checkout | `test_payment_needs_a_shipping_address_first` | Payment needs a shipping address first | #30 |
+| checkout | `test_payment_intent_is_created_for_the_server_amount` | The Stripe payment is created for the server's amount | #30 |
+| checkout | `test_a_second_visit_reuses_the_payment_intent` | A second visit reuses the same Stripe payment | #30 |
+| checkout | `test_successful_payment_is_acknowledged_but_not_yet_paid` | A successful payment is acknowledged but not yet marked paid | #30 |
+| checkout | `test_failed_payment_explains_and_offers_another_try` | A failed payment explains and offers another try | #30 |
+| checkout | `test_signed_success_marks_the_order_paid` | Stripe's signed notice of success marks the order paid, with the time | #30 |
+| checkout | `test_repeated_notice_changes_nothing` | A repeated notice changes nothing | #30 |
+| checkout | `test_forged_signature_is_refused` | A forged signature is refused (400) | #30 |
+| checkout | `test_notice_without_signature_is_refused` | A notice without a signature is refused (400) | #30 |
+| checkout | `test_amount_different_from_the_total_is_not_paid` | An amount Stripe confirms that differs from the order's total is not marked paid | #30 |
+| checkout | `test_unknown_payment_changes_nothing` | A payment that belongs to no order changes nothing | #30 |
+| checkout | `test_other_events_are_acknowledged_and_ignored` | Other events are acknowledged and ignored | #30 |
+| checkout | `test_payment_confirmed_after_the_deadline_still_counts` | A payment confirmed just after the deadline still counts | #30 |
+| checkout | `test_signed_notice_stripe_does_not_confirm_is_not_paid` | A signed notice that Stripe itself does not confirm marks nothing paid | #30 |
+| checkout | `test_get_is_not_allowed` | The webhook accepts POST only (405) | #30 |
+| checkout | `test_paid_order_ends_the_notice_and_reads_sold` | A paid order ends the "Pay now" notice and reads "Sold" | #30 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 262 tests, all passing.
+Result: 288 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -568,6 +594,38 @@ Accounts used: `curator` in the admin panel (private window) and a logged-out vi
 | Reload several times | The composition never changes | Pass |
 | Move through the page with Tab | Each artwork receives a visible focus outline, in reading order | Pass |
 | View the home page on a mobile screen | One column with gentle offsets left and right | Pass |
+
+### Checkout: shipping and payment (#30)
+
+Accounts used: `curator` on the site, as the winner of Silent Bloom (€800 bid plus €550 shipping), and `artist-a` on the site. To avoid waiting days, the end of the auction was moved one minute into the past in the development database. Stripe in test mode, with Stripe's test cards.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, click "Pay now" in the notice | "Checkout", "Step 1 of 2: delivery" with the total €1350 and "No buyer's fee" | Pass |
+| Fill in the address and continue | "Step 2 of 2: payment", the address with a "Change" link, and Stripe's card form | Pass |
+| Click "Pay €1350" with the card fields empty | Each card field is marked; the message appears above the button, which works again | Pass |
+| Pay with the declined card 4000 0000 0000 0002 | "Your card was declined."; the button works again | Pass |
+| Pay with the card 4242 4242 4242 4242 | Stripe accepts the payment | Pass |
+| As `curator`, return to the checkout's complete page | The account page with "Payment received. Your order is confirmed as soon as Stripe notifies us." | Pass |
+| As `artist-a`, open the checkout and payment pages of order 2 | Page not found (404) | Pass |
+| View the payment step on a narrow screen | The summary, card form and button fit the screen | Pass |
+| As `curator`, open the account page | Quiet Tide, unpaid since 13 Dec, reads "Won · Payment expired" | Pass |
+
+The order stays "Payment pending" until Stripe's webhook confirms it, tested below. Stripe showed its messages in Portuguese, the browser's language.
+
+### Payment confirmed by Stripe's webhook (#30)
+
+Accounts used: `artist-a` on the site, to start an auction of Adam; `curator` on the site, as the winner (€100, free shipping). The Stripe CLI forwarded Stripe's notices to the local site. To avoid waiting days, the end of the auction was moved one minute into the past in the development database.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, open the checkout of the new order | The address is prefilled from the last order; shipping reads "Free"; the total is €100 | Pass |
+| Pay with the declined card 4000 0000 0000 0002 | The CLI shows `payment_intent.payment_failed` answered with `[200]`; the order is unchanged | Pass |
+| Pay with the card 4242 4242 4242 4242 | The CLI shows `payment_intent.succeeded` answered with `[200]`; the order becomes "Paid" with its time | Pass |
+| As `curator`, open the account page | Adam reads as paid | Pass |
+| Reload any page | The "You won Adam" notice is gone | Pass |
+
+The earlier Silent Bloom payment was made before the webhook existed, so its order stayed unpaid. This is the case the webhook prevents.
 
 ## User Story Testing
 
