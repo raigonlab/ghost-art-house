@@ -1,6 +1,10 @@
 """Tests for the checkout app: closing auctions, orders and deadlines,
 the account page that follows bids and sales, and paying with Stripe."""
 
+import hashlib
+import hmac
+import json
+import time
 from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -614,3 +618,131 @@ class PaymentReturnTests(TestCase):
         self.assertIn(
             'Your payment did not go through. Please try again.', notes
         )
+
+
+WEBHOOK_SECRET = 'whsec_test_dummy'
+
+
+def signed_event(event_type, intent):
+    """
+    Return a Stripe event and its signature header, signed the way Stripe
+    signs them, so the view's real signature check runs in the tests.
+    https://docs.stripe.com/webhooks#verify-manually
+    """
+    payload = json.dumps({
+        'id': 'evt_test_1', 'object': 'event', 'type': event_type,
+        'data': {'object': intent},
+    })
+    timestamp = int(time.time())
+    signature = hmac.new(
+        WEBHOOK_SECRET.encode(), f'{timestamp}.{payload}'.encode(),
+        hashlib.sha256,
+    ).hexdigest()
+    return payload, f't={timestamp},v1={signature}'
+
+
+@override_settings(
+    STORAGES=IN_MEMORY_STORAGE, STRIPE_WEBHOOK_SECRET=WEBHOOK_SECRET,
+    **STRIPE_TEST_KEYS
+)
+class WebhookTests(TestCase):
+    """Only Stripe's signed notice marks an order as paid (#30)."""
+
+    def setUp(self):
+        self.order = make_won_order(make_buyer())
+        self.order.stripe_payment_intent_id = 'pi_test_123'
+        self.order.save()
+        self.url = reverse('checkout:webhook')
+
+    def intent(self, **changes):
+        """The PaymentIntent Stripe sends: €130 bid plus €25 shipping."""
+        intent = {
+            'id': 'pi_test_123', 'object': 'payment_intent',
+            'amount_received': 15500, 'status': 'succeeded',
+        }
+        intent.update(changes)
+        return intent
+
+    def send(self, event_type='payment_intent.succeeded', **changes):
+        payload, header = signed_event(event_type, self.intent(**changes))
+        return self.client.post(
+            self.url, payload, content_type='application/json',
+            HTTP_STRIPE_SIGNATURE=header,
+        )
+
+    def test_signed_success_marks_the_order_paid(self):
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertIsNotNone(self.order.paid_at)
+
+    def test_repeated_notice_changes_nothing(self):
+        self.send()
+        self.order.refresh_from_db()
+        first_paid_at = self.order.paid_at
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(self.order.paid_at, first_paid_at)
+
+    def test_forged_signature_is_refused(self):
+        payload, header = signed_event(
+            'payment_intent.succeeded', self.intent()
+        )
+        response = self.client.post(
+            self.url, payload, content_type='application/json',
+            HTTP_STRIPE_SIGNATURE=header[:-4] + 'abcd',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_notice_without_signature_is_refused(self):
+        payload, _ = signed_event('payment_intent.succeeded', self.intent())
+        response = self.client.post(
+            self.url, payload, content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_amount_different_from_the_total_is_not_paid(self):
+        response = self.send(amount_received=100)
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_unknown_payment_changes_nothing(self):
+        response = self.send(id='pi_someone_else')
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_other_events_are_acknowledged_and_ignored(self):
+        response = self.send(
+            'payment_intent.payment_failed', status='requires_payment_method'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
+
+    def test_payment_confirmed_after_the_deadline_still_counts(self):
+        # The buyer paid in time; Stripe's notice arrived a little later
+        self.order.status = Order.Status.EXPIRED
+        self.order.save()
+        self.send()
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+
+    def test_get_is_not_allowed(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+
+    def test_paid_order_ends_the_notice_and_reads_sold(self):
+        self.send()
+        self.client.force_login(self.order.buyer)
+        response = self.client.get(reverse('home:index'))
+        self.assertNotContains(response, 'Pay now')
+        auction = Auction.objects.get(pk=self.order.auction_id)
+        self.assertEqual(auction.result_label, 'Sold')
