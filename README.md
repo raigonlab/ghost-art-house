@@ -434,6 +434,7 @@ Python 3.12 and a Neon database are required.
 
 - [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/): layout, the collapsible navigation menu, alerts and form styling. Each use is marked with a comment linking to the documentation it came from.
 - [Django documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/): the built-in authentication views used for logging in and out.
+- [Stripe documentation](https://docs.stripe.com/payments/accept-a-payment?platform=web&ui=elements): creating the payment on the server and mounting the Payment Element in `checkout/payments.py` and `static/js/checkout.js`, both marked with a comment linking to it.
 
 ## AI Usage
 
