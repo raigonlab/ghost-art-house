@@ -28,6 +28,25 @@ class OrderQuerySet(models.QuerySet):
             payment_due_at__lte=timezone.now(),
         ).update(status=Order.Status.EXPIRED)
 
+    def confirm_payment(self, payment_intent_id, amount_received):
+        """
+        Mark as paid the order of a payment Stripe has confirmed, once.
+        The amount must match the order's total. The update only touches
+        an unpaid order, so a repeated notice from Stripe changes nothing,
+        and two notices at the same moment cannot both count. A payment
+        confirmed just after the deadline still counts: the buyer could
+        only start it while the order could be paid.
+        """
+        order = self.filter(
+            stripe_payment_intent_id=payment_intent_id
+        ).first()
+        if order is None or amount_received != order.total_in_cents:
+            return 0
+        return self.filter(
+            pk=order.pk,
+            status__in=[Order.Status.AWAITING_PAYMENT, Order.Status.EXPIRED],
+        ).update(status=Order.Status.PAID, paid_at=timezone.now())
+
 
 class Order(models.Model):
     """
@@ -58,6 +77,8 @@ class Order(models.Model):
         default=Status.AWAITING_PAYMENT,
     )
     payment_due_at = models.DateTimeField()
+    # Empty until Stripe confirms the payment
+    paid_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     # Shipping address, filled in by the buyer at checkout

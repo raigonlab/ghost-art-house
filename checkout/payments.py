@@ -36,3 +36,19 @@ def get_payment_status(order):
     """Ask Stripe how the order's payment stands, e.g. 'succeeded'."""
     _use_secret_key()
     return stripe.PaymentIntent.retrieve(order.stripe_payment_intent_id).status
+
+
+def read_webhook_event(payload, signature):
+    """
+    Return the event Stripe sent, or None if its signature does not match
+    our webhook secret, so a forged notice can never mark an order paid.
+    https://docs.stripe.com/webhooks#verify-official-libraries
+    """
+    if not signature:
+        return None
+    try:
+        return stripe.Webhook.construct_event(
+            payload, signature, settings.STRIPE_WEBHOOK_SECRET
+        )
+    except (ValueError, stripe.SignatureVerificationError):
+        return None

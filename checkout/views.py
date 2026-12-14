@@ -2,9 +2,12 @@
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import TemplateView, UpdateView
 
 from . import payments
@@ -109,3 +112,28 @@ class PaymentReturnView(WinnerOrderMixin, View):
             request, 'Your payment did not go through. Please try again.'
         )
         return redirect('checkout:pay', pk=self.order.pk)
+
+
+@method_decorator(csrf_exempt, name='dispatch')
+class StripeWebhookView(View):
+    """
+    Where Stripe tells the server about payments. Stripe cannot send our
+    CSRF token, so its signature is checked instead. Only a confirmed
+    payment changes an order; every other valid event is acknowledged,
+    so Stripe does not keep sending it.
+    """
+
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        event = payments.read_webhook_event(
+            request.body, request.META.get('HTTP_STRIPE_SIGNATURE', '')
+        )
+        if event is None:
+            return HttpResponseBadRequest('Invalid signature.')
+        if event['type'] == 'payment_intent.succeeded':
+            intent = event['data']['object']
+            Order.objects.confirm_payment(
+                intent['id'], intent['amount_received']
+            )
+        return HttpResponse(status=200)

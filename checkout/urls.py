@@ -7,6 +7,7 @@ from . import views
 app_name = 'checkout'
 
 urlpatterns = [
+    path('webhook/', views.StripeWebhookView.as_view(), name='webhook'),
     path('<int:pk>/', views.ShippingView.as_view(), name='shipping'),
     path('<int:pk>/pay/', views.PayView.as_view(), name='pay'),
     path(
