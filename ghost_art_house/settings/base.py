@@ -158,6 +158,15 @@ get_required_env('CLOUDINARY_URL')
 
 MEDIA_URL = '/media/'
 
+
+# Payments: Stripe in test mode. The keys come only from the environment;
+# the webhook secret proves that a notification really came from Stripe.
+
+STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
+STRIPE_CURRENCY = 'eur'
+
 STORAGES = {
     'default': {
         'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage',

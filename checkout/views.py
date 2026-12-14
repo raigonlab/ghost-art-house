@@ -1,3 +1,111 @@
-from django.shortcuts import render
+"""Views for the checkout app: the winner's two steps to pay."""
 
-# Create your views here.
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
+from django.views import View
+from django.views.generic import TemplateView, UpdateView
+
+from . import payments
+from .forms import ShippingForm
+from .models import Order
+
+SHIPPING_FIELDS = ShippingForm.Meta.fields
+
+
+class WinnerOrderMixin(LoginRequiredMixin):
+    """
+    Lets in only the buyer of this order, while it can still be paid.
+    Anyone else's order is simply not found, so the site never confirms
+    that it exists.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        self.order = get_object_or_404(
+            Order.objects.select_related('auction__artwork__artist'),
+            pk=kwargs['pk'], buyer=request.user,
+        )
+        if self.order.status == Order.Status.PAID:
+            messages.info(request, 'This order is already paid.')
+            return redirect('accounts:account')
+        if not self.order.can_be_paid():
+            messages.error(request, 'The payment deadline has passed.')
+            return redirect('accounts:account')
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['order'] = self.order
+        context['artwork'] = self.order.auction.artwork
+        return context
+
+
+class ShippingView(WinnerOrderMixin, UpdateView):
+    """Step one: the total, set by the server, and the shipping address."""
+
+    form_class = ShippingForm
+    template_name = 'checkout/shipping.html'
+
+    def get_object(self, queryset=None):
+        return self.order
+
+    def get_initial(self):
+        # Prefill from the buyer's last address, so it is not typed again
+        if self.order.has_shipping_address():
+            return {}
+        last = (
+            Order.objects.filter(buyer=self.request.user)
+            .exclude(pk=self.order.pk).exclude(address_line1='')
+            .order_by('-created_at').first()
+        )
+        if last:
+            return {name: getattr(last, name) for name in SHIPPING_FIELDS}
+        return {'full_name': self.request.user.get_full_name()}
+
+    def form_valid(self, form):
+        form.save()
+        return redirect('checkout:pay', pk=self.order.pk)
+
+
+class PayView(WinnerOrderMixin, TemplateView):
+    """Step two: Stripe's Payment Element, for the amount on the order."""
+
+    template_name = 'checkout/pay.html'
+
+    def get(self, request, *args, **kwargs):
+        if not self.order.has_shipping_address():
+            return redirect('checkout:shipping', pk=self.order.pk)
+        self.intent = payments.get_payment_intent(self.order)
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['client_secret'] = self.intent.client_secret
+        context['return_url'] = self.request.build_absolute_uri(
+            reverse('checkout:complete', args=[self.order.pk])
+        )
+        return context
+
+
+class PaymentReturnView(WinnerOrderMixin, View):
+    """
+    Where Stripe sends the buyer back. The message follows what Stripe
+    says about the payment; only the webhook marks the order as paid.
+    """
+
+    def get(self, request, *args, **kwargs):
+        status = payments.get_payment_status(self.order)
+        if status in ('succeeded', 'processing'):
+            messages.success(
+                request,
+                'Payment received. Your order is confirmed as soon as '
+                'Stripe notifies us.',
+            )
+            return redirect('accounts:account')
+        messages.error(
+            request, 'Your payment did not go through. Please try again.'
+        )
+        return redirect('checkout:pay', pk=self.order.pk)

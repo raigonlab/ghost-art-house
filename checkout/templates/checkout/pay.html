@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment | Ghost Art House{% endblock %}
+
+{% block content %}
+<section class="checkout" aria-labelledby="checkout-heading">
+    <h1 id="checkout-heading">Checkout</h1>
+    <p class="checkout-step">Step 2 of 2: payment</p>
+
+    {% include 'checkout/includes/summary.html' %}
+
+    <p class="checkout-address">
+        Sending to {{ order.full_name }}, {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}, {{ order.postcode }} {{ order.city }}, {{ order.country }}.
+        <a href="{% url 'checkout:shipping' order.pk %}">Change<span class="visually-hidden"> the address</span></a>
+    </p>
+
+    <!-- Stripe draws the card fields inside #payment-element, so card
+         details never pass through this site -->
+    <form id="payment-form" data-public-key="{{ STRIPE_PUBLIC_KEY }}" data-client-secret="{{ client_secret }}" data-return-url="{{ return_url }}">
+        <div id="payment-element"></div>
+        <p id="payment-message" class="form-error" role="alert"></p>
+        <button id="pay-button" type="submit" class="btn btn-dark" data-processing-text="Processing…">Pay €{{ order.total|floatformat:"-2" }}</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+    <!-- Stripe.js must be loaded from Stripe itself:
+         https://docs.stripe.com/js/including -->
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="{% static 'js/checkout.js' %}"></script>
+{% endblock %}

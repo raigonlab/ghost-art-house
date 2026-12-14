@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | Ghost Art House{% endblock %}
+
+{% block content %}
+<section class="checkout" aria-labelledby="checkout-heading">
+    <h1 id="checkout-heading">Checkout</h1>
+    <p class="checkout-step">Step 1 of 2: delivery</p>
+
+    {% include 'checkout/includes/summary.html' %}
+
+    <h2>Where should we send it?</h2>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'accounts/includes/form_fields.html' %}
+        <button type="submit" class="btn btn-dark">Continue to payment</button>
+    </form>
+</section>
+{% endblock %}

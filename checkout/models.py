@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 from auctions.models import Auction
@@ -59,10 +60,54 @@ class Order(models.Model):
     payment_due_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Shipping address, filled in by the buyer at checkout
+    full_name = models.CharField(max_length=100, blank=True)
+    address_line1 = models.CharField('Address', max_length=120, blank=True)
+    address_line2 = models.CharField(
+        'Address line 2 (optional)', max_length=120, blank=True
+    )
+    city = models.CharField(max_length=60, blank=True)
+    postcode = models.CharField(max_length=20, blank=True)
+    country = models.CharField(max_length=60, blank=True)
+
+    # Links the order to its payment on Stripe
+    stripe_payment_intent_id = models.CharField(max_length=255, blank=True)
+
     objects = OrderQuerySet.as_manager()
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            # One Stripe payment can never belong to two orders
+            models.UniqueConstraint(
+                fields=['stripe_payment_intent_id'],
+                condition=~Q(stripe_payment_intent_id=''),
+                name='unique_payment_intent',
+            ),
+        ]
 
     def __str__(self):
         return f'Order for {self.auction.artwork}'
+
+    @property
+    def total(self):
+        """What the buyer pays: the winning bid plus shipping. No fee."""
+        return self.amount + self.shipping_price
+
+    @property
+    def total_in_cents(self):
+        """The total as Stripe expects it: a whole number of cents."""
+        return int(self.total * 100)
+
+    def can_be_paid(self):
+        """Still waiting for payment, and within the 48 hours."""
+        return (
+            self.status == self.Status.AWAITING_PAYMENT
+            and self.payment_due_at > timezone.now()
+        )
+
+    def has_shipping_address(self):
+        return all((
+            self.full_name, self.address_line1, self.city,
+            self.postcode, self.country,
+        ))
