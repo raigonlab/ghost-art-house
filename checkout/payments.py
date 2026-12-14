@@ -52,3 +52,19 @@ def read_webhook_event(payload, signature):
         )
     except (ValueError, stripe.SignatureVerificationError):
         return None
+
+
+def confirmed_amount(payment_intent_id):
+    """
+    Ask Stripe itself whether a payment succeeded, and for how much.
+    A notice is trusted only after this second check, so even a leaked
+    webhook secret cannot mark an order paid. Returns None otherwise.
+    """
+    _use_secret_key()
+    try:
+        intent = stripe.PaymentIntent.retrieve(payment_intent_id)
+    except stripe.StripeError:
+        return None
+    if intent.status != 'succeeded':
+        return None
+    return intent.amount_received

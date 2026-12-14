@@ -118,9 +118,10 @@ class PaymentReturnView(WinnerOrderMixin, View):
 class StripeWebhookView(View):
     """
     Where Stripe tells the server about payments. Stripe cannot send our
-    CSRF token, so its signature is checked instead. Only a confirmed
-    payment changes an order; every other valid event is acknowledged,
-    so Stripe does not keep sending it.
+    CSRF token, so its signature is checked instead, and a payment is
+    then confirmed with Stripe directly before it changes an order.
+    Every other valid event is acknowledged, so Stripe does not keep
+    sending it.
     """
 
     http_method_names = ['post']
@@ -132,8 +133,8 @@ class StripeWebhookView(View):
         if event is None:
             return HttpResponseBadRequest('Invalid signature.')
         if event['type'] == 'payment_intent.succeeded':
-            intent = event['data']['object']
-            Order.objects.confirm_payment(
-                intent['id'], intent['amount_received']
-            )
+            payment_intent_id = event['data']['object']['id']
+            amount = payments.confirmed_amount(payment_intent_id)
+            if amount is not None:
+                Order.objects.confirm_payment(payment_intent_id, amount)
         return HttpResponse(status=200)
