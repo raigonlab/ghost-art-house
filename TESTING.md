@@ -312,16 +312,17 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_repeated_notice_changes_nothing` | A repeated notice changes nothing | #30 |
 | checkout | `test_forged_signature_is_refused` | A forged signature is refused (400) | #30 |
 | checkout | `test_notice_without_signature_is_refused` | A notice without a signature is refused (400) | #30 |
-| checkout | `test_amount_different_from_the_total_is_not_paid` | An amount different from the order's total is not marked paid | #30 |
+| checkout | `test_amount_different_from_the_total_is_not_paid` | An amount Stripe confirms that differs from the order's total is not marked paid | #30 |
 | checkout | `test_unknown_payment_changes_nothing` | A payment that belongs to no order changes nothing | #30 |
 | checkout | `test_other_events_are_acknowledged_and_ignored` | Other events are acknowledged and ignored | #30 |
 | checkout | `test_payment_confirmed_after_the_deadline_still_counts` | A payment confirmed just after the deadline still counts | #30 |
+| checkout | `test_signed_notice_stripe_does_not_confirm_is_not_paid` | A signed notice that Stripe itself does not confirm marks nothing paid | #30 |
 | checkout | `test_get_is_not_allowed` | The webhook accepts POST only (405) | #30 |
 | checkout | `test_paid_order_ends_the_notice_and_reads_sold` | A paid order ends the "Pay now" notice and reads "Sold" | #30 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 287 tests, all passing.
+Result: 288 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
