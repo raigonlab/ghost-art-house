@@ -653,6 +653,13 @@ class WebhookTests(TestCase):
         self.order.stripe_payment_intent_id = 'pi_test_123'
         self.order.save()
         self.url = reverse('checkout:webhook')
+        # The server asks Stripe again; by default Stripe confirms it
+        patcher = patch('checkout.payments.stripe.PaymentIntent.retrieve')
+        self.retrieve = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='succeeded', amount_received=15500,
+        )
 
     def intent(self, **changes):
         """The PaymentIntent Stripe sends: €130 bid plus €25 shipping."""
@@ -709,6 +716,10 @@ class WebhookTests(TestCase):
         self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
 
     def test_amount_different_from_the_total_is_not_paid(self):
+        # The amount Stripe confirms is the one that counts
+        self.retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='succeeded', amount_received=100,
+        )
         response = self.send(amount_received=100)
         self.assertEqual(response.status_code, 200)
         self.order.refresh_from_db()
@@ -735,6 +746,19 @@ class WebhookTests(TestCase):
         self.send()
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, Order.Status.PAID)
+
+    def test_signed_notice_stripe_does_not_confirm_is_not_paid(self):
+        # A leaked webhook secret could sign a fake notice; Stripe itself
+        # still says the payment did not succeed, so nothing changes
+        self.retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', status='requires_payment_method',
+            amount_received=0,
+        )
+        response = self.send()
+        self.assertEqual(response.status_code, 200)
+        self.retrieve.assert_called_once_with('pi_test_123')
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.AWAITING_PAYMENT)
 
     def test_get_is_not_allowed(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
