@@ -83,7 +83,14 @@
                         <tr>
                             <td><a href="{% url 'artworks:detail' auction.artwork.pk %}">{{ auction.artwork.title }}</a></td>
                             <td>€{{ auction.current_price|floatformat:"-2" }}</td>
-                            <td>{{ auction.result_label }}</td>
+                            <td>
+                                {{ auction.result_label }}
+                                {% with order=auction.get_order %}
+                                    {% if order.status == 'paid' %}
+                                        · <a href="{% url 'checkout:sale' order.pk %}">Shipping details<span class="visually-hidden"> for {{ auction.artwork.title }}</span></a>
+                                    {% endif %}
+                                {% endwith %}
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

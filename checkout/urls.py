@@ -18,4 +18,5 @@ urlpatterns = [
         '<int:pk>/purchase/', views.PurchaseView.as_view(),
         name='purchase',
     ),
+    path('<int:pk>/sale/', views.SaleShippingView.as_view(), name='sale'),
 ]

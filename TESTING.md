@@ -325,10 +325,17 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_another_user_cannot_find_the_purchase` | Another user's purchase is not found (404) | #32 |
 | checkout | `test_unpaid_order_has_no_purchase_page` | An unpaid order has no purchase page (404) | #32 |
 | checkout | `test_account_page_links_a_paid_win_to_its_purchase` | The account page links a paid win to its purchase page | #32 |
+| checkout | `test_visitor_is_sent_to_log_in` | The artist's sale page is for logged-in users only | #22 |
+| checkout | `test_artist_sees_where_to_send_a_paid_sale` | The artist sees the buyer's name, address and the dispatch time of a paid sale | #22 |
+| checkout | `test_unpaid_sale_shows_no_address` | An unpaid sale shows no address (404) | #22 |
+| checkout | `test_another_artist_cannot_find_the_sale` | Another artist cannot find the sale (404) | #22 |
+| checkout | `test_buyer_cannot_open_the_artists_page` | The buyer cannot open the artist's page (404) | #22 |
+| checkout | `test_account_page_links_a_paid_sale_to_its_shipping_details` | The Sales table links a paid sale to its shipping details | #22 |
+| checkout | `test_account_page_shows_no_link_before_payment` | Before payment, the Sales table shows no link and no address | #22 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 294 tests, all passing.
+Result: 301 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -644,6 +651,17 @@ Accounts used: `curator` on the site, as the buyer of Adam (paid through the web
 | Read the certificate | Title, artist, medium, size, year, signature, buyer, date of sale and reference, in a white card | Pass |
 | View the page on a narrow screen | The image, summary and certificate fit the screen | Pass |
 | As `artist-a`, open `/checkout/3/purchase/` | Page not found (404) | Pass |
+
+### Shipping details for the artist (#22)
+
+Accounts used: `artist-a` on the site, as the artist of Adam (paid), and `curator` on the site, as its buyer.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `artist-a`, open the account page (`/accounts/`) | The Adam row in Sales reads "Sold · Shipping details" | Pass |
+| Click "Shipping details" | "Send Adam", the price and date paid, the buyer's name and address, and the dispatch time | Pass |
+| View the page on a narrow screen | The address and text fit the screen | Pass |
+| As `curator`, open `/checkout/3/sale/` | Page not found (404) | Pass |
 
 ## User Story Testing
 

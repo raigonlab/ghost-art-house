@@ -137,6 +137,29 @@ class PurchaseView(LoginRequiredMixin, DetailView):
         return context
 
 
+class SaleShippingView(LoginRequiredMixin, DetailView):
+    """
+    The artist's page for a paid sale: who bought it and where to send it.
+    The buyer's address is personal, so it shows only to the artist of
+    this artwork, and only once the sale is paid; otherwise not found.
+    """
+
+    template_name = 'checkout/sale.html'
+    context_object_name = 'order'
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(
+            Order.objects.select_related('auction__artwork__artist'),
+            pk=self.kwargs['pk'], status=Order.Status.PAID,
+            auction__artwork__artist__user=self.request.user,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['artwork'] = self.object.auction.artwork
+        return context
+
+
 @method_decorator(csrf_exempt, name='dispatch')
 class StripeWebhookView(View):
     """

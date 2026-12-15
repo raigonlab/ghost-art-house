@@ -834,3 +834,57 @@ class PurchasePageTests(TestCase):
         self.client.force_login(self.buyer)
         response = self.client.get(reverse('accounts:account'))
         self.assertContains(response, f'href="{self.url}"')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class SaleShippingTests(TestCase):
+    """The artist sees where to send a sold artwork, once it is paid,
+    and only for their own sales (#22)."""
+
+    def setUp(self):
+        self.order = make_paid_order(make_buyer())
+        self.artist = self.order.auction.artwork.artist.user
+        self.url = reverse('checkout:sale', args=[self.order.pk])
+
+    def test_visitor_is_sent_to_log_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_artist_sees_where_to_send_a_paid_sale(self):
+        self.client.force_login(self.artist)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        for text in (
+            'Low Tide', 'Ana Buyer', '1 Harbour Street', '4000-001',
+            'Porto', 'Portugal', 'within 5 working days',
+        ):
+            self.assertContains(response, text)
+
+    def test_unpaid_sale_shows_no_address(self):
+        self.order.status = Order.Status.AWAITING_PAYMENT
+        self.order.save()
+        self.client.force_login(self.artist)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_another_artist_cannot_find_the_sale(self):
+        self.client.force_login(make_artist('other-artist'))
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_buyer_cannot_open_the_artists_page(self):
+        self.client.force_login(self.order.buyer)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_account_page_links_a_paid_sale_to_its_shipping_details(self):
+        self.client.force_login(self.artist)
+        response = self.client.get(reverse('accounts:account'))
+        self.assertContains(response, f'href="{self.url}"')
+
+    def test_account_page_shows_no_link_before_payment(self):
+        self.order.status = Order.Status.AWAITING_PAYMENT
+        self.order.save()
+        self.client.force_login(self.artist)
+        response = self.client.get(reverse('accounts:account'))
+        self.assertNotContains(response, f'href="{self.url}"')
+        self.assertNotContains(response, '1 Harbour Street')
