@@ -319,10 +319,16 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_signed_notice_stripe_does_not_confirm_is_not_paid` | A signed notice that Stripe itself does not confirm marks nothing paid | #30 |
 | checkout | `test_get_is_not_allowed` | The webhook accepts POST only (405) | #30 |
 | checkout | `test_paid_order_ends_the_notice_and_reads_sold` | A paid order ends the "Pay now" notice and reads "Sold" | #30 |
+| checkout | `test_visitor_is_sent_to_log_in` | The purchase page is for logged-in users only | #32 |
+| checkout | `test_buyer_sees_order_and_shipping_details` | The buyer sees the order, the total, the address and the dispatch time | #32 |
+| checkout | `test_page_has_a_certificate_of_authenticity` | The page has a certificate with artist, medium, size, year and signature | #32 |
+| checkout | `test_another_user_cannot_find_the_purchase` | Another user's purchase is not found (404) | #32 |
+| checkout | `test_unpaid_order_has_no_purchase_page` | An unpaid order has no purchase page (404) | #32 |
+| checkout | `test_account_page_links_a_paid_win_to_its_purchase` | The account page links a paid win to its purchase page | #32 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 288 tests, all passing.
+Result: 294 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -626,6 +632,18 @@ Accounts used: `artist-a` on the site, to start an auction of Adam; `curator` on
 | Reload any page | The "You won Adam" notice is gone | Pass |
 
 The earlier Silent Bloom payment was made before the webhook existed, so its order stayed unpaid. This is the case the webhook prevents.
+
+### Purchase page and certificate (#32)
+
+Accounts used: `curator` on the site, as the buyer of Adam (paid through the webhook test above), and `artist-a` on the site.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, open the account page (`/accounts/`) | The Adam row reads "Won · Paid" with a "View purchase" link | Pass |
+| Click "View purchase" | "Your purchase", the date paid, the order summary without a payment deadline, the delivery address and the dispatch time | Pass |
+| Read the certificate | Title, artist, medium, size, year, signature, buyer, date of sale and reference, in a white card | Pass |
+| View the page on a narrow screen | The image, summary and certificate fit the screen | Pass |
+| As `artist-a`, open `/checkout/3/purchase/` | Page not found (404) | Pass |
 
 ## User Story Testing
 
