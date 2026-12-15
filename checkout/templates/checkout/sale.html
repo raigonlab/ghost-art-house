@@ -22,7 +22,7 @@
     <!-- When: the dispatch time the artist set, counted from payment -->
     <section aria-labelledby="sale-dispatch-heading">
         <h2 id="sale-dispatch-heading">Dispatch</h2>
-        <p>Please send the artwork within {{ artwork.dispatch_days }} working day{{ artwork.dispatch_days|pluralize }} of payment. The buyer paid {% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2" }}{% else %}nothing{% endif %} for shipping.</p>
+        <p>Please send the artwork{% if order.framed %}, framed,{% endif %} within {{ order.dispatch_days }} working day{{ order.dispatch_days|pluralize }} of payment. The buyer paid {% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2" }}{% else %}nothing{% endif %} for shipping.</p>
     </section>
 
     <p><a href="{% url 'accounts:account' %}">Back to my account</a></p>

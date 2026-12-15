@@ -407,7 +407,7 @@ class AccountBidsAndSalesTests(TestCase):
 # Stripe is never called in tests: its answers are imitated here
 FAKE_INTENT = SimpleNamespace(
     id='pi_test_123', client_secret='pi_test_123_secret_abc',
-    status='requires_payment_method',
+    status='requires_payment_method', amount=15500,
 )
 STRIPE_TEST_KEYS = {
     'STRIPE_PUBLIC_KEY': 'pk_test_dummy',
