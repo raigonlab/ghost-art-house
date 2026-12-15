@@ -888,3 +888,52 @@ class SaleShippingTests(TestCase):
         response = self.client.get(reverse('accounts:account'))
         self.assertNotContains(response, f'href="{self.url}"')
         self.assertNotContains(response, '1 Harbour Street')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class OrderAdminTests(TestCase):
+    """The curator sees every order and its payment status in the admin
+    panel, and can never change or delete one (#38)."""
+
+    def setUp(self):
+        self.order = make_paid_order(make_buyer())
+        self.client.force_login(
+            User.objects.create_superuser(username='curator', password=PASSWORD)
+        )
+        self.changelist = reverse('admin:checkout_order_changelist')
+        self.change = reverse(
+            'admin:checkout_order_change', args=[self.order.pk]
+        )
+
+    def test_orders_are_listed_with_their_payment_status(self):
+        response = self.client.get(self.changelist)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Low Tide')
+        self.assertContains(response, 'Paid')
+
+    def test_orders_can_be_filtered_by_status(self):
+        response = self.client.get(self.changelist + '?status__exact=paid')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Low Tide')
+
+    def test_order_page_shows_the_shipping_address(self):
+        response = self.client.get(self.change)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '1 Harbour Street')
+
+    def test_orders_cannot_be_added(self):
+        response = self.client.get(reverse('admin:checkout_order_add'))
+        self.assertEqual(response.status_code, 403)
+
+    def test_orders_cannot_be_changed(self):
+        response = self.client.post(self.change, {'status': 'expired'})
+        self.assertEqual(response.status_code, 403)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+
+    def test_orders_cannot_be_deleted(self):
+        response = self.client.get(
+            reverse('admin:checkout_order_delete', args=[self.order.pk])
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Order.objects.filter(pk=self.order.pk).exists())
