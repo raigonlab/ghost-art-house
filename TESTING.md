@@ -342,12 +342,26 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_free_shipping_leaves_out_an_empty_country` | Free shipping with no country reads "Free shipping", without "from" | Bug fix |
 | checkout | `test_bid_confirmation_leaves_out_an_empty_country` | The bid confirmation page leaves out an empty country | Bug fix |
 | checkout | `test_purchase_page_leaves_out_an_empty_country` | The purchase page leaves out an empty country in the summary and the delivery text | Bug fix |
+| checkout | `test_no_choice_when_the_artist_does_not_offer_framing` | No framing choice when the artist offers no frame | #41 |
+| checkout | `test_choice_shows_the_total_and_dispatch_of_each_option` | Each option shows its total and dispatch time | #41 |
+| checkout | `test_choice_is_required_when_framing_is_offered` | When a frame is offered, the buyer must choose; nothing is saved without it | #41 |
+| checkout | `test_order_copies_dispatch_days_when_the_auction_closes` | A new order starts unframed, with the artwork's dispatch days | #41 |
+| checkout | `test_framed_adds_the_frame_price_and_days` | Framed adds the frame price to the total and the extra days to dispatch | #41 |
+| checkout | `test_unframed_keeps_the_winning_bid_and_shipping` | Changing back to unframed restores the total and dispatch time | #41 |
+| checkout | `test_a_frame_cannot_be_forced_when_it_is_not_offered` | A forged "framed" choice is ignored when no frame is offered | #41 |
+| checkout | `test_order_keeps_its_frame_price_if_the_artist_changes_it` | The order keeps its frame price if the artist changes it later | #41 |
+| checkout | `test_summary_lists_the_frame` | The order summary lists the frame and its price | #41 |
+| checkout | `test_a_changed_choice_updates_the_payment_amount` | A changed total updates the amount on Stripe before payment | #41 |
+| checkout | `test_an_unchanged_amount_is_not_sent_again` | An unchanged total is not sent to Stripe again | #41 |
+| checkout | `test_purchase_page_shows_the_frame_and_its_dispatch_time` | The purchase page shows the frame and the order's dispatch time | #41 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
 `test_buyer_essentials_are_always_visible` now expects whole prices without decimals ("Shipping €25 from Portugal").
 
-Result: 311 tests, all passing.
+The fake Stripe payment used by the payment step tests now carries its amount, which the page compares with the order's total.
+
+Result: 323 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -695,6 +709,18 @@ Accounts used: `curator` on the site.
 | Open `/artworks/1/` (Adam, free shipping, no country) | "Free shipping", with no "from" | Pass |
 | Open `/artworks/2/` (Silent Bloom) | "Shipping €550 from Switzerland", with no ".00" | Pass |
 | Open `/checkout/3/purchase/` | "Shipping" in the summary without "from", and "rai-ghost sends the artwork within…" | Pass |
+
+### Framing at checkout (#41)
+
+Accounts used: `artist-a` and `curator` on the site. Quiet Tide offers a frame for €90 and 7 extra days; the auction was ended in the development database.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator`, open the checkout of Quiet Tide (`/checkout/4/`) | "Unframed · €15,950 total · 5 working days" and "Framed (+€90) · €16,040 total · 12 working days" | Pass |
+| Continue without choosing | An error on Framing; nothing is saved | Pass |
+| Choose Framed, add the address and continue | The payment page shows "Frame €90" and "Pay €16,040" | Pass |
+| Go back and choose Unframed | The total returns to €15,950 | Pass |
+| Choose Framed again and pay with the test card 4242 4242 4242 4242 | Payment received; the purchase page shows the frame and "framed … within 12 working days" | Pass |
 
 ## User Story Testing
 

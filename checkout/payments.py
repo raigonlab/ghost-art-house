@@ -17,10 +17,18 @@ def get_payment_intent(order):
     """
     Return the order's PaymentIntent, creating it on the first visit.
     Reusing it on later visits means the buyer is never charged twice.
+    If the total changed since (the buyer chose a frame), the amount on
+    Stripe is updated first, so it always matches the order.
+    https://docs.stripe.com/api/payment_intents/update
     """
     _use_secret_key()
     if order.stripe_payment_intent_id:
-        return stripe.PaymentIntent.retrieve(order.stripe_payment_intent_id)
+        intent = stripe.PaymentIntent.retrieve(order.stripe_payment_intent_id)
+        if intent.amount != order.total_in_cents:
+            intent = stripe.PaymentIntent.modify(
+                intent.id, amount=order.total_in_cents
+            )
+        return intent
     intent = stripe.PaymentIntent.create(
         amount=order.total_in_cents,
         currency=settings.STRIPE_CURRENCY,

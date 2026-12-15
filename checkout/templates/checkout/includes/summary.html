@@ -1,9 +1,14 @@
-<!-- The total, as set by the server: winning bid plus shipping, no fee -->
+<!-- The total, as set by the server: winning bid, shipping and any
+     frame, no fee -->
 <dl class="checkout-summary">
     <dt>{{ artwork.title }}, winning bid</dt>
     <dd>€{{ order.amount|floatformat:"-2" }}</dd>
     <dt>Shipping{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}</dt>
     <dd>{% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2" }}{% else %}Free{% endif %}</dd>
+    {% if order.framed %}
+        <dt>Frame</dt>
+        <dd>€{{ order.framing_price|floatformat:"-2" }}</dd>
+    {% endif %}
     <dt>Buyer's fee</dt>
     <dd>No buyer's fee</dd>
     <dt class="checkout-total">Total</dt>

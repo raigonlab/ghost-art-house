@@ -202,6 +202,7 @@ class Auction(models.Model):
                     buyer=winning.bidder,
                     amount=winning.amount,
                     shipping_price=locked.artwork.shipping_price,
+                    dispatch_days=locked.artwork.dispatch_days,
                     payment_due_at=(
                         locked.ends_at + order_model.PAYMENT_WINDOW
                     ),

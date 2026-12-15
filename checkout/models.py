@@ -72,6 +72,13 @@ class Order(models.Model):
     )
     amount = models.DecimalField(max_digits=8, decimal_places=2)
     shipping_price = models.DecimalField(max_digits=8, decimal_places=2)
+    # The buyer's framing choice, copied from the artwork at checkout
+    framed = models.BooleanField(default=False)
+    framing_price = models.DecimalField(
+        max_digits=8, decimal_places=2, default=0
+    )
+    # Working days to dispatch after payment, frame included
+    dispatch_days = models.PositiveSmallIntegerField(default=0)
     status = models.CharField(
         max_length=20, choices=Status.choices,
         default=Status.AWAITING_PAYMENT,
@@ -112,8 +119,25 @@ class Order(models.Model):
 
     @property
     def total(self):
-        """What the buyer pays: the winning bid plus shipping. No fee."""
-        return self.amount + self.shipping_price
+        """What the buyer pays: winning bid, shipping and any frame. No fee."""
+        return self.amount + self.shipping_price + self.framing_price
+
+    def offers_framing(self):
+        """True when the artist offers a frame for this artwork."""
+        return self.auction.artwork.framing_price is not None
+
+    def choose_framing(self, framed):
+        """
+        Copy the buyer's choice and the artist's frame price and days onto
+        the order. A frame is only added when the artist offers one, so a
+        forged form cannot add it; the total always comes from here.
+        """
+        artwork = self.auction.artwork
+        self.framed = bool(framed) and self.offers_framing()
+        self.framing_price = artwork.framing_price if self.framed else 0
+        self.dispatch_days = artwork.dispatch_days + (
+            artwork.framing_days if self.framed else 0
+        )
 
     @property
     def total_in_cents(self):
