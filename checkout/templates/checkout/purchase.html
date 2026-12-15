@@ -25,7 +25,7 @@
             {{ order.postcode }} {{ order.city }}<br>
             {{ order.country }}
         </address>
-        <p>{{ artwork.artist }} sends the artwork from {{ artwork.ships_from }} within {{ artwork.dispatch_days }} working day{{ artwork.dispatch_days|pluralize }} of payment.</p>
+        <p>{{ artwork.artist }} sends the artwork{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %} within {{ artwork.dispatch_days }} working day{{ artwork.dispatch_days|pluralize }} of payment.</p>
     </section>
 
     <!-- The certificate: the facts that identify this artwork and its sale -->

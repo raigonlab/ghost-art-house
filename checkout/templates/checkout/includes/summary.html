@@ -2,7 +2,7 @@
 <dl class="checkout-summary">
     <dt>{{ artwork.title }}, winning bid</dt>
     <dd>€{{ order.amount|floatformat:"-2" }}</dd>
-    <dt>Shipping from {{ artwork.ships_from }}</dt>
+    <dt>Shipping{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}</dt>
     <dd>{% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2" }}{% else %}Free{% endif %}</dd>
     <dt>Buyer's fee</dt>
     <dd>No buyer's fee</dd>
