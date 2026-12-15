@@ -989,3 +989,132 @@ class EmptyShipsFromTests(TestCase):
         self.assertNotContains(response, 'Shipping from')
         self.assertNotContains(response, 'artwork from  within')
         self.assertContains(response, 'sends the artwork within 5 working')
+
+
+FRAMED = {'framing_price': '40.00', 'framing_days': 7}
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class FramingChoiceTests(TestCase):
+    """The buyer chooses framed or unframed at checkout; the server sets
+    the total and the order keeps the choice (#41)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.client.login(username='buyer', password=PASSWORD)
+
+    def shipping_url(self, order):
+        return reverse('checkout:shipping', args=[order.pk])
+
+    def choose(self, order, framing):
+        self.client.post(
+            self.shipping_url(order), {**SHIPPING, 'framing': framing}
+        )
+        order.refresh_from_db()
+
+    def test_no_choice_when_the_artist_does_not_offer_framing(self):
+        order = make_won_order(self.buyer)
+        response = self.client.get(self.shipping_url(order))
+        self.assertNotContains(response, 'name="framing"')
+
+    def test_choice_shows_the_total_and_dispatch_of_each_option(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        response = self.client.get(self.shipping_url(order))
+        self.assertContains(response, 'name="framing"')
+        self.assertContains(response, '€155')
+        self.assertContains(response, '€195')
+        self.assertContains(response, 'within 5 working days')
+        self.assertContains(response, 'within 12 working days')
+
+    def test_choice_is_required_when_framing_is_offered(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        response = self.client.post(self.shipping_url(order), SHIPPING)
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.full_name, '')
+
+    def test_order_copies_dispatch_days_when_the_auction_closes(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        self.assertFalse(order.framed)
+        self.assertEqual(order.framing_price, Decimal('0'))
+        self.assertEqual(order.dispatch_days, 5)
+
+    def test_framed_adds_the_frame_price_and_days(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        self.choose(order, 'framed')
+        self.assertTrue(order.framed)
+        self.assertEqual(order.framing_price, Decimal('40.00'))
+        self.assertEqual(order.dispatch_days, 12)
+        self.assertEqual(order.total, Decimal('195.00'))
+        self.assertEqual(order.total_in_cents, 19500)
+
+    def test_unframed_keeps_the_winning_bid_and_shipping(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        self.choose(order, 'framed')
+        self.choose(order, 'unframed')
+        self.assertFalse(order.framed)
+        self.assertEqual(order.framing_price, Decimal('0'))
+        self.assertEqual(order.dispatch_days, 5)
+        self.assertEqual(order.total, Decimal('155.00'))
+
+    def test_a_frame_cannot_be_forced_when_it_is_not_offered(self):
+        order = make_won_order(self.buyer)
+        self.choose(order, 'framed')
+        self.assertFalse(order.framed)
+        self.assertEqual(order.total, Decimal('155.00'))
+
+    def test_order_keeps_its_frame_price_if_the_artist_changes_it(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        self.choose(order, 'framed')
+        Artwork.objects.update(framing_price=Decimal('90.00'))
+        order.refresh_from_db()
+        self.assertEqual(order.total, Decimal('195.00'))
+
+    def test_summary_lists_the_frame(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        self.choose(order, 'framed')
+        response = self.client.get(self.shipping_url(order))
+        self.assertContains(response, 'Frame')
+        self.assertContains(response, '€40')
+
+    @patch('checkout.payments.stripe.PaymentIntent.modify')
+    @patch('checkout.payments.stripe.PaymentIntent.retrieve')
+    def test_a_changed_choice_updates_the_payment_amount(
+        self, retrieve, modify
+    ):
+        order = make_won_order(self.buyer, **FRAMED)
+        Order.objects.filter(pk=order.pk).update(
+            stripe_payment_intent_id='pi_test_123'
+        )
+        self.choose(order, 'framed')
+        retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', client_secret='pi_test_123_secret_abc',
+            amount=15500,
+        )
+        modify.return_value = retrieve.return_value
+        self.client.get(reverse('checkout:pay', args=[order.pk]))
+        modify.assert_called_once_with('pi_test_123', amount=19500)
+
+    @patch('checkout.payments.stripe.PaymentIntent.modify')
+    @patch('checkout.payments.stripe.PaymentIntent.retrieve')
+    def test_an_unchanged_amount_is_not_sent_again(self, retrieve, modify):
+        order = make_won_order(self.buyer)
+        Order.objects.filter(pk=order.pk).update(
+            stripe_payment_intent_id='pi_test_123', **SHIPPING
+        )
+        retrieve.return_value = SimpleNamespace(
+            id='pi_test_123', client_secret='pi_test_123_secret_abc',
+            amount=15500,
+        )
+        self.client.get(reverse('checkout:pay', args=[order.pk]))
+        modify.assert_not_called()
+
+    def test_purchase_page_shows_the_frame_and_its_dispatch_time(self):
+        order = make_won_order(self.buyer, **FRAMED)
+        self.choose(order, 'framed')
+        Order.objects.filter(pk=order.pk).update(status=Order.Status.PAID)
+        response = self.client.get(
+            reverse('checkout:purchase', args=[order.pk])
+        )
+        self.assertContains(response, 'Frame')
+        self.assertContains(response, 'within 12 working days')
