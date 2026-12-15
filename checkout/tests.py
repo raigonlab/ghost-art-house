@@ -937,3 +937,55 @@ class OrderAdminTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
         self.assertTrue(Order.objects.filter(pk=self.order.pk).exists())
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class EmptyShipsFromTests(TestCase):
+    """An artwork saved before "Ships from" existed has no country; no page
+    may then read "shipping from" followed by nothing (fix)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.order = make_paid_order(self.buyer)
+        self.artwork = self.order.auction.artwork
+        self.artwork.ships_from = ''
+        self.artwork.save()
+        self.client.force_login(self.buyer)
+
+    def test_artwork_page_leaves_out_an_empty_country(self):
+        response = self.client.get(
+            reverse('artworks:detail', args=[self.artwork.pk])
+        )
+        self.assertContains(response, 'Shipping €25')
+        self.assertNotContains(response, ' from \n')
+        self.assertNotContains(response, 'from <')
+
+    def test_free_shipping_leaves_out_an_empty_country(self):
+        self.artwork.shipping_price = Decimal('0')
+        self.artwork.save()
+        response = self.client.get(
+            reverse('artworks:detail', args=[self.artwork.pk])
+        )
+        self.assertContains(response, 'Free shipping')
+        self.assertNotContains(response, 'Free shipping from')
+
+    def test_bid_confirmation_leaves_out_an_empty_country(self):
+        auction = make_auction(
+            make_artwork(
+                make_artist('quiet-artist'), status=Artwork.Status.APPROVED,
+                ships_from='',
+            ),
+            starting_price=Decimal('100.00'),
+        )
+        response = self.client.post(
+            reverse('auctions:bid', args=[auction.pk]), {'amount': '130'}
+        )
+        self.assertContains(response, 'Plus €25 shipping.')
+
+    def test_purchase_page_leaves_out_an_empty_country(self):
+        response = self.client.get(
+            reverse('checkout:purchase', args=[self.order.pk])
+        )
+        self.assertNotContains(response, 'Shipping from')
+        self.assertNotContains(response, 'artwork from  within')
+        self.assertContains(response, 'sends the artwork within 5 working')
