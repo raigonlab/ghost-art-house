@@ -332,10 +332,16 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_buyer_cannot_open_the_artists_page` | The buyer cannot open the artist's page (404) | #22 |
 | checkout | `test_account_page_links_a_paid_sale_to_its_shipping_details` | The Sales table links a paid sale to its shipping details | #22 |
 | checkout | `test_account_page_shows_no_link_before_payment` | Before payment, the Sales table shows no link and no address | #22 |
+| checkout | `test_orders_are_listed_with_their_payment_status` | The admin panel lists every order with its payment status | #38 |
+| checkout | `test_orders_can_be_filtered_by_status` | Orders can be filtered by status | #38 |
+| checkout | `test_order_page_shows_the_shipping_address` | An order's admin page shows the shipping address | #38 |
+| checkout | `test_orders_cannot_be_added` | Orders cannot be added in the admin panel (403) | #38 |
+| checkout | `test_orders_cannot_be_changed` | Orders cannot be changed in the admin panel (403); the status stays | #38 |
+| checkout | `test_orders_cannot_be_deleted` | Orders cannot be deleted in the admin panel (403) | #38 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 301 tests, all passing.
+Result: 307 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -662,6 +668,17 @@ Accounts used: `artist-a` on the site, as the artist of Adam (paid), and `curato
 | Click "Shipping details" | "Send Adam", the price and date paid, the buyer's name and address, and the dispatch time | Pass |
 | View the page on a narrow screen | The address and text fit the screen | Pass |
 | As `curator`, open `/checkout/3/sale/` | Page not found (404) | Pass |
+
+### Orders in the admin panel (#38)
+
+Accounts used: `curator` in the admin panel.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open Checkout → Orders (`/admin/checkout/order/`) | Quiet Tide (Expired), Silent Bloom (Awaiting payment) and Adam (Paid), each with buyer, total and dates | Pass |
+| Filter by "Paid" | Only Adam is listed | Pass |
+| Open the Adam order | The Sale and Shipping address sections, with no Save or Delete button | Pass |
+| Open the admin home page | Orders has no "+ Add" button | Pass |
 
 ## User Story Testing
 
