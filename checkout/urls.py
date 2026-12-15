@@ -14,4 +14,8 @@ urlpatterns = [
         '<int:pk>/complete/', views.PaymentReturnView.as_view(),
         name='complete',
     ),
+    path(
+        '<int:pk>/purchase/', views.PurchaseView.as_view(),
+        name='purchase',
+    ),
 ]

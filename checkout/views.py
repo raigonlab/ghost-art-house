@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
-from django.views.generic import TemplateView, UpdateView
+from django.views.generic import DetailView, TemplateView, UpdateView
 
 from . import payments
 from .forms import ShippingForm
@@ -112,6 +112,29 @@ class PaymentReturnView(WinnerOrderMixin, View):
             request, 'Your payment did not go through. Please try again.'
         )
         return redirect('checkout:pay', pk=self.order.pk)
+
+
+class PurchaseView(LoginRequiredMixin, DetailView):
+    """
+    The buyer's page after paying: the order, where it is sent and the
+    certificate of authenticity. Anyone else's order, or one not yet
+    paid, is simply not found.
+    """
+
+    template_name = 'checkout/purchase.html'
+    context_object_name = 'order'
+
+    def get_object(self, queryset=None):
+        return get_object_or_404(
+            Order.objects.select_related('auction__artwork__artist'),
+            pk=self.kwargs['pk'], buyer=self.request.user,
+            status=Order.Status.PAID,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['artwork'] = self.object.auction.artwork
+        return context
 
 
 @method_decorator(csrf_exempt, name='dispatch')

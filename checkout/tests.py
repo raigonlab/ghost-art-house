@@ -770,3 +770,67 @@ class WebhookTests(TestCase):
         self.assertNotContains(response, 'Pay now')
         auction = Auction.objects.get(pk=self.order.auction_id)
         self.assertEqual(auction.result_label, 'Sold')
+
+
+def make_paid_order(buyer):
+    """Return an order the buyer won, addressed and paid."""
+    order = make_won_order(buyer)
+    for field, value in SHIPPING.items():
+        setattr(order, field, value)
+    order.status = Order.Status.PAID
+    order.paid_at = timezone.now()
+    order.save()
+    return order
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class PurchasePageTests(TestCase):
+    """After paying, the buyer has a page with the order and its
+    certificate of authenticity (#32)."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+        self.order = make_paid_order(self.buyer)
+        self.url = reverse('checkout:purchase', args=[self.order.pk])
+
+    def test_visitor_is_sent_to_log_in(self):
+        response = self.client.get(self.url)
+        self.assertRedirects(
+            response, f'{reverse("accounts:login")}?next={self.url}'
+        )
+
+    def test_buyer_sees_order_and_shipping_details(self):
+        self.client.force_login(self.buyer)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        for text in (
+            'Low Tide', '€130', '€25', '€155', 'Ana Buyer',
+            '1 Harbour Street', 'Porto', '4000-001', 'Portugal',
+            'within 5 working days',
+        ):
+            self.assertContains(response, text)
+
+    def test_page_has_a_certificate_of_authenticity(self):
+        self.client.force_login(self.buyer)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Certificate of authenticity')
+        for text in (
+            self.order.auction.artwork.artist.display_name,
+            'Oil on canvas', '60 × 80 × 3 cm', '2026', 'Signed',
+        ):
+            self.assertContains(response, text)
+
+    def test_another_user_cannot_find_the_purchase(self):
+        self.client.force_login(make_buyer('someone-else'))
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_unpaid_order_has_no_purchase_page(self):
+        self.order.status = Order.Status.AWAITING_PAYMENT
+        self.order.save()
+        self.client.force_login(self.buyer)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_account_page_links_a_paid_win_to_its_purchase(self):
+        self.client.force_login(self.buyer)
+        response = self.client.get(reverse('accounts:account'))
+        self.assertContains(response, f'href="{self.url}"')

@@ -9,4 +9,6 @@
     <dt class="checkout-total">Total</dt>
     <dd class="checkout-total">€{{ order.total|floatformat:"-2" }}</dd>
 </dl>
-<p>Pay by {{ order.payment_due_at|date:"D j M, H:i T" }}.</p>
+{% if order.status == "awaiting_payment" %}
+    <p>Pay by {{ order.payment_due_at|date:"D j M, H:i T" }}.</p>
+{% endif %}

@@ -663,3 +663,42 @@ h1 {
 #payment-element {
     margin: 1.5rem 0 1rem;
 }
+
+/* Purchase page: the order, the delivery and the certificate */
+.purchase section {
+    margin-top: 2.5rem;
+}
+
+.purchase h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.purchase-image {
+    display: block;
+    max-width: 100%;
+    max-height: 24rem;
+    margin: 2rem 0 0;
+}
+
+.certificate {
+    padding: 1.5rem;
+    border: 1px solid #cccccc;
+    background-color: #ffffff;
+}
+
+.certificate dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+}
+
+.certificate dt {
+    color: #555555;
+    font-weight: 400;
+}
+
+.certificate dd {
+    margin: 0;
+}
