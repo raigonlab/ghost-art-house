@@ -10,11 +10,7 @@
     <p class="confirm-bid-amount">€{{ amount|floatformat:"-2" }}</p>
     <p>on <strong>{{ artwork.title }}</strong> by {{ artwork.artist.display_name }}</p>
     <p>
-        {% if artwork.shipping_price %}
-            Plus €{{ artwork.shipping_price|floatformat:"-2" }} shipping from {{ artwork.ships_from }}.
-        {% else %}
-            Free shipping from {{ artwork.ships_from }}.
-        {% endif %}
+        {% if artwork.shipping_price %}Plus €{{ artwork.shipping_price|floatformat:"-2" }} shipping{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}.
         No buyer's fee.
     </p>
     <p>A bid cannot be withdrawn. If you win, you have 48 hours to pay.</p>

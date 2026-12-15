@@ -338,10 +338,16 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_orders_cannot_be_added` | Orders cannot be added in the admin panel (403) | #38 |
 | checkout | `test_orders_cannot_be_changed` | Orders cannot be changed in the admin panel (403); the status stays | #38 |
 | checkout | `test_orders_cannot_be_deleted` | Orders cannot be deleted in the admin panel (403) | #38 |
+| checkout | `test_artwork_page_leaves_out_an_empty_country` | With no ships-from country, the artwork page shows the shipping price without "from" | Bug fix |
+| checkout | `test_free_shipping_leaves_out_an_empty_country` | Free shipping with no country reads "Free shipping", without "from" | Bug fix |
+| checkout | `test_bid_confirmation_leaves_out_an_empty_country` | The bid confirmation page leaves out an empty country | Bug fix |
+| checkout | `test_purchase_page_leaves_out_an_empty_country` | The purchase page leaves out an empty country in the summary and the delivery text | Bug fix |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
-Result: 307 tests, all passing.
+`test_buyer_essentials_are_always_visible` now expects whole prices without decimals ("Shipping €25 from Portugal").
+
+Result: 311 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -679,6 +685,16 @@ Accounts used: `curator` in the admin panel.
 | Filter by "Paid" | Only Adam is listed | Pass |
 | Open the Adam order | The Sale and Shipping address sections, with no Save or Delete button | Pass |
 | Open the admin home page | Orders has no "+ Add" button | Pass |
+
+### Shipping text without a country (bug fix)
+
+Accounts used: `curator` on the site.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open `/artworks/1/` (Adam, free shipping, no country) | "Free shipping", with no "from" | Pass |
+| Open `/artworks/2/` (Silent Bloom) | "Shipping €550 from Switzerland", with no ".00" | Pass |
+| Open `/checkout/3/purchase/` | "Shipping" in the summary without "from", and "rai-ghost sends the artwork within…" | Pass |
 
 ## User Story Testing
 

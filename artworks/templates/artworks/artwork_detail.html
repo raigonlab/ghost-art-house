@@ -56,11 +56,7 @@
             <li>{{ artwork.size_label }}</li>
             <li>{% if artwork.signed %}Signed{% else %}Unsigned{% endif %}</li>
             <li>
-                {% if artwork.shipping_price %}
-                    Shipping €{{ artwork.shipping_price }} from {{ artwork.ships_from }}
-                {% else %}
-                    Free shipping from {{ artwork.ships_from }}
-                {% endif %}
+                {% if artwork.shipping_price %}Shipping €{{ artwork.shipping_price|floatformat:"-2" }}{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}
             </li>
             <li>No buyer's fee</li>
         </ul>

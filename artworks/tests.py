@@ -665,7 +665,8 @@ class ArtworkPageTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, '60 × 80 × 3 cm')
         self.assertContains(response, 'Signed')
-        self.assertContains(response, 'Shipping €25.00 from Portugal')
+        # Prices read the same on every page: €25, not €25.00
+        self.assertContains(response, 'Shipping €25 from Portugal')
         self.assertContains(response, "No buyer's fee")
 
     def test_free_shipping_is_stated(self):
