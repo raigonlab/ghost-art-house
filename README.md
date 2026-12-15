@@ -79,6 +79,10 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 | Watchlist ([B9](https://github.com/raigonlab/ghost-art-house/issues/33)) | A "Could have" story, set aside so that time goes to the core flow: bidding, closing and payment. Possible future improvement. |
 | Password reset by email ([B10](https://github.com/raigonlab/ghost-art-house/issues/34)) | A "Could have" story that needs an email service, a new external dependency. The administrator can reset a password in the admin panel instead. Possible future improvement. |
 
+### Known Limitations
+
+- **Changing the frame while a payment is being confirmed.** Stripe takes a few seconds to confirm a payment. If, in those seconds, the buyer goes back and changes the framing choice, the order's total no longer matches what Stripe charged, so the order is not marked as paid. The amount check is deliberate: it stops an order from being marked paid for the wrong amount. The case is rare, and the administrator can see both the order and the payment. A future improvement would lock the choice as soon as the payment starts.
+
 ## User Stories
 
 Each story links to its GitHub issue, which holds the acceptance criteria. Priorities follow the MoSCoW method.
@@ -239,6 +243,7 @@ erDiagram
         int auction_id FK
         int buyer_id FK
         decimal amount
+        decimal shipping_price
         string status
         boolean framed
         decimal framing_price
@@ -305,10 +310,10 @@ erDiagram
 | `auction` | OneToOneField to `Auction` | Protected from deletion |
 | `buyer` | ForeignKey to `User` | Protected from deletion |
 | `amount` | DecimalField | The winning bid, fixed when the order is created |
-| `framed` | BooleanField | The buyer's choice at checkout |
+| `framed` | BooleanField | The buyer's choice at checkout; only possible when the artist offers a frame |
 | `framing_price` | DecimalField | Copied from the artwork, zero when unframed; added to the amount |
 | `shipping_price` | DecimalField | Copied from the artwork when the order is created; added to the amount |
-| `dispatch_days` | PositiveIntegerField | Total dispatch time for the chosen option |
+| `dispatch_days` | PositiveSmallIntegerField | Working days to dispatch after payment: the artwork's own, plus the frame's extra days when framed |
 | `status` | CharField (choices) | Awaiting payment, Paid or Expired |
 | `payment_due_at` | DateTimeField | 48 hours after the auction ends |
 | `paid_at` | DateTimeField | Empty until Stripe confirms the payment |
