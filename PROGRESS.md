@@ -92,3 +92,51 @@ Target: Distinction.
 25. Scope cut to protect the core flow (start → browse → bid → close → pay → purchase page): out of scope V6 #12, V7 #13, Buy Now A9 #24 and B11 #35, D2 #37 and the live countdown. Merged: B3 #27 and #43 into B2 #26; B7 #31 into B6 #30; A8 #23 into B5 #29; A6 #21 into B4 #28 (account page: Bids and Sales). B12 #41 framing at checkout kept.
 
 ### Half done
+- Nothing: the scope cut and starting an auction (#20) were merged.
+
+## 2026-12-11
+
+### Done
+- Auction list in Grid and the auction panel on the artwork page (#8, #9).
+- Bidding with confirmation, server validation and a database lock (#26).
+- Closing auctions on request, creating the winner's order, and 48-hour expiry (#29).
+- Account page with Bids and Sales (#28).
+- Fix: artworks with bids can no longer be edited or deleted.
+
+## 2026-12-14
+
+### Done
+- Checkout in two steps: shipping address, then Stripe's Payment Element (#30).
+- Stripe webhook with three checks: signature, confirmation with Stripe itself, and the amount matching the order. Repeated notices change nothing.
+- Stripe CLI set up for local webhook tests.
+
+### Decisions
+26. A webhook notice is trusted only after asking Stripe whether the payment succeeded, so a leaked webhook secret cannot mark an order paid.
+
+## 2026-12-15
+
+### Done
+- Purchase page with the certificate of authenticity (#32).
+- Shipping details for the artist, only for their own paid sales (#22).
+- Orders listed read-only in the admin panel (#38).
+- Fix: shipping text leaves out an empty country.
+- Framing chosen at checkout (#41): each option shows its total and dispatch time; the order copies the choice; the amount on Stripe is updated when the total changes.
+- README: order fields and a Known Limitations section. TESTING.md: 323 tests, all passing.
+- 30 of 31 in-scope issues closed (97%). Only V9 #15 (accessibility) remains, for the polish phase.
+
+### Decisions
+27. Other AI tools used in the project (ChatGPT, Gemini for images and debugging, and Figma) are declared in the README's AI Usage section.
+28. Changing the frame while Stripe confirms a payment is recorded as a known limitation, not solved in code.
+
+### Half done
+- Stripe on Render: the three variables are set, but the live webhook endpoint was not yet created in Stripe's test mode (the dashboard was in live mode). `STRIPE_WEBHOOK_SECRET` on Render must then be replaced with that endpoint's signing secret.
+
+### Open
+- Confirm that the keys on Render start with `pk_test_` and `sk_test_`.
+- Add ChatGPT, Gemini and Figma to the README's AI Usage section.
+- Screenshots for the documentation, redone in the polish phase with an invented address and Stripe in English.
+
+### Next step
+1. Finish Stripe on Render and test with `stripe trigger payment_intent.succeeded` (expect 200).
+2. `seed_demo` with real artworks and auctions in every state, for the demo on Friday 18 December. Waiting for the artwork details, the second artist's name and written permission, and the watermark decision.
+3. Then UX and front-end polish, including V9 #15.
