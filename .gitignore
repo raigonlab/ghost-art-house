@@ -26,3 +26,6 @@ htmlcov/
 .DS_Store
 .vscode/
 .idea/
+
+# Full-size photos for the demo data: only the small copies in demo/images are committed
+demo/originals/
