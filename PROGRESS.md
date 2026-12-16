@@ -140,3 +140,23 @@ Target: Distinction.
 1. Finish Stripe on Render and test with `stripe trigger payment_intent.succeeded` (expect 200).
 2. `seed_demo` with real artworks and auctions in every state, for the demo on Friday 18 December. Waiting for the artwork details, the second artist's name and written permission, and the watermark decision.
 3. Then UX and front-end polish, including V9 #15.
+
+## 2026-12-16
+
+### Done
+- Progress log brought up to date (11 to 15 December).
+- Stripe on Render: a webhook destination created in the Stripe sandbox, its signing secret set on Render, and a test event delivered with status 200.
+- Fix found while checking: the keys on Render came from a different Stripe environment than the webhook, so live payments would never have been confirmed. Both keys were replaced with the sandbox's keys; the deploy is live.
+- README: the Stripe deployment steps now say that keys and webhook must come from the same sandbox, and how to test the destination.
+
+### Decisions
+29. Local development and the live site use separate Stripe test environments: locally, the Stripe CLI forwards events; on the live site, the sandbox's webhook destination does.
+
+### Open
+- Full payment test on the live site, once `seed_demo` creates an order awaiting payment.
+- Add ChatGPT, Gemini and Figma to the README's AI Usage section.
+- Screenshots for the documentation, redone in the polish phase with an invented address and Stripe in English.
+
+### Next step
+1. `seed_demo` with real artworks and auctions in every state, for the demo on Friday 18 December. Waiting for the artwork details, the second artist's name and written permission, and the watermark decision.
+2. Then UX and front-end polish, including V9 #15.

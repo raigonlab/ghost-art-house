@@ -406,10 +406,13 @@ Neon was chosen because its free database does not expire.
 
 The site uses Stripe in test mode only, so no real money moves.
 
-1. Create an account on [Stripe](https://stripe.com) and stay in **Test mode**.
-2. Under **Developers**, then **API keys**, copy the publishable and secret keys into Render.
-3. Under **Developers**, then **Webhooks**, add an endpoint with the address `https://ghost-art-house.onrender.com/checkout/webhook/` and the events `payment_intent.succeeded` and `payment_intent.payment_failed`.
-4. Copy the endpoint's signing secret (`whsec_…`) into Render as `STRIPE_WEBHOOK_SECRET`.
+1. Create an account on [Stripe](https://stripe.com) and open a **sandbox** (test environment). A banner at the top of the dashboard confirms it.
+2. In that sandbox, under **Developers**, then **API keys**, copy the publishable key (`pk_test_…`) and the secret key (`sk_test_…`) into Render.
+3. In the same sandbox, under **Workbench**, then **Webhooks**, add a destination: a webhook endpoint with the address `https://ghost-art-house.onrender.com/checkout/webhook/` and the events `payment_intent.succeeded` and `payment_intent.payment_failed`.
+4. Copy the destination's signing secret (`whsec_…`) into Render as `STRIPE_WEBHOOK_SECRET`.
+5. Select **Send test events** on the destination's page. A delivery with status 200 confirms the signing secret.
+
+The keys and the webhook must come from the **same** sandbox. Each Stripe environment keeps its own payments, so with keys from one and the webhook in another, a payment on the site would never reach the webhook, and the order would stay unpaid.
 
 Only this signed notice from Stripe marks an order as paid. The buyer's return to the site only shows a message, because a browser can be closed or faked.
 
