@@ -91,7 +91,9 @@ class EditArtworkView(OwnArtworkMixin, UpdateView):
             artwork.save()
         if 'image' in form.changed_data:
             old_image.delete(save=False)
-        message = 'Your changes were saved. The artwork will be reviewed again.'
+        message = (
+            'Your changes were saved. The artwork will be reviewed again.'
+        )
         if cancelled:
             message += ' The auction was cancelled.'
         messages.success(self.request, message)

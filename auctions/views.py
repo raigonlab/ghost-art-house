@@ -77,7 +77,9 @@ class StartAuctionView(ArtistRequiredMixin, CreateView):
         ends = dateformat.format(
             timezone.localtime(auction.ends_at), 'D j M, H:i T'
         )
-        messages.success(self.request, f'Your auction is live. It ends {ends}.')
+        messages.success(
+            self.request, f'Your auction is live. It ends {ends}.'
+        )
         return redirect('artworks:detail', pk=self.get_artwork().pk)
 
 

@@ -898,7 +898,9 @@ class OrderAdminTests(TestCase):
     def setUp(self):
         self.order = make_paid_order(make_buyer())
         self.client.force_login(
-            User.objects.create_superuser(username='curator', password=PASSWORD)
+            User.objects.create_superuser(
+                username='curator', password=PASSWORD
+            )
         )
         self.changelist = reverse('admin:checkout_order_changelist')
         self.change = reverse(
