@@ -381,6 +381,10 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_unknown_address_shows_the_custom_404_page` | An unknown address shows the custom 404 page with a link home | Polish |
 | home | `test_404_page_keeps_the_main_navigation` | The 404 page keeps the main navigation | Polish |
 | home | `test_500_page_leads_back_home_without_a_request` | The 500 page renders on its own and links home | Polish |
+| home | `test_shows_the_starting_price_and_time_left` | An artwork at auction shows "€100 · 7 days left" on the home page | Polish |
+| home | `test_shows_the_highest_bid_once_there_are_bids` | After a bid, the home page shows the highest bid | Polish |
+| home | `test_artwork_not_at_auction_shows_no_price` | An artwork not at auction shows no price or time | Polish |
+| home | `test_queries_do_not_grow_with_the_number_of_artworks` | The home page uses the same number of queries for 2 or 6 artworks | Polish |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -394,7 +398,9 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 `test_framing_is_shown_when_available` now expects "+€60": the frame price uses the same format as every other price.
 
-Result: 350 tests, all passing.
+The query test passed before the change: it guards the home page against one query per artwork.
+
+Result: 354 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 

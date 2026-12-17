@@ -1,13 +1,18 @@
 """Tests for the home app."""
 
+from datetime import timedelta
 from decimal import Decimal
 
+from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from artworks.models import Artwork
 from artworks.tests import IN_MEMORY_STORAGE, make_artist, make_artwork
+from auctions.tests import make_auction, make_buyer
 from checkout.tests import make_paid_order, make_won_order
 
 
@@ -197,3 +202,50 @@ class ErrorPageTests(TestCase):
         html = render_to_string('500.html')
         self.assertIn('Something went wrong on our side.', html)
         self.assertInHTML('<a href="/">Back to the home page</a>', html)
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class HomeAuctionCaptionTests(TestCase):
+    """On the home page, an artwork at auction shows its current price and
+    time left, always visible like its title."""
+
+    def setUp(self):
+        self.artist = make_artist()
+
+    def at_auction(self, title='Low Tide'):
+        artwork = make_artwork(
+            self.artist, title=title, status=Artwork.Status.APPROVED
+        )
+        # An hour more than a week, so the page reliably reads '7 days'
+        return make_auction(
+            artwork, starting_price=Decimal('100.00'),
+            ends_at=timezone.now() + timedelta(days=7, hours=1),
+        )
+
+    def test_shows_the_starting_price_and_time_left(self):
+        self.at_auction()
+        response = self.client.get('/')
+        self.assertContains(response, '€100 · 7 days left')
+
+    def test_shows_the_highest_bid_once_there_are_bids(self):
+        auction = self.at_auction()
+        auction.place_bid(make_buyer(), Decimal('180.00'))
+        response = self.client.get('/')
+        self.assertContains(response, '€180 · 7 days left')
+
+    def test_artwork_not_at_auction_shows_no_price(self):
+        make_artwork(self.artist, status=Artwork.Status.APPROVED)
+        response = self.client.get('/')
+        self.assertNotContains(response, 'days left')
+
+    def test_queries_do_not_grow_with_the_number_of_artworks(self):
+        # Prices come with the artworks, never one query per artwork
+        for number in range(2):
+            self.at_auction(f'Work {number}')
+        with CaptureQueriesContext(connection) as few:
+            self.client.get('/')
+        for number in range(2, 6):
+            self.at_auction(f'Work {number}')
+        with CaptureQueriesContext(connection) as many:
+            self.client.get('/')
+        self.assertEqual(len(few), len(many))

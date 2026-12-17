@@ -1,8 +1,10 @@
 """Views for the home app."""
 
+from django.db.models import Prefetch
 from django.shortcuts import render
 
 from artworks.models import Artwork
+from auctions.models import Auction
 
 # The home page shows a small, calm selection: six to eight artworks
 HOME_ARTWORK_COUNT = 8
@@ -16,6 +18,12 @@ def index(request):
     artworks = (
         Artwork.objects.public().with_sold_price()
         .select_related('artist').order_by('-created_at')
+        # Each artwork's live auction, with its price, in one more query
+        .prefetch_related(Prefetch(
+            'auctions',
+            queryset=Auction.objects.live().with_price_now(),
+            to_attr='live_auctions',
+        ))
     )
     context = {'artworks': artworks[:HOME_ARTWORK_COUNT]}
     return render(request, 'home/index.html', context)
