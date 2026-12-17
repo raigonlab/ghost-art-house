@@ -159,6 +159,21 @@ class GhostTests(TestCase):
         )
         self.assertContains(response, artwork.image.url)
 
+    def test_artwork_page_says_sold_for_the_final_price(self):
+        artwork = make_paid_order(self.buyer).auction.artwork
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertContains(response, 'Sold for €130')
+        self.assertNotContains(response, 'Not at auction right now.')
+
+    def test_artwork_page_awaiting_payment_is_not_sold(self):
+        artwork = make_won_order(self.buyer).auction.artwork
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertNotContains(response, 'Sold for')
+
     def test_artwork_awaiting_payment_is_not_a_ghost(self):
         artwork = make_won_order(self.buyer).auction.artwork
         response = self.client.get('/')
