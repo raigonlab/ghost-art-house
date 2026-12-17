@@ -27,6 +27,15 @@ main {
     padding: 3rem 1.5rem;
 }
 
+/* One readable width for the whole page: on wide screens the header,
+   messages and content stay together instead of drifting to the edges */
+.site-header,
+.messages,
+main {
+    max-width: 80rem;
+    margin-inline: auto;
+}
+
 /* Visible focus for every interactive element (WCAG 2.4.7) */
 a:focus-visible,
 button:focus-visible {
