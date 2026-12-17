@@ -354,6 +354,19 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_a_changed_choice_updates_the_payment_amount` | A changed total updates the amount on Stripe before payment | #41 |
 | checkout | `test_an_unchanged_amount_is_not_sent_again` | An unchanged total is not sent to Stripe again | #41 |
 | checkout | `test_purchase_page_shows_the_frame_and_its_dispatch_time` | The purchase page shows the frame and the order's dispatch time | #41 |
+| home | `test_demo_accounts_log_in_with_the_demo_password` | The demo artists and collectors log in with `DEMO_PASSWORD` | Demo data |
+| home | `test_artists_have_their_display_names` | The two demo artists show as "Rai" and "Edna Lima" | Demo data |
+| home | `test_curator_is_staff_with_its_own_password` | The curator is staff and uses `DEMO_ADMIN_PASSWORD`, never the public demo password | Demo data |
+| home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
+| home | `test_ten_artworks_with_images_and_alt_text` | Ten artworks, each with an image and alternative text | Demo data |
+| home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
+| home | `test_knot_is_sold_and_paid` | Knot's auction has ended and its order is paid by `collector-b` | Demo data |
+| home | `test_heat_awaits_payment_and_offers_a_frame` | Heat awaits payment from `collector-a`, with a frame on offer | Demo data |
+| home | `test_three_live_auctions_have_bids_from_collectors` | Crossing, Green Eye and Violin in Blue are live, led by a collector's bid | Demo data |
+| home | `test_cairn_ends_within_a_day` | Cairn is live and ends within 24 hours | Demo data |
+| home | `test_three_live_auctions_have_no_bids_yet` | Hook, Blue Portrait and Calla Lilies are live without bids | Demo data |
+| home | `test_running_it_again_changes_nothing` | Running the command again creates nothing and says the data already exists | Demo data |
+| home | `test_without_a_demo_password_nothing_is_created` | Without `DEMO_PASSWORD` the command stops and creates nothing | Demo data |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -361,7 +374,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 
 The fake Stripe payment used by the payment step tests now carries its amount, which the page compares with the order's total.
 
-Result: 323 tests, all passing.
+The demo data tests use small generated images, so they never need the real photos or Cloudinary.
+
+Result: 336 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -722,6 +737,22 @@ Accounts used: `artist-a` and `curator` on the site. Quiet Tide offers a frame f
 | Go back and choose Unframed | The total returns to €15,950 | Pass |
 | Choose Framed again and pay with the test card 4242 4242 4242 4242 | Payment received; the purchase page shows the frame and "framed … within 12 working days" | Pass |
 
+### Demo data (seed_demo)
+
+Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bin/python manage.py seed_demo`. Accounts used: the demo accounts in private windows, and `curator` in the admin.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Logged out, open `/` | The demo artworks with images; Knot shows as a ghost with "Sold" and its price; Bust is not shown | Pass |
+| Logged out, open `/auctions/` | Seven live auctions with price and time left; Cairn ends tomorrow | Pass |
+| Logged out, open `/artworks/4/` (Crossing) | Image, 59 × 42 cm, shipping €25 from Switzerland, current bid above €180 | Pass |
+| Log in as `collector-a` at `/accounts/login/` | Login works; the "Pay now" notice for Heat shows on every page | Pass |
+| As `collector-a`, open `/checkout/6/` (Heat) | The framing choice: unframed €870, framed €990 | Pass |
+| As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pass |
+| As `rai`, open `/checkout/5/sale/` (Knot) | The shipping address of Collector B | Pass |
+| As `curator`, open `/admin/artworks/artwork/` | Bust is listed as pending review | Pass |
+| Run `seed_demo` again | "The demo data already exists: nothing to do."; nothing is created | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -772,3 +803,4 @@ Bugs found while testing are recorded here, with their cause and fix.
 | Deleting an artwork that had been at auction showed a server error (500) | Auctions protect their artwork from deletion (`PROTECT`), even auctions that never received a bid | The model deletes auctions without bids together with the artwork, in one transaction; an artwork with bids is still never deleted; covered by four tests |
 | Editing an artwork at auction left the auction live but hidden | The edit sent the artwork back to review without touching its auction | Editing now warns the artist, requires a confirmation checked on the server, and cancels the live auction in the same transaction; covered by five tests |
 | The curation list did not show waiting artworks first | The admin changelist applies its own ordering on top of the query | The ordering moved to the admin's `get_ordering`, covered by a test |
+| `seed_demo` stopped at the first artwork with "File extension is not allowed" | The image was uploaded first and checked afterwards, and Cloudinary stores the file under a name without its extension. The tests keep files in memory, where the name keeps its extension, so only the real service showed it | The artwork is now checked while the image still has its local name, and uploaded only when it passes |
