@@ -22,7 +22,7 @@ from artworks.models import Artwork
 from artworks.tests import (
     IN_MEMORY_STORAGE, PASSWORD, make_artist, make_artwork,
 )
-from auctions.models import Auction
+from auctions.models import Auction, format_euros
 from auctions.tests import make_auction, make_buyer
 
 from .models import Order
@@ -1118,3 +1118,48 @@ class FramingChoiceTests(TestCase):
         )
         self.assertContains(response, 'Frame')
         self.assertContains(response, 'within 12 working days')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
+class ThousandsSeparatorTests(TestCase):
+    """Prices of €1,000 or more are grouped with a comma, so they read
+    at a glance; the bid field keeps a plain number."""
+
+    def setUp(self):
+        self.buyer = make_buyer()
+
+    def big_order(self):
+        """An awaiting order won with €1,500, shipping €25."""
+        order = make_won_order(self.buyer)
+        order.amount = Decimal('1500.00')
+        order.save()
+        return order
+
+    def test_format_euros_groups_thousands(self):
+        self.assertEqual(format_euros(Decimal('1170')), '€1,170')
+        self.assertEqual(format_euros(Decimal('1170.50')), '€1,170.50')
+
+    def test_artwork_page_groups_the_current_price(self):
+        artwork = make_artwork(make_artist(), status=Artwork.Status.APPROVED)
+        make_auction(artwork, starting_price=Decimal('1200.00'))
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertContains(response, '€1,200')
+        # The bid field takes a plain number, never a grouped one
+        self.assertContains(response, 'value="1200"')
+
+    def test_checkout_groups_the_total(self):
+        order = self.big_order()
+        self.client.login(username='buyer', password=PASSWORD)
+        response = self.client.get(
+            reverse('checkout:shipping', args=[order.pk])
+        )
+        self.assertContains(response, '€1,525')
+
+    def test_ghost_groups_the_final_price(self):
+        order = self.big_order()
+        order.status = Order.Status.PAID
+        order.save()
+        response = self.client.get('/')
+        self.assertContains(response, 'Sold · €1,500')
