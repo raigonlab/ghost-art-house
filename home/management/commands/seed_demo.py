@@ -255,12 +255,14 @@ class Command(BaseCommand):
             artist=artist,
             **{field: entry[field] for field in ARTWORK_FIELDS},
         )
-        with open(images / entry['image'], 'rb') as image:
-            artwork.image.save(entry['image'], File(image), save=False)
         if entry['state'] != 'pending':
             artwork.approve()
-        artwork.full_clean()
-        artwork.save()
+        with open(images / entry['image'], 'rb') as image:
+            # Checked before the upload: Cloudinary stores the file under a
+            # name without its extension, which the image check would refuse
+            artwork.image = File(image, name=entry['image'])
+            artwork.full_clean()
+            artwork.save()
         return artwork
 
     def set_state(self, artwork, entry, collectors):
