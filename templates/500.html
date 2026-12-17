@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Server error · Ghost Art House</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Django renders this page without a request when the server fails,
+         so it stands alone: no menu, user or messages, only a way home -->
+    <main id="main-content" class="error-page">
+        <h1>Something went wrong on our side.</h1>
+        <p>Please try again in a moment. If you were bidding or paying, check your account page before trying again.</p>
+        <p><a href="/">Back to the home page</a></p>
+    </main>
+</body>
+</html>

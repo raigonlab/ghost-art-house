@@ -734,3 +734,13 @@ h1 {
 .certificate dd {
     margin: 0;
 }
+
+/* Error pages (404 and 500): short and calm, with one way back home */
+.error-page {
+    max-width: 32rem;
+}
+
+.error-page h1 {
+    font-size: 1.25rem;
+    font-weight: 400;
+}

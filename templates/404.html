@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Page not found · Ghost Art House{% endblock %}
+
+{% block content %}
+<!-- Shown by Django for any unknown address while DEBUG is off -->
+<div class="error-page">
+    <h1>This page does not exist.</h1>
+    <p>The address may be mistyped, or the artwork may no longer be online.</p>
+    <p><a href="/">Back to the home page</a></p>
+</div>
+{% endblock %}
