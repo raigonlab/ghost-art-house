@@ -317,7 +317,9 @@ class TimeLeftTests(TestCase):
         )
 
     def test_minutes_left_in_the_last_hour(self):
-        self.assertEqual(self.read(minutes=12), '12 minutes left · ends 12:12')
+        self.assertEqual(
+            self.read(minutes=12), '12 minutes left · ends 12:12'
+        )
 
     def test_ended(self):
         self.assertEqual(self.read(minutes=-1), 'Ended')
