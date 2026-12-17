@@ -12,6 +12,11 @@
     --bs-link-hover-color: var(--ink);
     --bs-link-hover-color-rgb: 17, 17, 17;
     --bs-secondary-color: var(--muted);
+    /* Square corners on buttons, fields and alerts, like the site's thin
+       outlines (status labels, the ghost): one shape language */
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
 }
 
 /* Page */
@@ -25,6 +30,15 @@ body {
 
 main {
     padding: 3rem 1.5rem;
+}
+
+/* One readable width for the whole page: on wide screens the header,
+   messages and content stay together instead of drifting to the edges */
+.site-header,
+.messages,
+main {
+    max-width: 80rem;
+    margin-inline: auto;
 }
 
 /* Visible focus for every interactive element (WCAG 2.4.7) */
@@ -72,9 +86,18 @@ button:focus-visible {
     text-transform: uppercase;
 }
 
+/* One type scale for every page, smaller than Bootstrap's defaults, so
+   headings guide the eye without competing with the art */
 h1 {
     margin: 0 0 1rem;
+    font-size: 1.75rem;
+    font-weight: 500;
     line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
 }
 
 /* Menu links: plain text in the site's ink, never Bootstrap blue */
@@ -701,11 +724,6 @@ h1 {
 /* Purchase page: the order, the delivery and the certificate */
 .purchase section {
     margin-top: 2.5rem;
-}
-
-.purchase h2 {
-    font-size: 1.1rem;
-    font-weight: 600;
 }
 
 .purchase-image {
