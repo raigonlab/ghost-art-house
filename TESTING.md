@@ -754,6 +754,17 @@ Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bi
 | As `curator`, open `/admin/artworks/artwork/` | Bust is listed as pending review | Pass |
 | Run `seed_demo` again | "The demo data already exists: nothing to do."; nothing is created | Pass |
 
+### Payment on the live site
+
+Tested on https://ghost-art-house.onrender.com after `seed_demo` ran on deploy. Account used: `collector-a` on the site, in a private window.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Log in as `collector-a` | The "Pay now" notice for Heat shows at the top | Pass |
+| Select "Pay now", choose the framing, add an invented address and continue | The payment page with the total from the server | Pass |
+| Pay with the test card 4242 4242 4242 4242 | "Payment received. Your order is confirmed as soon as Stripe notifies us." | Pass |
+| Open the account page | Heat reads "Won · Paid · View purchase", so Stripe's webhook reached the live site and was verified; the "Pay now" notice is gone | Pass |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
