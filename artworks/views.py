@@ -132,7 +132,8 @@ class ArtworkDetailView(DetailView):
         if self.request.user.is_authenticated:
             # The artist may also preview their own artworks
             artworks |= Artwork.objects.filter(artist__user=self.request.user)
-        return artworks.select_related('artist')
+        # A sold artwork says so, with its final price
+        return artworks.with_sold_price().select_related('artist')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

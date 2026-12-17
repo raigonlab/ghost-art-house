@@ -46,6 +46,9 @@
                         <button type="submit" class="btn btn-dark">Place bid</button>
                     </form>
                 {% endif %}
+            {% elif artwork.sold_price %}
+                <!-- The same news as the ghost on the home page -->
+                <p class="auction-panel-price">Sold for €{{ artwork.sold_price|floatformat:"-2g" }}</p>
             {% else %}
                 <p>Not at auction right now.</p>
             {% endif %}
