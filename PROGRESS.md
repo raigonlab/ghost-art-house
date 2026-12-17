@@ -176,13 +176,14 @@ Target: Distinction.
 - #15 contrast: links and help text raised to WCAG AA; form fields get the dark focus outline.
 - Custom 404 and 500 pages; long Python lines wrapped to 79 characters.
 - README: a Features section by type of user. 350 tests, all passing.
+- UX heuristic review: nine fixes (price and time on the home page, "Sold for" on the artwork page, readable width, one heading scale, square corners, link to all auctions, footer, favicon, title separators). 358 tests, all passing.
 
 ### Decisions
 30. Demo images are small copies (1600 px, no EXIF) without a watermark.
 31. The curator's password (`DEMO_ADMIN_PASSWORD`) stays out of the public README and is sent to the assessor with the submission.
 
 ### Open
-- Manual checks pending (marked Pending in TESTING.md): thousands separator, error pages on the live site.
+- Manual checks pending (marked Pending in TESTING.md): thousands separator, error pages and the UX polish, on the live site.
 - The W3C validator refuses automated requests: HTML and CSS validation is done by hand in the browser.
 - Refresh the demo dates before the assessment: live auctions end between 21 and 25 December, and Heat is now paid, so no sale awaits payment.
 
