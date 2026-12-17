@@ -408,7 +408,7 @@ Neon was chosen because its free database does not expire.
 
 ### Demo Accounts
 
-The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and ten artworks, with auctions in every state. All demo accounts use the password **DEMO_PASSWORD_TO_ADD**.
+The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and ten artworks, with auctions in every state. All demo accounts use the password `ghost-demo-2027`.
 
 | Account | Role | What to try |
 | --- | --- | --- |
@@ -497,7 +497,7 @@ Python 3.12 and a Neon database are required.
 ### Media
 
 - Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
-- Artworks by Edna Lima (EDNA_LINK_TO_ADD): the five paintings in the demo data, used with the artist's written permission.
+- Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 
 Demo images are small copies, without location or camera data.
 
