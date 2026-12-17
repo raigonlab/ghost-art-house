@@ -372,6 +372,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_sold_artwork_shows_an_outline_not_its_image` | A sold artwork shows an outline in its own proportions, not its image | #44 |
 | home | `test_ghost_still_links_to_the_artwork_page` | The ghost still links to the artwork page | #44 |
 | home | `test_artwork_page_still_shows_the_image_once_sold` | The artwork page keeps the image after the sale | #44 |
+| home | `test_artwork_page_says_sold_for_the_final_price` | A sold artwork's page reads "Sold for €130" instead of "Not at auction" | Polish |
+| home | `test_artwork_page_awaiting_payment_is_not_sold` | An artwork waiting for payment is not called sold | Polish |
 | home | `test_artwork_awaiting_payment_is_not_a_ghost` | An artwork waiting for payment keeps its image | #44 |
 | home | `test_artwork_without_a_sale_shows_its_image` | An artwork without a sale keeps its image | #44 |
 | checkout | `test_format_euros_groups_thousands` | Messages read "€1,170" and "€1,170.50" | Polish |
@@ -400,7 +402,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 354 tests, all passing.
+Result: 356 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
