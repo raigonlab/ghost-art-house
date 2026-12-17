@@ -25,7 +25,7 @@
                         <span class="drift-title">{{ artwork.title }}</span>
                         <span class="drift-artist">{{ artwork.artist.display_name }}</span>
                         {% if artwork.sold_price %}
-                            <span class="drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2" }}</span>
+                            <span class="drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
                         {% endif %}
                     </span>
                 </a>

@@ -32,7 +32,7 @@
                     {% for auction, status in bids %}
                         <tr>
                             <td><a href="{% url 'artworks:detail' auction.artwork.pk %}">{{ auction.artwork.title }}</a></td>
-                            <td>€{{ auction.current_price|floatformat:"-2" }}</td>
+                            <td>€{{ auction.current_price|floatformat:"-2g" }}</td>
                             <td>
                                 {{ status }}
                                 {% with order=auction.get_order %}
@@ -82,7 +82,7 @@
                     {% for auction in sales %}
                         <tr>
                             <td><a href="{% url 'artworks:detail' auction.artwork.pk %}">{{ auction.artwork.title }}</a></td>
-                            <td>€{{ auction.current_price|floatformat:"-2" }}</td>
+                            <td>€{{ auction.current_price|floatformat:"-2g" }}</td>
                             <td>
                                 {{ auction.result_label }}
                                 {% with order=auction.get_order %}

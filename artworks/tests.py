@@ -697,7 +697,7 @@ class ArtworkPageTests(TestCase):
         self.artwork.framing_days = 7
         self.artwork.save()
         response = self.client.get(self.url)
-        self.assertContains(response, 'Framing available: +€60.00, +7 days')
+        self.assertContains(response, 'Framing available: +€60, +7 days')
 
     def test_framing_is_not_mentioned_when_unavailable(self):
         response = self.client.get(self.url)

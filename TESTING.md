@@ -374,6 +374,10 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_artwork_page_still_shows_the_image_once_sold` | The artwork page keeps the image after the sale | #44 |
 | home | `test_artwork_awaiting_payment_is_not_a_ghost` | An artwork waiting for payment keeps its image | #44 |
 | home | `test_artwork_without_a_sale_shows_its_image` | An artwork without a sale keeps its image | #44 |
+| checkout | `test_format_euros_groups_thousands` | Messages read "€1,170" and "€1,170.50" | Polish |
+| checkout | `test_artwork_page_groups_the_current_price` | The artwork page reads "€1,200"; the bid field keeps the plain number 1200 | Polish |
+| checkout | `test_checkout_groups_the_total` | The checkout total reads "€1,525" | Polish |
+| checkout | `test_ghost_groups_the_final_price` | The ghost reads "Sold · €1,500" | Polish |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -385,7 +389,9 @@ The demo data tests use small generated images, so they never need the real phot
 
 The four ghost tests that keep an image or a link passed before the ghost was built. They stay as guards, so the ghost never hides an artwork that is not sold.
 
-Result: 343 tests, all passing.
+`test_framing_is_shown_when_available` now expects "+€60": the frame price uses the same format as every other price.
+
+Result: 347 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -786,6 +792,15 @@ Development database with the demo data. No account needed.
 | Move through the page with the Tab key | The ghost's link takes a visible focus, like the others | Pass |
 | Narrow the window to a phone width | The outline fills the column without distortion | Pass |
 | Reload `/` after the ordering fix | The newest artworks come first again | Pass |
+
+### Thousands separator in prices
+
+Development database with the demo data.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open `/auctions/` | Green Eye and the other paintings read "€1,170" style prices | Pending |
+| As `collector-a`, open Green Eye and place a bid | The bid field shows a plain number; the confirmation reads "€1,180" style | Pending |
 
 ## User Story Testing
 

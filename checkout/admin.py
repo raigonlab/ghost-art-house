@@ -2,6 +2,8 @@
 
 from django.contrib import admin
 
+from auctions.models import format_euros
+
 from .models import Order
 
 
@@ -34,7 +36,7 @@ class OrderAdmin(admin.ModelAdmin):
 
     @admin.display(description='Total')
     def total(self, order):
-        return f'€{order.total}'
+        return format_euros(order.total)
 
     def has_add_permission(self, request):
         return False
