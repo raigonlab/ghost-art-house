@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load auction_tags %}
 
 {% block content %}
 <div class="home-intro">
@@ -24,6 +25,9 @@
                     <span class="drift-caption">
                         <span class="drift-title">{{ artwork.title }}</span>
                         <span class="drift-artist">{{ artwork.artist.display_name }}</span>
+                        {% for auction in artwork.live_auctions %}
+                            <span class="drift-auction">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left }}</span>
+                        {% endfor %}
                         {% if artwork.sold_price %}
                             <span class="drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
                         {% endif %}

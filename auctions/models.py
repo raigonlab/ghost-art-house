@@ -7,6 +7,8 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
+from django.db.models import Max
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from artworks.models import Artwork
@@ -48,6 +50,16 @@ class AuctionQuerySet(models.QuerySet):
             status=Auction.Status.LIVE,
             ends_at__gt=timezone.now(),
             artwork__in=Artwork.objects.public(),
+        )
+
+    def with_price_now(self):
+        """
+        Add price_now to each auction: the highest bid, or the starting
+        price before the first bid. The same rule as current_price, worked
+        out by the database, so a list of auctions needs one query.
+        """
+        return self.annotate(
+            price_now=Coalesce(Max('bids__amount'), 'starting_price')
         )
 
     def bid_on_by(self, user):

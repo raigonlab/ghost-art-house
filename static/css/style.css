@@ -435,11 +435,13 @@ h1 {
 
 .drift-title,
 .drift-artist,
+.drift-auction,
 .drift-sold {
     display: block;
 }
 
 .drift-artist,
+.drift-auction,
 .drift-sold {
     color: #555555;
 }
