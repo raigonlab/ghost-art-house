@@ -1,0 +1,331 @@
+"""
+seed_demo: fill an empty site with demo accounts, artworks and auctions in
+every state, so the assessor sees a full site and manual tests are easy to
+repeat. Everything is created through the models' own methods, so the demo
+follows the same rules as real users.
+
+Passwords come from the environment, never from the code:
+DEMO_PASSWORD for the artists and collectors (shared in the README) and
+DEMO_ADMIN_PASSWORD for the curator (given privately to the assessor).
+
+Usage: python manage.py seed_demo [--images PATH]
+Management commands:
+https://docs.djangoproject.com/en/5.2/howto/custom-management-commands/
+"""
+
+import os
+from datetime import timedelta
+from decimal import Decimal
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.files import File
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+from accounts.models import ArtistProfile
+from artworks.models import Artwork
+from auctions.models import Auction
+from checkout.models import Order
+
+User = get_user_model()
+
+# The first demo account: if it exists, the demo has already been created
+MARKER_USERNAME = 'rai'
+
+ARTISTS = {
+    'rai': {
+        'display_name': 'Rai',
+        'bio': 'Artist and designer. Digital charcoal drawings, printed on '
+               'cotton rag paper.',
+    },
+    'edna-lima': {
+        'display_name': 'Edna Lima',
+        'bio': 'Painter working in oil and acrylic on canvas.',
+    },
+}
+COLLECTORS = ['collector-a', 'collector-b']
+
+# Details shared by all of Rai's prints
+RAI_PRINT = {
+    'medium': 'Giclée print of a digital charcoal drawing, on cotton rag '
+              'paper',
+    'height_cm': 59, 'width_cm': 42, 'depth_cm': None,
+    'signed': True, 'year': 2025,
+    'shipping_price': Decimal('25'), 'ships_from': 'Switzerland',
+    'dispatch_days': 5,
+    'framing_price': Decimal('60'), 'framing_days': 5,
+}
+# Details shared by all of Edna Lima's paintings
+EDNA_PAINTING = {
+    'depth_cm': 3, 'signed': True, 'year': 2024,
+    'shipping_price': Decimal('90'), 'ships_from': 'Brazil',
+    'dispatch_days': 10,
+    'framing_price': None, 'framing_days': None,
+}
+
+# Each artwork, its image and the state its auction is left in
+ARTWORKS = [
+    {
+        'artist': 'rai', 'image': 'rai-01.jpg', 'title': 'Crossing',
+        'price': 180, 'state': 'live_with_bids',
+        'description': 'Two heavy strokes cross and press into each other, '
+                       'the charcoal grain left raw.',
+        'alt_text': 'Dense black charcoal strokes crossing at the centre '
+                    'of white paper.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-02.jpg', 'title': 'Hook',
+        'price': 150, 'state': 'live',
+        'description': 'A single gesture that bends and fades, most of the '
+                       'sheet left empty.',
+        'alt_text': 'One curved black stroke, like a hook, fading downward '
+                    'on white paper.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-03.jpg', 'title': 'Cairn',
+        'price': 180, 'state': 'ending_soon',
+        'description': 'Stacked marks rise like a pile of stones on a path.',
+        'alt_text': 'Grey and black charcoal bands stacked into a narrowing '
+                    'tower.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-04.jpg', 'title': 'Knot',
+        'price': 200, 'state': 'paid',
+        'description': 'A thick loop folds back on itself and closes.',
+        'alt_text': 'A heavy black charcoal loop folded into a knot on '
+                    'white paper.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-05.jpg', 'title': 'Bust',
+        'price': 220, 'state': 'pending',
+        'description': 'A head and shoulders built from smudged charcoal, '
+                       'without features.',
+        'alt_text': 'A charcoal silhouette of a head and shoulders, softly '
+                    'smudged.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-01.jpg', 'title': 'Green Eye',
+        'price': 900, 'state': 'live_with_bids',
+        'medium': 'Oil on canvas', 'height_cm': 100, 'width_cm': 80,
+        'description': 'A face in close-up, where the paint runs like '
+                       'tears.',
+        'alt_text': "A woman's face in close-up: one green eye, red lips, "
+                    'and paint running down like tears.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-02.jpg',
+        'title': 'Blue Portrait', 'price': 850, 'state': 'live',
+        'medium': 'Oil on canvas', 'height_cm': 90, 'width_cm': 70,
+        'description': 'A portrait built from blocks of colour and cut by '
+                       'light.',
+        'alt_text': 'A face painted in blocks of blue, orange and red, '
+                    'crossed by white diagonal lines.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-03.jpg',
+        'title': 'Violin in Blue', 'price': 700, 'state': 'live_with_bids',
+        'medium': 'Acrylic on canvas', 'height_cm': 80, 'width_cm': 60,
+        'description': 'A violin resting in deep blue, warm against cold.',
+        'alt_text': 'A violin and bow in warm colours against a deep blue '
+                    'background.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-04.jpg',
+        'title': 'Calla Lilies', 'price': 950, 'state': 'live',
+        'medium': 'Oil on canvas', 'height_cm': 80, 'width_cm': 100,
+        'description': 'Figures and flowers grow into one another.',
+        'alt_text': 'Pale figures and white calla lilies intertwined, in '
+                    'cream and brown tones.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-05.jpg', 'title': 'Heat',
+        'price': 600, 'state': 'awaiting_payment',
+        'medium': 'Acrylic on canvas', 'height_cm': 70, 'width_cm': 100,
+        'description': 'Poured colour, left to find its own shape.',
+        'alt_text': 'An abstract pour of red, yellow and white with blue '
+                    'drops.',
+        **EDNA_PAINTING,
+        # The one painting offered with a frame, to show the checkout choice
+        'framing_price': Decimal('120'), 'framing_days': 7,
+    },
+]
+
+# Fields copied as they are from each entry above onto the Artwork
+ARTWORK_FIELDS = [
+    'title', 'medium', 'height_cm', 'width_cm', 'depth_cm', 'signed',
+    'year', 'description', 'alt_text', 'shipping_price', 'ships_from',
+    'dispatch_days', 'framing_price', 'framing_days',
+]
+
+# A made-up address for the paid demo order, so the artist's sale page
+# shows where to send the artwork
+DEMO_ADDRESS = {
+    'full_name': 'Collector B',
+    'address_line1': '1 Demo Street',
+    'city': 'Zurich',
+    'postcode': '8000',
+    'country': 'Switzerland',
+}
+
+
+class Command(BaseCommand):
+    help = 'Create the demo accounts, artworks and auctions (run once).'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--images',
+            default=str(Path(settings.BASE_DIR) / 'demo' / 'images'),
+            help='Folder with the demo images (default: demo/images).',
+        )
+
+    def handle(self, *args, **options):
+        if User.objects.filter(username=MARKER_USERNAME).exists():
+            self.stdout.write('The demo data already exists: nothing to do.')
+            return
+
+        # Every check runs before anything is written
+        password = os.environ.get('DEMO_PASSWORD', '')
+        admin_password = os.environ.get('DEMO_ADMIN_PASSWORD', '')
+        if not password:
+            raise CommandError('Set DEMO_PASSWORD in the environment.')
+        new_curator = not User.objects.filter(username='curator').exists()
+        if new_curator and not admin_password:
+            raise CommandError('Set DEMO_ADMIN_PASSWORD in the environment.')
+        if admin_password == password:
+            raise CommandError(
+                'DEMO_ADMIN_PASSWORD must differ from DEMO_PASSWORD.'
+            )
+        images = Path(options['images'])
+        missing = [
+            entry['image'] for entry in ARTWORKS
+            if not (images / entry['image']).is_file()
+        ]
+        if missing:
+            raise CommandError(f'Missing images: {", ".join(missing)}')
+
+        # All or nothing: an error halfway leaves the database untouched
+        with transaction.atomic():
+            if new_curator:
+                User.objects.create_superuser(
+                    username='curator', password=admin_password
+                )
+            artists = self.create_artists(password)
+            collectors = [
+                User.objects.create_user(username=name, password=password)
+                for name in COLLECTORS
+            ]
+            for entry in ARTWORKS:
+                artwork = self.create_artwork(
+                    entry, artists[entry['artist']], images
+                )
+                self.set_state(artwork, entry, collectors)
+
+        self.stdout.write(self.style.SUCCESS(
+            f'Created the demo: {len(ARTWORKS)} artworks, '
+            f'{len(ARTISTS)} artists, {len(COLLECTORS)} collectors.'
+        ))
+
+    def create_artists(self, password):
+        """Each artist's account and profile, by username."""
+        artists = {}
+        for username, profile in ARTISTS.items():
+            user = User.objects.create_user(
+                username=username, password=password
+            )
+            artists[username] = ArtistProfile.objects.create(
+                user=user, **profile
+            )
+        return artists
+
+    def create_artwork(self, entry, artist, images):
+        """One artwork with its image, checked by the model's validation."""
+        artwork = Artwork(
+            artist=artist,
+            **{field: entry[field] for field in ARTWORK_FIELDS},
+        )
+        if entry['state'] != 'pending':
+            artwork.approve()
+        with open(images / entry['image'], 'rb') as image:
+            # Checked before the upload: Cloudinary stores the file under a
+            # name without its extension, which the image check would refuse
+            artwork.image = File(image, name=entry['image'])
+            artwork.full_clean()
+            artwork.save()
+        return artwork
+
+    def set_state(self, artwork, entry, collectors):
+        """Leave the artwork's auction in the state the demo needs."""
+        state = entry['state']
+        if state == 'pending':
+            return
+        now = timezone.now()
+        if state == 'ending_soon':
+            ends_at = now + timedelta(hours=18)
+        elif state in ('live', 'live_with_bids'):
+            # Spread the endings, so the list shows different times left
+            ends_at = now + timedelta(days=3 + artwork.pk % 8)
+        else:
+            # Open for the bids first; close() moves the end into the past
+            ends_at = now + timedelta(days=1)
+        starting_price = Decimal(entry['price'])
+        auction = Auction(
+            artwork=artwork, starting_price=starting_price,
+            starts_at=now - timedelta(days=2), ends_at=ends_at,
+        )
+        auction.full_clean()
+        auction.save()
+
+        if state in ('live_with_bids', 'paid', 'awaiting_payment'):
+            self.place_bids(auction, starting_price, collectors, state)
+        if state in ('paid', 'awaiting_payment'):
+            self.close(auction, state)
+
+    def place_bids(self, auction, starting_price, collectors, state):
+        """
+        Alternate bids between the two collectors, through place_bid, so
+        every bid is checked like a real one. The last bidder wins:
+        collector-b for the paid sale, collector-a for the one awaiting
+        payment.
+        """
+        winner, other = collectors[0], collectors[1]
+        if state == 'paid':
+            winner, other = other, winner
+        # About a tenth of the starting price, at least €10
+        step = max(Decimal('10'), round(starting_price / 10))
+        auction.place_bid(other, starting_price)
+        auction.place_bid(winner, starting_price + step)
+        auction.place_bid(other, starting_price + 2 * step)
+        auction.place_bid(winner, starting_price + 3 * step)
+
+    def close(self, auction, state):
+        """
+        End the auction a few hours ago and close it through the model,
+        which creates the winner's order. The paid sale is then marked as
+        paid, as Stripe's confirmation would.
+        """
+        Auction.objects.filter(pk=auction.pk).update(
+            ends_at=timezone.now() - timedelta(hours=3)
+        )
+        auction.refresh_from_db()
+        auction.close_if_ended()
+        if state != 'paid':
+            return
+        order = auction.order
+        order.choose_framing(False)
+        for field, value in DEMO_ADDRESS.items():
+            setattr(order, field, value)
+        order.status = Order.Status.PAID
+        order.paid_at = timezone.now() - timedelta(hours=1)
+        order.save()
