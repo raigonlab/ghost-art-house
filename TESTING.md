@@ -743,7 +743,8 @@ Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bi
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Logged out, open `/` | The demo artworks with images; Knot shows as a ghost with "Sold" and its price; Bust is not shown | Pass |
+| Logged out, open `/` | The demo artworks with images; Bust is not shown | Pass |
+| Logged out, open `/` and find Knot | Knot shows as a ghost with "Sold" and its price | Not built yet: Knot shows as a normal artwork; the ghost is #44 |
 | Logged out, open `/auctions/` | Seven live auctions with price and time left; Cairn ends tomorrow | Pass |
 | Logged out, open `/artworks/4/` (Crossing) | Image, 59 × 42 cm, shipping €25 from Switzerland, current bid above €180 | Pass |
 | Log in as `collector-a` at `/accounts/login/` | Login works; the "Pay now" notice for Heat shows on every page | Pass |
