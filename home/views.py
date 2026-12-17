@@ -10,6 +10,12 @@ HOME_ARTWORK_COUNT = 8
 
 def index(request):
     """Show the public home page: one sentence and the newest artworks."""
-    artworks = Artwork.objects.public().select_related('artist')
+    # Sold artworks come with their final price, to show as ghosts. The
+    # order is given again: Django drops the model's default ordering
+    # from queries that aggregate, such as with_sold_price()
+    artworks = (
+        Artwork.objects.public().with_sold_price()
+        .select_related('artist').order_by('-created_at')
+    )
     context = {'artworks': artworks[:HOME_ARTWORK_COUNT]}
     return render(request, 'home/index.html', context)

@@ -7,6 +7,7 @@ from django.core.validators import (
     MinValueValidator,
 )
 from django.db import models, transaction
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from accounts.models import ArtistProfile
@@ -31,6 +32,20 @@ class ArtworkQuerySet(models.QuerySet):
         is still active."""
         return self.filter(
             status=Artwork.Status.APPROVED, artist__user__is_active=True
+        )
+
+    def with_sold_price(self):
+        """
+        Add sold_price to each artwork: its winning bid once the sale is
+        paid, or None. One query for the whole gallery. The status is
+        written out because checkout builds on this app, never the other
+        way round.
+        """
+        return self.annotate(
+            sold_price=Max(
+                'auctions__order__amount',
+                filter=Q(auctions__order__status='paid'),
+            )
         )
 
 
