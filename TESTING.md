@@ -802,6 +802,21 @@ Development database with the demo data.
 | Open `/auctions/` | Green Eye and the other paintings read "€1,170" style prices | Pending |
 | As `collector-a`, open Green Eye and place a bid | The bid field shows a plain number; the confirmation reads "€1,180" style | Pending |
 
+### Colour contrast (#15)
+
+Each colour pair was measured with the WCAG 2.2 contrast formula against the page background (#f7f7f7). AA asks for 4.5:1 for text.
+
+| Text | Before | After | Result |
+| --- | --- | --- | --- |
+| Links (Bootstrap blue #0d6efd) | 4.2:1 | Ink #111111, underlined: 17.6:1 | Pass after fix |
+| Form help text (Bootstrap grey #6c757d) | 4.4:1 | #555555: 7.0:1 | Pass after fix |
+| Grey captions and artist names (#555555) | 7.0:1 | unchanged | Pass |
+| Success and error messages | 7.2:1 and 7.1:1 | unchanged | Pass |
+| Dark buttons (white on #212529) | 15.4:1 | unchanged | Pass |
+| Danger button (white on #dc3545) | 4.5:1 | unchanged | Pass |
+
+The ghost's grey outline (2.0:1) is decorative: the word "Sold" carries the meaning, so the 3:1 rule for meaningful graphics does not apply.
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
