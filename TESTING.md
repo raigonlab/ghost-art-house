@@ -367,6 +367,13 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_three_live_auctions_have_no_bids_yet` | Hook, Blue Portrait and Calla Lilies are live without bids | Demo data |
 | home | `test_running_it_again_changes_nothing` | Running the command again creates nothing and says the data already exists | Demo data |
 | home | `test_without_a_demo_password_nothing_is_created` | Without `DEMO_PASSWORD` the command stops and creates nothing | Demo data |
+| home | `test_sold_price_is_only_given_for_paid_orders` | `with_sold_price()` gives the winning bid of a paid sale, and nothing for a sale awaiting payment | #44 |
+| home | `test_sold_artwork_shows_sold_and_its_final_price` | A sold artwork's caption reads "Sold · €130" | #44 |
+| home | `test_sold_artwork_shows_an_outline_not_its_image` | A sold artwork shows an outline in its own proportions, not its image | #44 |
+| home | `test_ghost_still_links_to_the_artwork_page` | The ghost still links to the artwork page | #44 |
+| home | `test_artwork_page_still_shows_the_image_once_sold` | The artwork page keeps the image after the sale | #44 |
+| home | `test_artwork_awaiting_payment_is_not_a_ghost` | An artwork waiting for payment keeps its image | #44 |
+| home | `test_artwork_without_a_sale_shows_its_image` | An artwork without a sale keeps its image | #44 |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -376,7 +383,9 @@ The fake Stripe payment used by the payment step tests now carries its amount, w
 
 The demo data tests use small generated images, so they never need the real photos or Cloudinary.
 
-Result: 336 tests, all passing.
+The four ghost tests that keep an image or a link passed before the ghost was built. They stay as guards, so the ghost never hides an artwork that is not sold.
+
+Result: 343 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -744,7 +753,7 @@ Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bi
 | Action | Expected | Result |
 | --- | --- | --- |
 | Logged out, open `/` | The demo artworks with images; Bust is not shown | Pass |
-| Logged out, open `/` and find Knot | Knot shows as a ghost with "Sold" and its price | Not built yet: Knot shows as a normal artwork; the ghost is #44 |
+| Logged out, open `/` and find Knot | Knot shows as a ghost with "Sold" and its price | Not built yet: Knot shows as a normal artwork; the ghost is #44 (built and tested below) |
 | Logged out, open `/auctions/` | Seven live auctions with price and time left; Cairn ends tomorrow | Pass |
 | Logged out, open `/artworks/4/` (Crossing) | Image, 59 × 42 cm, shipping €25 from Switzerland, current bid above €180 | Pass |
 | Log in as `collector-a` at `/accounts/login/` | Login works; the "Pay now" notice for Heat shows on every page | Pass |
@@ -764,6 +773,19 @@ Tested on https://ghost-art-house.onrender.com after `seed_demo` ran on deploy. 
 | Select "Pay now", choose the framing, add an invented address and continue | The payment page with the total from the server | Pass |
 | Pay with the test card 4242 4242 4242 4242 | "Payment received. Your order is confirmed as soon as Stripe notifies us." | Pass |
 | Open the account page | Heat reads "Won · Paid · View purchase", so Stripe's webhook reached the live site and was verified; the "Pay now" notice is gone | Pass |
+
+### The ghost of a sold artwork (#44)
+
+Development database with the demo data. No account needed.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open `/` | Knot shows as an empty upright outline with "Knot · Rai · Sold · €260" | Pass |
+| Look at the other artworks | They keep their images; Heat, waiting for payment, is not a ghost | Pass |
+| Select Knot's ghost | Knot's page opens with its image | Pass |
+| Move through the page with the Tab key | The ghost's link takes a visible focus, like the others | Pass |
+| Narrow the window to a phone width | The outline fills the column without distortion | Pass |
+| Reload `/` after the ordering fix | The newest artworks come first again | Pass |
 
 ## User Story Testing
 
@@ -816,3 +838,4 @@ Bugs found while testing are recorded here, with their cause and fix.
 | Editing an artwork at auction left the auction live but hidden | The edit sent the artwork back to review without touching its auction | Editing now warns the artist, requires a confirmation checked on the server, and cancels the live auction in the same transaction; covered by five tests |
 | The curation list did not show waiting artworks first | The admin changelist applies its own ordering on top of the query | The ordering moved to the admin's `get_ordering`, covered by a test |
 | `seed_demo` stopped at the first artwork with "File extension is not allowed" | The image was uploaded first and checked afterwards, and Cloudinary stores the file under a name without its extension. The tests keep files in memory, where the name keeps its extension, so only the real service showed it | The artwork is now checked while the image still has its local name, and uploaded only when it passes |
+| After the ghost was added, the home page showed the oldest artworks first | Django drops the model's default ordering from queries that aggregate, and `with_sold_price()` uses `Max` | The home view gives the order again with `order_by('-created_at')`; caught by the existing test for the eight newest artworks |
