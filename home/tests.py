@@ -264,3 +264,21 @@ class HomeAuctionCaptionTests(TestCase):
         with CaptureQueriesContext(connection) as many:
             self.client.get('/')
         self.assertEqual(len(few), len(many))
+
+
+class WayOnTests(TestCase):
+    """Every page ends with a way on: the home page leads to all
+    auctions, and a footer closes each page."""
+
+    def test_home_page_leads_to_all_auctions(self):
+        response = self.client.get('/')
+        self.assertContains(
+            response, '<a href="/auctions/">See all auctions</a>', html=True
+        )
+
+    def test_footer_says_payments_are_tests(self):
+        response = self.client.get('/auctions/')
+        self.assertContains(response, '<footer class="site-footer">')
+        self.assertContains(
+            response, 'A student project: payments use Stripe test mode.'
+        )

@@ -387,6 +387,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_shows_the_highest_bid_once_there_are_bids` | After a bid, the home page shows the highest bid | Polish |
 | home | `test_artwork_not_at_auction_shows_no_price` | An artwork not at auction shows no price or time | Polish |
 | home | `test_queries_do_not_grow_with_the_number_of_artworks` | The home page uses the same number of queries for 2 or 6 artworks | Polish |
+| home | `test_home_page_leads_to_all_auctions` | The home page ends with a "See all auctions" link | Polish |
+| home | `test_footer_says_payments_are_tests` | Every page has a footer saying payments use Stripe test mode | Polish |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -402,7 +404,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 356 tests, all passing.
+Result: 358 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -836,6 +838,22 @@ Checked on the live site, where `DEBUG` is off.
 | --- | --- | --- |
 | Open `/no-such-page/` | "This page does not exist." with the menu and a link home | Pending |
 | Select "Back to the home page" | The home page opens | Pending |
+
+### UX polish (heuristic review)
+
+A heuristic review found nine issues, fixed one per commit. Checked by eye on the live site, on a phone and a wide desktop screen.
+
+| Change | Expected | Result |
+| --- | --- | --- |
+| Price and time left on the home page | Each artwork at auction reads "€1,170 · 3 days left · ends Mon 21 Dec, 10:28" | Pending |
+| Sold artwork page | Knot's page reads "Sold for €260" | Pending |
+| Readable width | On a wide screen the menu stays near the site name; the page is centred | Pending |
+| One heading scale | "My account", "Auctions" and an artwork title share one size | Pending |
+| Same title separator | Browser tabs read "Page not found \| Ghost Art House" | Pending |
+| Square corners | Buttons, fields and messages have square corners | Pending |
+| Link to all auctions | "See all auctions" under the home page artworks | Pending |
+| Footer | Every page ends with the footer and the test mode notice | Pending |
+| Favicon | The browser tab shows the empty frame | Pending |
 
 ## User Story Testing
 
