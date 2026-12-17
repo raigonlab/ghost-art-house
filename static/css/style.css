@@ -2,6 +2,16 @@
 :root {
     --background: #f7f7f7;
     --ink: #111111;
+    --muted: #555555;
+    /* Bootstrap's blue links (4.2:1) and grey help text (4.4:1) fall
+       short of WCAG AA's 4.5:1 on this background, so links use the ink
+       colour, underlined, and help text the darker grey (7:1). Variables:
+       https://getbootstrap.com/docs/5.3/customize/css-variables/ */
+    --bs-link-color: var(--ink);
+    --bs-link-color-rgb: 17, 17, 17;
+    --bs-link-hover-color: var(--ink);
+    --bs-link-hover-color-rgb: 17, 17, 17;
+    --bs-secondary-color: var(--muted);
 }
 
 /* Page */
@@ -22,6 +32,17 @@ a:focus-visible,
 button:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
+}
+
+/* Form fields: the same dark outline instead of Bootstrap's faint blue
+   glow, so the focus is clear on every field (WCAG 2.4.7) */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--ink);
+    box-shadow: none;
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
 /* Skip link: hidden off screen until it receives keyboard focus */
