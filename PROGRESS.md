@@ -160,3 +160,23 @@ Target: Distinction.
 ### Next step
 1. `seed_demo` with real artworks and auctions in every state, for the demo on Friday 18 December. Waiting for the artwork details, the second artist's name and written permission, and the watermark decision.
 2. Then UX and front-end polish, including V9 #15.
+
+## 2026-12-17
+
+### Done
+- `seed_demo` command: demo accounts, ten artworks and auctions in every state, built through the models' own methods; 13 tests, run on the development database and checked by hand.
+- Bug found on the real service: Cloudinary drops the file extension, so artworks are now checked before the image is uploaded.
+- Edna Lima gave written permission; the demo images are committed.
+- README: Demo Accounts, the demo variables on Render, `seed_demo` in the build command, and Media credits.
+
+### Decisions
+30. Demo images are small copies (1600 px, no EXIF) without a watermark.
+31. The curator's password (`DEMO_ADMIN_PASSWORD`) stays out of the public README and is sent to the assessor with the submission.
+
+### Open
+- Add the demo password and Edna Lima's link to the README.
+- Refresh the demo dates before the assessment: live auctions end between 21 and 25 December and Heat's payment window closes after 48 hours.
+
+### Next step
+1. Set the demo variables and build command on Render, deploy, and run the full payment test on the live site.
+2. Then UX and front-end polish, including V9 #15.
