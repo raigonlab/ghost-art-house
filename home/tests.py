@@ -1,10 +1,13 @@
 """Tests for the home app."""
 
+from decimal import Decimal
+
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from artworks.models import Artwork
 from artworks.tests import IN_MEMORY_STORAGE, make_artist, make_artwork
+from checkout.tests import make_paid_order, make_won_order
 
 
 class HomePageTests(TestCase):
@@ -103,3 +106,64 @@ class HomeGalleryTests(TestCase):
         self.assertContains(response, 'The first artworks arrive soon.')
         self.assertNotContains(response, 'class="drift"')
 
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class GhostTests(TestCase):
+    """A sold artwork becomes a ghost on the home page: an empty outline
+    in its real proportions, with its title, "Sold" and final price."""
+
+    def setUp(self):
+        self.buyer = make_artist('buyer')
+
+    def test_sold_price_is_only_given_for_paid_orders(self):
+        paid = make_paid_order(self.buyer).auction.artwork
+        waiting = make_won_order(self.buyer).auction.artwork
+        prices = {
+            artwork.pk: artwork.sold_price
+            for artwork in Artwork.objects.with_sold_price()
+        }
+        self.assertEqual(prices[paid.pk], Decimal('130.00'))
+        self.assertIsNone(prices[waiting.pk])
+
+    def test_sold_artwork_shows_sold_and_its_final_price(self):
+        make_paid_order(self.buyer)
+        response = self.client.get('/')
+        self.assertContains(response, 'Sold · €130')
+
+    def test_sold_artwork_shows_an_outline_not_its_image(self):
+        artwork = make_paid_order(self.buyer).auction.artwork
+        response = self.client.get('/')
+        self.assertNotContains(response, artwork.image.url)
+        # The outline is drawn in the artwork's own proportions
+        self.assertContains(response, 'class="drift-ghost"')
+        self.assertContains(response, 'viewBox="0 0 80 60"')
+
+    def test_ghost_still_links_to_the_artwork_page(self):
+        artwork = make_paid_order(self.buyer).auction.artwork
+        response = self.client.get('/')
+        self.assertContains(
+            response, f'href="{reverse("artworks:detail", args=[artwork.pk])}"'
+        )
+
+    def test_artwork_page_still_shows_the_image_once_sold(self):
+        artwork = make_paid_order(self.buyer).auction.artwork
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertContains(response, artwork.image.url)
+
+    def test_artwork_awaiting_payment_is_not_a_ghost(self):
+        artwork = make_won_order(self.buyer).auction.artwork
+        response = self.client.get('/')
+        self.assertContains(response, artwork.image.url)
+        self.assertNotContains(response, 'drift-ghost')
+        self.assertNotContains(response, 'Sold ·')
+
+    def test_artwork_without_a_sale_shows_its_image(self):
+        artwork = make_artwork(
+            make_artist(), status=Artwork.Status.APPROVED
+        )
+        response = self.client.get('/')
+        self.assertContains(response, artwork.image.url)
+        self.assertNotContains(response, 'drift-ghost')
