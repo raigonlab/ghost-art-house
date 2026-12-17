@@ -331,6 +331,37 @@ erDiagram
 - **Auctions close when a page is requested,** because free hosting runs no background tasks. A small middleware asks the models, on every request, to close auctions past their end (creating the winner's order under a database lock) and to expire orders unpaid after 48 hours. The query is cheap: it looks only for live auctions already past their end.
 - **Editing an artwork in a live auction without bids cancels that auction,** after a warning, because the artwork goes back to review.
 
+## Features
+
+### For everyone
+
+- **Home page in Drift:** one sentence and up to eight artworks, hung like paintings on a wall, each in its own proportions. Title and artist are always visible, never only on hover.
+- **The ghost:** a sold artwork leaves only its outline on the home page, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
+- **Auctions in a Grid:** every live auction with its image, current price and calm time left ("4 days left · ends Sun 20:01").
+- **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
+- **Artist pages:** each artist's name, portrait, short bio and artworks.
+- **Clear errors:** custom 404 and 500 pages, each with a way back home.
+
+### For buyers
+
+- **Bidding with confirmation:** every bid is confirmed before it counts, and is checked on the server against the current price and end time.
+- **Payment notice:** while a won artwork waits for payment, every page shows the deadline and a "Pay now" button.
+- **Checkout:** the buyer chooses framing, gives a shipping address (prefilled with the last one) and pays with the Stripe Payment Element. No buyer's fee.
+- **Purchase page:** the order, the shipping details and a certificate of authenticity section, open only to the buyer.
+- **Account page:** every auction the buyer bid on, with its status (Winning, Outbid, Won, Lost) and a link to each purchase.
+
+### For artists
+
+- **Artist profile:** any account can start selling by adding a display name, a bio and a portrait.
+- **Artwork management:** submit, edit and delete artworks, with size, signature, shipping and optional framing. An artwork with bids can no longer change.
+- **Auctions:** start an auction for an approved artwork, with a starting price and end time.
+- **Sales:** see the result of each auction and, once paid, the buyer's shipping address.
+
+### For the curator
+
+- **Curation:** approve artworks, or reject them with a reason for the artist.
+- **Read-only records:** bids and orders can be followed in the admin panel but never changed; accounts are deactivated, never deleted.
+
 ## Planned Technologies
 
 - Python and Django
