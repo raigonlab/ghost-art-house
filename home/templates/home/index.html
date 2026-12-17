@@ -12,11 +12,21 @@
         {% for artwork in artworks %}
             <li class="drift-item">
                 <a href="{% url 'artworks:detail' artwork.pk %}">
-                    <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+                    {% if artwork.sold_price %}
+                        <!-- The ghost: a sold artwork leaves only its outline,
+                             in its real proportions. Decorative: the caption
+                             says "Sold" in words. -->
+                        <svg class="drift-ghost" viewBox="0 0 {{ artwork.width_cm }} {{ artwork.height_cm }}" aria-hidden="true" focusable="false"></svg>
+                    {% else %}
+                        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+                    {% endif %}
                     <!-- Caption always visible, never only on hover -->
                     <span class="drift-caption">
                         <span class="drift-title">{{ artwork.title }}</span>
                         <span class="drift-artist">{{ artwork.artist.display_name }}</span>
+                        {% if artwork.sold_price %}
+                            <span class="drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2" }}</span>
+                        {% endif %}
                     </span>
                 </a>
             </li>

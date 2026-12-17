@@ -397,6 +397,15 @@ h1 {
     object-position: left top;
 }
 
+/* The ghost: the empty place a sold artwork leaves on the wall. The SVG's
+   viewBox carries the artwork's proportions, so no image is needed */
+.drift-ghost {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #b0b0b0;
+}
+
 .drift-caption {
     display: block;
     margin-top: 0.5rem;
@@ -404,11 +413,13 @@ h1 {
 }
 
 .drift-title,
-.drift-artist {
+.drift-artist,
+.drift-sold {
     display: block;
 }
 
-.drift-artist {
+.drift-artist,
+.drift-sold {
     color: #555555;
 }
 
