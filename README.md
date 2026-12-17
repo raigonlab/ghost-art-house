@@ -377,8 +377,10 @@ Neon was chosen because its free database does not expire.
 3. Set the build command:
 
    ```bash
-   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_demo
    ```
+
+   `seed_demo` fills the empty database with the demo data (see Demo Accounts below). It runs on every deploy, but only creates the data once: afterwards it says the data already exists and changes nothing.
 
 4. Set the start command:
 
@@ -399,8 +401,34 @@ Neon was chosen because its free database does not expire.
    | `STRIPE_PUBLIC_KEY` | Publishable test key (`pk_test_…`) from the Stripe dashboard |
    | `STRIPE_SECRET_KEY` | Secret test key (`sk_test_…`) from the Stripe dashboard |
    | `STRIPE_WEBHOOK_SECRET` | Signing secret of the live site's webhook, see below |
+   | `DEMO_PASSWORD` | Password of the demo artists and collectors, shared below |
+   | `DEMO_ADMIN_PASSWORD` | Password of the `curator` admin account; different from `DEMO_PASSWORD`, strong, and never written in the repository |
 
 6. Select **Deploy web service**. Render then publishes every push to `main`.
+
+### Demo Accounts
+
+The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and ten artworks, with auctions in every state. All demo accounts use the password **DEMO_PASSWORD_TO_ADD**.
+
+| Account | Role | What to try |
+| --- | --- | --- |
+| `rai` | Artist (Rai) | My artworks: a sold artwork, one waiting for curation, live auctions; the shipping details of the paid sale |
+| `edna-lima` | Artist (Edna Lima) | Live auctions with and without bids; a sale waiting for payment |
+| `collector-a` | Buyer | Won Heat and has 48 hours to pay: the "Pay now" notice, the framing choice and payment with the Stripe test card |
+| `collector-b` | Buyer | Bought Knot: the purchase page and certificate |
+
+The `curator` admin account approves artworks in the admin panel. Its password is not published here, because the repository is public; it is sent to the assessor with the submission.
+
+| Artwork | Artist | State |
+| --- | --- | --- |
+| Knot | Rai | Sold and paid: shown as a ghost in the gallery |
+| Heat | Edna Lima | Auction ended, waiting for payment from `collector-a` |
+| Crossing, Green Eye, Violin in Blue | Rai, Edna Lima | Live, with bids |
+| Cairn | Rai | Live, ending within a day |
+| Hook, Blue Portrait, Calla Lilies | Rai, Edna Lima | Live, no bids yet |
+| Bust | Rai | Waiting for curation |
+
+To pay, use Stripe's test card `4242 4242 4242 4242`, any future date and any CVC.
 
 ### Payments on Stripe
 
@@ -465,6 +493,13 @@ Python 3.12 and a Neon database are required.
 - [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/): layout, the collapsible navigation menu, alerts and form styling. Each use is marked with a comment linking to the documentation it came from.
 - [Django documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/): the built-in authentication views used for logging in and out.
 - [Stripe documentation](https://docs.stripe.com/payments/accept-a-payment?platform=web&ui=elements): creating the payment on the server and mounting the Payment Element in `checkout/payments.py` and `static/js/checkout.js`, both marked with a comment linking to it. Its [webhook guide](https://docs.stripe.com/webhooks) for checking the signature of Stripe's notices, in `checkout/payments.py` and the tests.
+
+### Media
+
+- Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
+- Artworks by Edna Lima (EDNA_LINK_TO_ADD): the five paintings in the demo data, used with the artist's written permission.
+
+Demo images are small copies, without location or camera data.
 
 ## AI Usage
 
