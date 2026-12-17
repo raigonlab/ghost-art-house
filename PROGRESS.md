@@ -168,6 +168,9 @@ Target: Distinction.
 - Bug found on the real service: Cloudinary drops the file extension, so artworks are now checked before the image is uploaded.
 - Edna Lima gave written permission; the demo images are committed.
 - README: Demo Accounts, the demo variables on Render, `seed_demo` in the build command, and Media credits.
+- The demo is live on Render: `seed_demo` runs in the build command, with the demo passwords set on Render. The public demo password is in the README.
+- Full payment on the live site passed: Heat paid by `collector-a`, confirmed by Stripe's webhook.
+- The ghost of a sold artwork is not built yet: a manual test row wrongly marked it Pass and was corrected; it is now #44.
 
 ### Decisions
 30. Demo images are small copies (1600 px, no EXIF) without a watermark.
@@ -175,11 +178,7 @@ Target: Distinction.
 
 ### Open
 - Prices of a thousand euros or more read "€1170": add a thousands separator in the polish phase.
-- Refresh the demo dates before the assessment: live auctions end between 21 and 25 December and Heat's payment window closes after 48 hours.
-
-- The demo is live on Render: `seed_demo` runs in the build command, with the demo passwords set on Render. The public demo password is in the README.
-- Full payment on the live site passed: Heat paid by `collector-a`, confirmed by Stripe's webhook.
-- The ghost of a sold artwork is not built yet: a manual test row wrongly marked it Pass and was corrected; it is now #44.
+- Refresh the demo dates before the assessment: live auctions end between 21 and 25 December, and Heat is now paid, so no sale awaits payment.
 
 ### Next step
 1. UX and front-end polish: the ghost (#44), V9 #15, the thousands separator.
