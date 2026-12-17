@@ -81,9 +81,18 @@ button:focus-visible {
     text-transform: uppercase;
 }
 
+/* One type scale for every page, smaller than Bootstrap's defaults, so
+   headings guide the eye without competing with the art */
 h1 {
     margin: 0 0 1rem;
+    font-size: 1.75rem;
+    font-weight: 500;
     line-height: 1.2;
+}
+
+h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
 }
 
 /* Menu links: plain text in the site's ink, never Bootstrap blue */
