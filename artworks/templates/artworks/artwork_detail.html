@@ -27,7 +27,7 @@
             {% if auction %}
                 <p class="auction-panel-price">
                     <span class="auction-panel-label">{% if auction.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
-                    €{{ auction.current_price|floatformat:"-2" }}
+                    €{{ auction.current_price|floatformat:"-2g" }}
                 </p>
                 <p>{% if auction.bid_count %}{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}{% else %}No bids yet{% endif %}</p>
                 <!-- datetime holds the exact end time from the server -->
@@ -42,7 +42,7 @@
                         {% csrf_token %}
                         <label class="form-label" for="bid-amount">Your bid (€)</label>
                         <input class="form-control" id="bid-amount" name="amount" type="number" inputmode="decimal" step="0.01" min="{{ auction.minimum_bid|floatformat:'-2' }}" value="{{ auction.minimum_bid|floatformat:'-2' }}" aria-describedby="bid-amount-help" required>
-                        <div class="form-text" id="bid-amount-help">Next minimum bid €{{ auction.minimum_bid|floatformat:"-2" }}</div>
+                        <div class="form-text" id="bid-amount-help">Next minimum bid €{{ auction.minimum_bid|floatformat:"-2g" }}</div>
                         <button type="submit" class="btn btn-dark">Place bid</button>
                     </form>
                 {% endif %}
@@ -56,7 +56,7 @@
             <li>{{ artwork.size_label }}</li>
             <li>{% if artwork.signed %}Signed{% else %}Unsigned{% endif %}</li>
             <li>
-                {% if artwork.shipping_price %}Shipping €{{ artwork.shipping_price|floatformat:"-2" }}{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}
+                {% if artwork.shipping_price %}Shipping €{{ artwork.shipping_price|floatformat:"-2g" }}{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}
             </li>
             <li>No buyer's fee</li>
         </ul>
@@ -72,7 +72,7 @@
             <summary>Framing and dispatch</summary>
             <p>Dispatched within {{ artwork.dispatch_days }} day{{ artwork.dispatch_days|pluralize }} of payment.</p>
             {% if artwork.framing_price %}
-                <p>Framing available: +€{{ artwork.framing_price }}, +{{ artwork.framing_days }} day{{ artwork.framing_days|pluralize }}. You choose at checkout; bids are for the unframed artwork.</p>
+                <p>Framing available: +€{{ artwork.framing_price|floatformat:"-2g" }}, +{{ artwork.framing_days }} day{{ artwork.framing_days|pluralize }}. You choose at checkout; bids are for the unframed artwork.</p>
             {% else %}
                 <p>Sold unframed.</p>
             {% endif %}

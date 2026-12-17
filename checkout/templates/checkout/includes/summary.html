@@ -2,17 +2,17 @@
      frame, no fee -->
 <dl class="checkout-summary">
     <dt>{{ artwork.title }}, winning bid</dt>
-    <dd>€{{ order.amount|floatformat:"-2" }}</dd>
+    <dd>€{{ order.amount|floatformat:"-2g" }}</dd>
     <dt>Shipping{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}</dt>
-    <dd>{% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2" }}{% else %}Free{% endif %}</dd>
+    <dd>{% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2g" }}{% else %}Free{% endif %}</dd>
     {% if order.framed %}
         <dt>Frame</dt>
-        <dd>€{{ order.framing_price|floatformat:"-2" }}</dd>
+        <dd>€{{ order.framing_price|floatformat:"-2g" }}</dd>
     {% endif %}
     <dt>Buyer's fee</dt>
     <dd>No buyer's fee</dd>
     <dt class="checkout-total">Total</dt>
-    <dd class="checkout-total">€{{ order.total|floatformat:"-2" }}</dd>
+    <dd class="checkout-total">€{{ order.total|floatformat:"-2g" }}</dd>
 </dl>
 {% if order.status == "awaiting_payment" %}
     <p>Pay by {{ order.payment_due_at|date:"D j M, H:i T" }}.</p>

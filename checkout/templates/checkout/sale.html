@@ -5,7 +5,7 @@
 {% block content %}
 <article class="checkout purchase" aria-labelledby="sale-heading">
     <h1 id="sale-heading">Send {{ artwork.title }}</h1>
-    <p class="checkout-step">Sold for €{{ order.amount|floatformat:"-2" }} and paid on {{ order.paid_at|date:"j F Y" }}.</p>
+    <p class="checkout-step">Sold for €{{ order.amount|floatformat:"-2g" }} and paid on {{ order.paid_at|date:"j F Y" }}.</p>
 
     <!-- Where to send it: the address the buyer gave at checkout -->
     <section aria-labelledby="sale-address-heading">
@@ -22,7 +22,7 @@
     <!-- When: the dispatch time the artist set, counted from payment -->
     <section aria-labelledby="sale-dispatch-heading">
         <h2 id="sale-dispatch-heading">Dispatch</h2>
-        <p>Please send the artwork{% if order.framed %}, framed,{% endif %} within {{ order.dispatch_days }} working day{{ order.dispatch_days|pluralize }} of payment. The buyer paid {% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2" }}{% else %}nothing{% endif %} for shipping.</p>
+        <p>Please send the artwork{% if order.framed %}, framed,{% endif %} within {{ order.dispatch_days }} working day{{ order.dispatch_days|pluralize }} of payment. The buyer paid {% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2g" }}{% else %}nothing{% endif %} for shipping.</p>
     </section>
 
     <p><a href="{% url 'accounts:account' %}">Back to my account</a></p>

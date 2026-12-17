@@ -18,7 +18,7 @@
                         <span class="auction-caption">
                             <span class="auction-title">{{ auction.artwork.title }}</span>
                             <span class="auction-artist">{{ auction.artwork.artist.display_name }}</span>
-                            <span class="auction-price">€{{ auction.current_price|floatformat:"-2" }}</span>
+                            <span class="auction-price">€{{ auction.current_price|floatformat:"-2g" }}</span>
                             <span class="auction-time">{{ auction.ends_at|time_left }}</span>
                         </span>
                     </a>

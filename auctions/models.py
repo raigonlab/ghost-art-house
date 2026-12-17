@@ -29,10 +29,10 @@ ARTIST_RESULT_LABELS = {
 
 
 def format_euros(amount):
-    """'€130' for whole euros, '€130.50' otherwise."""
+    """'€1,130' for whole euros, '€1,130.50' otherwise."""
     if amount == amount.to_integral_value():
-        return f'€{amount:.0f}'
-    return f'€{amount:.2f}'
+        return f'€{amount:,.0f}'
+    return f'€{amount:,.2f}'
 
 
 class AuctionQuerySet(models.QuerySet):

@@ -9,7 +9,7 @@ from .models import Order
 def option_label(name, total, days):
     """One framing option, with what it costs and when it is sent."""
     return (
-        f'{name} · €{floatformat(total, "-2")} total · dispatched within '
+        f'{name} · €{floatformat(total, "-2g")} total · dispatched within '
         f'{days} working day{pluralize(days)}'
     )
 
@@ -74,7 +74,7 @@ class ShippingForm(forms.ModelForm):
                 'Unframed', base, artwork.dispatch_days
             )),
             ('framed', option_label(
-                f'Framed (+€{floatformat(artwork.framing_price, "-2")})',
+                f'Framed (+€{floatformat(artwork.framing_price, "-2g")})',
                 base + artwork.framing_price,
                 artwork.dispatch_days + artwork.framing_days,
             )),
