@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 
+from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -167,3 +168,32 @@ class GhostTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, artwork.image.url)
         self.assertNotContains(response, 'drift-ghost')
+
+
+class ErrorPageTests(TestCase):
+    """Custom error pages explain what happened and lead back home."""
+
+    def test_unknown_address_shows_the_custom_404_page(self):
+        response = self.client.get('/no-such-page/')
+        self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, '404.html')
+        self.assertContains(
+            response, 'This page does not exist.', status_code=404
+        )
+        self.assertContains(
+            response, '<a href="/">Back to the home page</a>',
+            html=True, status_code=404,
+        )
+
+    def test_404_page_keeps_the_main_navigation(self):
+        response = self.client.get('/no-such-page/')
+        self.assertContains(
+            response, '<nav aria-label="Main"', status_code=404
+        )
+
+    def test_500_page_leads_back_home_without_a_request(self):
+        # Django renders 500.html without a request or context, so the
+        # page must stand on its own
+        html = render_to_string('500.html')
+        self.assertIn('Something went wrong on our side.', html)
+        self.assertInHTML('<a href="/">Back to the home page</a>', html)

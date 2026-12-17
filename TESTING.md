@@ -378,6 +378,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_artwork_page_groups_the_current_price` | The artwork page reads "€1,200"; the bid field keeps the plain number 1200 | Polish |
 | checkout | `test_checkout_groups_the_total` | The checkout total reads "€1,525" | Polish |
 | checkout | `test_ghost_groups_the_final_price` | The ghost reads "Sold · €1,500" | Polish |
+| home | `test_unknown_address_shows_the_custom_404_page` | An unknown address shows the custom 404 page with a link home | Polish |
+| home | `test_404_page_keeps_the_main_navigation` | The 404 page keeps the main navigation | Polish |
+| home | `test_500_page_leads_back_home_without_a_request` | The 500 page renders on its own and links home | Polish |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -391,7 +394,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 `test_framing_is_shown_when_available` now expects "+€60": the frame price uses the same format as every other price.
 
-Result: 347 tests, all passing.
+Result: 350 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -816,6 +819,15 @@ Each colour pair was measured with the WCAG 2.2 contrast formula against the pag
 | Danger button (white on #dc3545) | 4.5:1 | unchanged | Pass |
 
 The ghost's grey outline (2.0:1) is decorative: the word "Sold" carries the meaning, so the 3:1 rule for meaningful graphics does not apply.
+
+### Error pages
+
+Checked on the live site, where `DEBUG` is off.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open `/no-such-page/` | "This page does not exist." with the menu and a link home | Pending |
+| Select "Back to the home page" | The home page opens | Pending |
 
 ## User Story Testing
 
