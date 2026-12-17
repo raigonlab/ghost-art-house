@@ -174,9 +174,13 @@ Target: Distinction.
 31. The curator's password (`DEMO_ADMIN_PASSWORD`) stays out of the public README and is sent to the assessor with the submission.
 
 ### Open
-- Add the demo password and Edna Lima's link to the README.
+- Prices of a thousand euros or more read "€1170": add a thousands separator in the polish phase.
 - Refresh the demo dates before the assessment: live auctions end between 21 and 25 December and Heat's payment window closes after 48 hours.
 
+- The demo is live on Render: `seed_demo` runs in the build command, with the demo passwords set on Render. The public demo password is in the README.
+- Full payment on the live site passed: Heat paid by `collector-a`, confirmed by Stripe's webhook.
+- The ghost of a sold artwork is not built yet: a manual test row wrongly marked it Pass and was corrected; it is now #44.
+
 ### Next step
-1. Set the demo variables and build command on Render, deploy, and run the full payment test on the live site.
-2. Then UX and front-end polish, including V9 #15.
+1. UX and front-end polish: the ghost (#44), V9 #15, the thousands separator.
+2. Before the assessment: a way to refresh the demo dates, since Heat is now paid and live auctions end between 21 and 25 December.
