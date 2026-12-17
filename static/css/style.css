@@ -764,3 +764,22 @@ h2 {
     font-size: 1.25rem;
     font-weight: 400;
 }
+
+/* Home: the way on to every live auction, after the wall */
+.home-more {
+    margin-top: 3rem;
+}
+
+/* Footer: quiet, small and aligned with the content */
+.site-footer {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 2rem 1.5rem 3rem;
+    border-top: 1px solid #dddddd;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
