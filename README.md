@@ -497,7 +497,7 @@ Python 3.12 and a Neon database are required.
 ### Media
 
 - Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
-- Artworks by Edna Lima (EDNA_LINK_TO_ADD): the five paintings in the demo data, used with the artist's written permission.
+- Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 
 Demo images are small copies, without location or camera data.
 
