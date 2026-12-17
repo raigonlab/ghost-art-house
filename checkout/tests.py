@@ -1142,6 +1142,8 @@ class ThousandsSeparatorTests(TestCase):
     def test_artwork_page_groups_the_current_price(self):
         artwork = make_artwork(make_artist(), status=Artwork.Status.APPROVED)
         make_auction(artwork, starting_price=Decimal('1200.00'))
+        # Logged in, so the page shows the bid field
+        self.client.login(username='buyer', password=PASSWORD)
         response = self.client.get(
             reverse('artworks:detail', args=[artwork.pk])
         )
