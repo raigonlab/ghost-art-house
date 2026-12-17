@@ -32,3 +32,10 @@ os.environ.setdefault('STRIPE_SECRET_KEY', '')
 # Webhook signing secret (whsec_...): proves a payment notice really
 # came from Stripe. Locally, `stripe listen` prints it.
 os.environ.setdefault('STRIPE_WEBHOOK_SECRET', '')
+
+# --- Demo data (seed_demo) ---
+# Password of the demo artists and collectors. Public: shared in the README.
+os.environ.setdefault('DEMO_PASSWORD', '')
+# Password of the curator admin account. Different from DEMO_PASSWORD and
+# never shared in the repository.
+os.environ.setdefault('DEMO_ADMIN_PASSWORD', '')
