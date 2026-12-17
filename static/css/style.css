@@ -12,6 +12,11 @@
     --bs-link-hover-color: var(--ink);
     --bs-link-hover-color-rgb: 17, 17, 17;
     --bs-secondary-color: var(--muted);
+    /* Square corners on buttons, fields and alerts, like the site's thin
+       outlines (status labels, the ghost): one shape language */
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
 }
 
 /* Page */
@@ -719,11 +724,6 @@ h2 {
 /* Purchase page: the order, the delivery and the certificate */
 .purchase section {
     margin-top: 2.5rem;
-}
-
-.purchase h2 {
-    font-size: 1.1rem;
-    font-weight: 600;
 }
 
 .purchase-image {
