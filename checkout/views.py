@@ -1,5 +1,6 @@
 """Views for the checkout app: the winner's two steps to pay."""
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponse, HttpResponseBadRequest
@@ -89,6 +90,11 @@ class PayView(WinnerOrderMixin, TemplateView):
         context['client_secret'] = self.intent.client_secret
         context['return_url'] = self.request.build_absolute_uri(
             reverse('checkout:complete', args=[self.order.pk])
+        )
+        # Test keys mean test cards only: say which card to use. With
+        # live keys the notice disappears on its own
+        context['stripe_test_mode'] = (
+            settings.STRIPE_PUBLIC_KEY.startswith('pk_test_')
         )
         return context
 
