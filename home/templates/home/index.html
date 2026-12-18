@@ -2,13 +2,44 @@
 {% load auction_tags %}
 
 {% block content %}
-<!-- The artworks speak for the site: the heading is for screen readers -->
-<h1 class="visually-hidden">Ghost Art House</h1>
+<!-- Hero: a wall in a room. Up to eight artworks on sale, hung to scale
+     on one centre line, taking turns between artists -->
+<section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-text">
+        <p class="hero-label">Independent artists · open auctions</p>
+        <h1 id="hero-heading">From the studio to your wall, without a gallery in between.</h1>
+        <p class="hero-actions">
+            <a class="btn btn-dark" href="#explore">Explore the works</a>
+            <a class="hero-link" href="#how-it-works">How it works</a>
+        </p>
+        <p class="hero-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
+    </div>
+    {% if wall %}
+        <ul class="wall" aria-label="On the wall now">
+            {% for artwork in wall %}
+                <li class="wall-piece wall-{{ artwork.wall_size }}">
+                    <a href="{% url 'artworks:detail' artwork.pk %}">
+                        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+                        <!-- A museum label: always visible, never only on hover -->
+                        <span class="wall-label">
+                            <span class="wall-line"><span class="wall-title">{{ artwork.title }}</span> by {{ artwork.artist.display_name }}</span>
+                            {% for auction in artwork.live_auctions %}
+                                <span class="wall-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
+                            {% endfor %}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
 
+<!-- Where "Explore the works" leads: the rest of the show -->
+<div id="explore">
 {% if artworks %}
     <!-- Drift: a still composition on an invisible grid. Each position is
          fixed in the stylesheet, so the wall never shuffles or moves. -->
-    <ul class="drift" aria-label="Artworks">
+    <ul class="drift" aria-label="More artworks">
         {% for artwork in artworks %}
             <li class="drift-item{% if artwork.is_landscape %} drift-wide{% endif %}">
                 <a href="{% url 'artworks:detail' artwork.pk %}">
@@ -18,7 +49,7 @@
                              caption says "Sold" in words and names the link. -->
                         <span class="drift-ghost" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></span>
                     {% else %}
-                        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+                        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
                     {% endif %}
                     <!-- Caption always visible, never only on hover -->
                     <span class="drift-caption">
@@ -35,10 +66,11 @@
             </li>
         {% endfor %}
     </ul>
-{% else %}
+{% elif not wall %}
     <p>The first artworks arrive soon.</p>
 {% endif %}
 
 <!-- After the wall, one clear way on to every live auction -->
 <p class="home-more"><a href="{% url 'auctions:list' %}">See all auctions</a></p>
+</div>
 {% endblock %}
