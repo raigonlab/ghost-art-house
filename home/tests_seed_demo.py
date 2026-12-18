@@ -19,6 +19,7 @@ from artworks.models import Artwork
 from artworks.tests import IN_MEMORY_STORAGE
 from auctions.models import Auction
 from checkout.models import Order
+from home.management.commands import seed_demo
 
 User = get_user_model()
 
@@ -26,9 +27,9 @@ DEMO_ENV = {
     'DEMO_PASSWORD': 'demo-pass-for-tests',
     'DEMO_ADMIN_PASSWORD': 'admin-pass-for-tests',
 }
-IMAGE_NAMES = [f'rai-0{n}.jpg' for n in range(1, 6)] + [
-    f'edna-0{n}.jpg' for n in range(1, 6)
-]
+
+# Every image the demo needs, taken from the command's own list
+IMAGE_NAMES = [entry['image'] for entry in seed_demo.ARTWORKS]
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
@@ -89,9 +90,9 @@ class SeedDemoTests(TestCase):
         curator = User.objects.get(username='curator')
         self.assertTrue(curator.check_password('my-own-password'))
 
-    def test_ten_artworks_with_images_and_alt_text(self):
+    def test_twenty_artworks_with_images_and_alt_text(self):
         self.seed()
-        self.assertEqual(Artwork.objects.count(), 10)
+        self.assertEqual(Artwork.objects.count(), 20)
         for artwork in Artwork.objects.all():
             self.assertTrue(artwork.image, artwork.title)
             self.assertTrue(artwork.alt_text, artwork.title)
@@ -146,9 +147,18 @@ class SeedDemoTests(TestCase):
     def test_running_it_again_changes_nothing(self):
         self.seed()
         out = self.seed()
-        self.assertEqual(Artwork.objects.count(), 10)
+        self.assertEqual(Artwork.objects.count(), 20)
         self.assertEqual(User.objects.filter(username='rai').count(), 1)
         self.assertIn('already', out)
+
+    def test_new_artworks_are_added_to_an_existing_demo(self):
+        # The live site was seeded with the first ten artworks only
+        with patch.object(seed_demo, 'ARTWORKS', seed_demo.ARTWORKS[:10]):
+            self.seed()
+        out = self.seed()
+        self.assertEqual(Artwork.objects.count(), 20)
+        self.assertIn('added 10 new artworks', out)
+        self.assertEqual(User.objects.filter(username='rai').count(), 1)
 
     @patch.dict(os.environ, {'DEMO_PASSWORD': ''})
     def test_without_a_demo_password_nothing_is_created(self):
