@@ -398,3 +398,73 @@ class WayOnTests(TestCase):
         response = self.client.get('/auctions/')
         self.assertContains(response, '<footer class="site-footer">')
         self.assertNotContains(response, 'A student project')
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class GalleryWallTests(TestCase):
+    """
+    After the story, the collection hangs on a dark wall: a short title
+    and count, How it works on request, the works in thin frames, a sold
+    work as a scatter of particles, and a light that crosses the room as
+    the visitor scrolls.
+    """
+
+    def setUp(self):
+        self.artist = make_artist()
+
+    def on_sale(self, title):
+        artwork = make_artwork(
+            self.artist, title=title, status=Artwork.Status.APPROVED
+        )
+        make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
+        return artwork
+
+    def test_only_the_home_page_hangs_the_dark_wall(self):
+        self.assertContains(self.client.get('/'), 'class="page-wall"')
+        self.assertNotContains(
+            self.client.get(reverse('auctions:list')), 'page-wall'
+        )
+
+    def test_collection_has_a_title_and_counts_the_works_on_auction(self):
+        self.on_sale('Ring')
+        self.on_sale('Arch')
+        make_paid_order(make_buyer())
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            '<h2 id="collection-heading">The collection</h2>',
+            html=True,
+        )
+        self.assertContains(response, '2 works on auction now')
+
+    def test_one_work_on_auction_reads_in_the_singular(self):
+        self.on_sale('Ring')
+        self.assertContains(self.client.get('/'), '1 work on auction now')
+
+    def test_how_it_works_opens_on_request(self):
+        response = self.client.get('/')
+        self.assertContains(
+            response, '<details class="collection-how" id="how-it-works">'
+        )
+        self.assertContains(response, '<summary>How it works</summary>')
+
+    def test_a_sold_work_shows_as_particles(self):
+        make_paid_order(make_buyer())
+        response = self.client.get('/')
+        self.assertContains(response, '<filter id="particles"')
+
+    def test_without_a_sale_there_are_no_particles(self):
+        self.on_sale('Ring')
+        self.assertNotContains(self.client.get('/'), 'id="particles"')
+
+    def test_the_newest_sold_work_hangs_third(self):
+        for title in ('One', 'Two', 'Three', 'Four'):
+            self.on_sale(title)
+        sold = make_paid_order(make_buyer()).auction.artwork
+        sold.created_at = timezone.now() - timedelta(days=30)
+        sold.save()
+        artworks = self.client.get('/').context['artworks']
+        self.assertEqual(artworks[2], sold)
+        self.assertEqual(len(artworks), 5)
+
+    def test_light_crosses_the_room_by_script(self):
+        self.assertContains(self.client.get('/'), 'js/wall-light.js')
