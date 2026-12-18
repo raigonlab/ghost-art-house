@@ -87,6 +87,20 @@ class HomeGalleryTests(TestCase):
         self.assertContains(response, 'Artist')
         self.assertContains(response, artwork.alt_text)
 
+    def test_landscape_artwork_takes_a_wider_place(self):
+        make_artwork(
+            self.artist, title='Wide', height_cm=70, width_cm=100,
+            status=Artwork.Status.APPROVED,
+        )
+        make_artwork(
+            self.artist, title='Tall', height_cm=100, width_cm=70,
+            status=Artwork.Status.APPROVED,
+        )
+        response = self.client.get('/')
+        # Only the wide one, and the tall one keeps the usual place
+        self.assertContains(response, 'class="drift-item drift-wide"', 1)
+        self.assertContains(response, 'class="drift-item"', 1)
+
     def test_artworks_not_public_are_left_out(self):
         self.add('Waiting', Artwork.Status.PENDING)
         self.add('Refused', Artwork.Status.REJECTED)

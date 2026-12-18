@@ -84,6 +84,13 @@ class ArtworkModelTests(TestCase):
         details['framing_days'] = details['framing_days'] or None
         return Artwork(artist=self.profile, image=make_image(), **details)
 
+    def test_wider_than_tall_is_landscape(self):
+        self.assertTrue(self.build(height_cm=70, width_cm=100).is_landscape())
+
+    def test_taller_or_square_is_not_landscape(self):
+        self.assertFalse(self.build(height_cm=100, width_cm=70).is_landscape())
+        self.assertFalse(self.build(height_cm=50, width_cm=50).is_landscape())
+
     def test_new_artwork_waits_for_review(self):
         artwork = self.build()
         artwork.save()
