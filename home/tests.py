@@ -73,6 +73,13 @@ class StoryHeroTests(TestCase):
             response, 'Bid, win, and it ships from the artist to you.'
         )
 
+    def test_says_plainly_what_the_site_is(self):
+        # With or without a story, the first screen says what this is
+        expected = 'Original artworks by independent artists, sold at auction.'
+        self.assertContains(self.client.get('/'), expected)
+        self.on_sale('Ring')
+        self.assertContains(self.client.get('/'), expected)
+
     def test_ways_in_are_always_there(self):
         response = self.client.get('/')
         self.assertContains(response, 'href="#explore"')
