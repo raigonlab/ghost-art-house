@@ -271,14 +271,7 @@ class Command(BaseCommand):
         if state == 'pending':
             return
         now = timezone.now()
-        if state == 'ending_soon':
-            ends_at = now + timedelta(hours=18)
-        elif state in ('live', 'live_with_bids'):
-            # Spread the endings, so the list shows different times left
-            ends_at = now + timedelta(days=3 + artwork.pk % 8)
-        else:
-            # Open for the bids first; close() moves the end into the past
-            ends_at = now + timedelta(days=1)
+        ends_at = self.ends_at_for(artwork, state)
         starting_price = Decimal(entry['price'])
         auction = Auction(
             artwork=artwork, starting_price=starting_price,
@@ -291,6 +284,17 @@ class Command(BaseCommand):
             self.place_bids(auction, starting_price, collectors, state)
         if state in ('paid', 'awaiting_payment'):
             self.close(auction, state)
+
+    def ends_at_for(self, artwork, state):
+        """When the artwork's demo auction ends, counted from now."""
+        now = timezone.now()
+        if state == 'ending_soon':
+            return now + timedelta(hours=18)
+        if state in ('live', 'live_with_bids'):
+            # Spread the endings, so the list shows different times left
+            return now + timedelta(days=3 + artwork.pk % 8)
+        # Open for the bids first; close() moves the end into the past
+        return now + timedelta(days=1)
 
     def place_bids(self, auction, starting_price, collectors, state):
         """
