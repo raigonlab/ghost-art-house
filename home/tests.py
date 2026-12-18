@@ -152,13 +152,19 @@ class GhostTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'Sold · €130')
 
-    def test_sold_artwork_shows_an_outline_not_its_image(self):
+    def test_sold_artwork_shows_its_image_blurred_and_decorative(self):
         artwork = make_paid_order(self.buyer).auction.artwork
         response = self.client.get('/')
-        self.assertNotContains(response, artwork.image.url)
-        # The outline is drawn in the artwork's own proportions
-        self.assertContains(response, 'class="drift-ghost"')
-        self.assertContains(response, 'viewBox="0 0 80 60"')
+        # The image stays, veiled; it is decorative, since the caption
+        # already says "Sold" and names the link
+        self.assertContains(
+            response,
+            '<span class="drift-ghost" aria-hidden="true">'
+            f'<img src="{artwork.image.url}" alt="" loading="lazy">'
+            '</span>',
+            html=True,
+        )
+        self.assertNotContains(response, 'viewBox=')
 
     def test_ghost_still_links_to_the_artwork_page(self):
         artwork = make_paid_order(self.buyer).auction.artwork
