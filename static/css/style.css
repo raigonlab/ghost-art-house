@@ -400,14 +400,6 @@ h2 {
     text-decoration: underline;
 }
 
-/* Home: one quiet sentence above the artworks */
-.home-intro h1 {
-    max-width: 32rem;
-    margin-bottom: 2.5rem;
-    font-size: 1.25rem;
-    font-weight: 400;
-}
-
 /* Drift on small screens: one column, gently offset left and right */
 .drift {
     display: grid;

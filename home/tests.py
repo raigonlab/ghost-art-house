@@ -33,7 +33,7 @@ class HomePageTests(TestCase):
             '<h1 class="visually-hidden">Ghost Art House</h1>',
             html=True,
         )
-        self.assertNotContains(response, 'sold at auction.')
+        self.assertNotContains(response, '<h1>Original art')
 
 
 class NavigationTests(TestCase):

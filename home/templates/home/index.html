@@ -2,9 +2,8 @@
 {% load auction_tags %}
 
 {% block content %}
-<div class="home-intro">
-    <h1>Original art by emerging artists, sold at auction.</h1>
-</div>
+<!-- The artworks speak for the site: the heading is for screen readers -->
+<h1 class="visually-hidden">Ghost Art House</h1>
 
 {% if artworks %}
     <!-- Drift: a still composition on an invisible grid. Each position is
