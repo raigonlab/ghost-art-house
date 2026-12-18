@@ -404,7 +404,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 358 tests, all passing.
+Result: 370 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -781,6 +781,16 @@ Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bi
 | As `rai`, open `/checkout/5/sale/` (Knot) | The shipping address of Collector B | Pass |
 | As `curator`, open `/admin/artworks/artwork/` | Bust is listed as pending review | Pass |
 | Run `seed_demo` again | "The demo data already exists: nothing to do."; nothing is created | Pass |
+
+### Refreshing the demo (refresh_demo)
+
+Command run on the development database, after Cairn's auction had ended without bids: `.venv/bin/python manage.py refresh_demo`. No account needed.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Run `refresh_demo` | "Extended: Crossing, Hook, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn", "Left as they are: Knot, Bust, Heat" | Pass |
+| Logged out, open `/auctions/` | Every demo auction has days left again; Cairn ends within a day | Pass: seven live, Cairn "17 hours left" |
+| As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pending |
 
 ### Payment on the live site
 

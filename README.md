@@ -411,10 +411,12 @@ Neon was chosen because its free database does not expire.
 3. Set the build command:
 
    ```bash
-   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_demo
+   pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate && python manage.py seed_demo && python manage.py refresh_demo
    ```
 
    `seed_demo` fills the empty database with the demo data (see Demo Accounts below). It runs on every deploy, but only creates the data once: afterwards it says the data already exists and changes nothing.
+
+   `refresh_demo` then gives the demo auctions new end dates, so the site never shows every auction over. Open auctions keep their bids and get a later end; demo artworks that ended unsold are auctioned again. Paid sales, payments still within their 48 hours and other users' auctions are left as they are.
 
 4. Set the start command:
 
@@ -447,8 +449,8 @@ The live site is filled with demo data by `python manage.py seed_demo`: two arti
 | Account | Role | What to try |
 | --- | --- | --- |
 | `rai` | Artist (Rai) | My artworks: a sold artwork, one waiting for curation, live auctions; the shipping details of the paid sale |
-| `edna-lima` | Artist (Edna Lima) | Live auctions with and without bids; a sale waiting for payment |
-| `collector-a` | Buyer | Won Heat and has 48 hours to pay: the "Pay now" notice, the framing choice and payment with the Stripe test card |
+| `edna-lima` | Artist (Edna Lima) | Live auctions with and without bids; the paid sale of Heat and its shipping details |
+| `collector-a` | Buyer | Won Heat and paid for it, framed, during the live payment test: the purchase page; bids on the live auctions |
 | `collector-b` | Buyer | Bought Knot: the purchase page and certificate |
 
 The `curator` admin account approves artworks in the admin panel. Its password is not published here, because the repository is public; it is sent to the assessor with the submission.
@@ -456,7 +458,7 @@ The `curator` admin account approves artworks in the admin panel. Its password i
 | Artwork | Artist | State |
 | --- | --- | --- |
 | Knot | Rai | Sold and paid: shown as a ghost in the gallery |
-| Heat | Edna Lima | Auction ended, waiting for payment from `collector-a` |
+| Heat | Edna Lima | Seeded as waiting for payment from `collector-a`, then paid in the live payment test: shown as a ghost |
 | Crossing, Green Eye, Violin in Blue | Rai, Edna Lima | Live, with bids |
 | Cairn | Rai | Live, ending within a day |
 | Hook, Blue Portrait, Calla Lilies | Rai, Edna Lima | Live, no bids yet |
