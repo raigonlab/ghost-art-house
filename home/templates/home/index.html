@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load auction_tags %}
+{% load static auction_tags %}
 
 {% block content %}
 <!-- Hero: a wall in a room. Up to eight artworks on sale, hung to scale
@@ -73,4 +73,48 @@
 <!-- After the wall, one clear way on to every live auction -->
 <p class="home-more"><a href="{% url 'auctions:list' %}">See all auctions</a></p>
 </div>
+
+<!-- How it works: the journey in three steps, made, finished and on your
+     wall, told with one artwork on sale. Without JavaScript, or with
+     reduced motion, the three pictures stand side by side; how-it-works.js
+     turns them into one picture that changes as the steps scroll past -->
+<section class="how" id="how-it-works" aria-labelledby="how-heading">
+    <h2 id="how-heading">How it works</h2>
+    <ol class="how-steps">
+        <li class="how-step">
+            {% if story %}
+                <!-- A close-up of the surface: the same image, enlarged -->
+                <figure class="how-figure how-made"><img src="{{ story.image.url }}" alt="A close-up of {{ story.title }}." loading="lazy"></figure>
+            {% endif %}
+            <p class="how-number">01 · Made</p>
+            <h3>Made in the artist’s own studio.</h3>
+            <p>Every work is an original by an independent artist, approved by our curator before it goes to auction.</p>
+        </li>
+        <li class="how-step">
+            {% if story %}
+                <figure class="how-figure"><img src="{{ story.image.url }}" alt="{{ story.alt_text }}" loading="lazy"></figure>
+            {% endif %}
+            <p class="how-number">02 · Finished</p>
+            <h3>Finished by hand. Priced by the people who want it.</h3>
+            <p>Bid what the work is worth to you. The highest bid when the auction ends wins.</p>
+        </li>
+        <li class="how-step">
+            {% if story %}
+                <figure class="how-figure"><img src="{{ story.room_image.url }}" alt="{{ story.alt_text }} Shown in a room." loading="lazy"></figure>
+            {% endif %}
+            <p class="how-number">03 · On your wall</p>
+            <h3>Bid, win, and it ships from the artist to you.</h3>
+            <p>Pay within 48 hours of winning. You pay the final bid and the artist’s shipping, with no buyer’s fee.</p>
+        </li>
+    </ol>
+    {% if story %}
+        {% for auction in story.live_auctions %}
+            <p class="how-shown">Shown: <a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by {{ story.artist.display_name }} · <span class="how-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span></p>
+        {% endfor %}
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/how-it-works.js' %}"></script>
 {% endblock %}

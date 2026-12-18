@@ -35,6 +35,18 @@ def hang_wall(artworks, places=WALL_PLACES):
     return wall
 
 
+def choose_story(artworks):
+    """
+    Choose the artwork that tells How it works: of those on sale with a
+    photo in a room, the one whose auction ends first. None if there is
+    no such artwork; the steps are then told in words only.
+    """
+    candidates = [a for a in artworks if a.live_auctions and a.room_image]
+    if not candidates:
+        return None
+    return min(candidates, key=lambda a: a.live_auctions[0].ends_at)
+
+
 def index(request):
     """
     Show the public home page: the hero wall of artworks on sale, then the
@@ -59,5 +71,9 @@ def index(request):
     wall = hang_wall([a for a in artworks if a.live_auctions])
     on_wall = {artwork.pk for artwork in wall}
     drift = [a for a in artworks if a.pk not in on_wall]
-    context = {'wall': wall, 'artworks': drift[:HOME_ARTWORK_COUNT]}
+    context = {
+        'wall': wall,
+        'artworks': drift[:HOME_ARTWORK_COUNT],
+        'story': choose_story(artworks),
+    }
     return render(request, 'home/index.html', context)

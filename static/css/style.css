@@ -984,3 +984,115 @@ h2 {
 .site-footer p {
     margin: 0;
 }
+
+/* How it works: three steps, made, finished and on your wall */
+.how {
+    max-width: 72rem;
+    margin: 6rem auto 3rem;
+}
+
+.how h2 {
+    margin-bottom: 2.5rem;
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.how-steps {
+    display: grid;
+    gap: 3rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 768px) {
+    .how-steps {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.how-figure {
+    aspect-ratio: 4 / 5;
+    margin: 0 0 1.25rem;
+    overflow: hidden;
+    background-color: #ebe9e4;
+}
+
+.how-figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Made: the same image, enlarged, to show the surface up close */
+.how-made img {
+    transform: scale(2.5);
+}
+
+.how-number,
+.how-data {
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.how-step h3 {
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.how-shown {
+    margin-top: 2.5rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* With how-it-works.js: one sticky picture beside the steps, which fades
+   to the picture of the step in the middle of the screen */
+.how-scroll {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 4rem;
+}
+
+.how-scroll h2,
+.how-scroll .how-shown {
+    grid-column: 1 / -1;
+}
+
+.how-scroll .how-steps {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+
+.how-scroll .how-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 80vh;
+}
+
+.how-stage {
+    position: sticky;
+    top: 10vh;
+    height: 80vh;
+}
+
+.how-stage .how-figure {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.how-stage .how-figure.is-shown {
+    opacity: 1;
+}
