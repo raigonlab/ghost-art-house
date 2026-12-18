@@ -186,17 +186,6 @@ class Artwork(models.Model):
         """Approve the artwork for auction."""
         self.status = self.Status.APPROVED
 
-    def wall_size(self):
-        """
-        Its size class on the hero wall, from its width, so artworks hang
-        to scale: 's' up to 45 cm, 'm' up to 70, 'l' up to 90, 'xl'
-        beyond.
-        """
-        for limit, size in ((45, 's'), (70, 'm'), (90, 'l')):
-            if self.width_cm <= limit:
-                return size
-        return 'xl'
-
     def is_landscape(self):
         """Wider than tall: the Drift gives it a wider place."""
         return self.width_cm > self.height_cm
