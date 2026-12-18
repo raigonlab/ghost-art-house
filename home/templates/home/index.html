@@ -12,9 +12,9 @@
     <div class="wall-shaft"></div>
     <div class="wall-grain"></div>
 </div>
-<!-- The story: one artwork on sale told in three full-screen steps, made
-     (the grain up close), finished (the whole work) and on your wall (the
-     artist's photo of it in a room). Without JavaScript, or with reduced
+<!-- The story in three full-screen steps, like a film: made (the artist
+     at work in the studio), finished (the hand finishing by brush) and on
+     your wall (the artist's photo of the artwork on sale, in a room). Without JavaScript, or with reduced
      motion, the steps stand one under the other and nothing moves;
      how-it-works.js dissolves one into the next as the visitor scrolls -->
 <section class="story{% if story %} story-with-pictures{% endif %}" aria-labelledby="story-heading">
@@ -22,8 +22,8 @@
         <div class="story-frame">
             <ol class="story-panels">
                 <li class="story-panel story-made">
-                    <!-- The work itself, never enlarged past its own pixels -->
-                    <img class="story-picture" src="{{ story.image.url }}" alt="A close-up of {{ story.title }}.">
+                    <!-- The studio's own photos open the story, whatever the work -->
+                    <img class="story-picture" src="{% static 'images/story-studio.jpg' %}" alt="An artist at work at a long table in a sunlit studio.">
                     <div class="story-words">
                         <p class="story-step">01 · Made</p>
                         <h1 id="story-heading">From the artist to your wall.</h1>
@@ -32,7 +32,7 @@
                     </div>
                 </li>
                 <li class="story-panel story-finished">
-                    <img class="story-picture" src="{{ story.image.url }}" alt="{{ story.alt_text }}" loading="lazy">
+                    <img class="story-picture" src="{% static 'images/story-hand.jpg' %}" alt="A hand sweeps a broad brush of black paint in a curve." loading="lazy">
                     <div class="story-words">
                         <p class="story-step">02 · Finished</p>
                         <p class="story-headline">Finished by hand. Priced by you.</p>
