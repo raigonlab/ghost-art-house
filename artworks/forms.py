@@ -16,7 +16,7 @@ class ArtworkForm(forms.ModelForm):
     class Meta:
         model = Artwork
         fields = (
-            'title', 'image', 'alt_text', 'medium', 'year',
+            'title', 'image', 'alt_text', 'room_image', 'medium', 'year',
             'height_cm', 'width_cm', 'depth_cm', 'signed', 'description',
             'shipping_price', 'ships_from', 'dispatch_days',
             'framing_price', 'framing_days',
@@ -36,9 +36,10 @@ class ArtworkForm(forms.ModelForm):
         # https://getbootstrap.com/docs/5.3/forms/checks-radios/
         self.fields['signed'].widget.attrs['class'] = 'form-check-input'
         # Lets the file picker show only the accepted formats
-        self.fields['image'].widget.attrs['accept'] = ', '.join(
-            f'.{extension}' for extension in IMAGE_FORMATS
-        )
+        for name in ('image', 'room_image'):
+            self.fields[name].widget.attrs['accept'] = ', '.join(
+                f'.{extension}' for extension in IMAGE_FORMATS
+            )
         # Editing an artwork at auction cancels the auction: the artist
         # must confirm it, and the server checks that they did
         if self.instance.pk and self.instance.has_live_auction():

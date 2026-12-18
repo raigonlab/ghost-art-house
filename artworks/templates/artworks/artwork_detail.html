@@ -16,6 +16,10 @@
             <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
             <span class="artwork-enlarge-label">Enlarge</span>
         </button>
+        {% if artwork.room_image %}
+            <!-- The same artwork on a wall, to show its scale -->
+            <img class="artwork-room" src="{{ artwork.room_image.url }}" alt="{{ artwork.alt_text }} Shown in a room." loading="lazy">
+        {% endif %}
     </div>
 
     <div class="artwork-info">
