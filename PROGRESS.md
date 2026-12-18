@@ -185,8 +185,30 @@ Target: Distinction.
 ### Open
 - Manual checks pending (marked Pending in TESTING.md): thousands separator, error pages and the UX polish, on the live site.
 - The W3C validator refuses automated requests: HTML and CSS validation is done by hand in the browser.
-- Refresh the demo dates before the assessment: live auctions end between 21 and 25 December, and Heat is now paid, so no sale awaits payment.
+- Refresh the demo dates before the assessment (done on 18 December: `refresh_demo`).
 
 ### Next step
 1. By hand: keyboard and screen reader pass for #15, Lighthouse, W3C and Jigsaw validators, the pending manual checks.
 2. Before the assessment: a way to refresh the demo dates, since Heat is now paid and live auctions end between 21 and 25 December.
+
+## 2026-12-18
+
+### Done
+- README: "Technologies Used" with the reason for each tool; plan headings now describe what is built; link to the Bugs section.
+- `refresh_demo`: gives the demo auctions new end dates and relists demo artworks that ended unsold; paid sales and other users stay as they are. 12 tests.
+- Hook is always left waiting for `collector-a`'s payment, with a fresh 48 hours on each run, so the assessor can try "Pay now". 6 tests.
+- `refresh_demo` added to Render's build command and checked on the live site. 376 tests, all passing.
+- A message for the assessor drafted (live site, admin login, where the demo accounts are).
+
+### Decisions
+32. The demo is refreshed on every deploy; a last deploy on submission day sets the dates for the assessment.
+33. Hook keeps the 48-hour rule like any sale: if the assessor comes later, it lapses, and the rest of the demo still works.
+
+### Open
+- Manual checks pending (marked Pending in TESTING.md): thousands separator, error pages, the UX polish, Hook's payment.
+- #15: keyboard and screen reader pass.
+
+### Next step
+1. By hand: the UX polish walk on the live site, then keyboard and screen reader, Lighthouse, W3C, Jigsaw and the CI Python Linter.
+2. README AI Usage: details of ChatGPT, Gemini and Figma.
+3. Deploy on submission day.
