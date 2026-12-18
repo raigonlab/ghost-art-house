@@ -1,10 +1,14 @@
 """Views for the home app."""
 
 from django.db.models import Prefetch
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from artworks.models import Artwork
 from auctions.models import Auction
+
+from .context_processors import THEME_COOKIE, THEMES
 
 # The home page shows the show as a wall to scroll: three times the
 # Drift's pattern of eight. The full list stays on the auctions page
@@ -63,3 +67,31 @@ def index(request):
         'has_ghosts': any(a.sold_price for a in wall),
     }
     return render(request, 'home/index.html', context)
+
+
+# A year, so the choice is still there on the next visit
+THEME_COOKIE_AGE = 60 * 60 * 24 * 365
+
+
+@require_POST
+def set_theme(request):
+    """
+    Keep the visitor's choice of theme in a cookie and return them to the
+    page they were on. It changes how every page looks, so it is a POST,
+    never a link. An unknown theme changes nothing, and the way back must
+    stay on this site, so a crafted link cannot send the visitor away.
+    """
+    back = request.POST.get('next', '/')
+    if not url_has_allowed_host_and_scheme(
+        back, allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        back = '/'
+    response = redirect(back)
+    choice = request.POST.get('theme')
+    if choice in THEMES:
+        response.set_cookie(
+            THEME_COOKIE, choice, max_age=THEME_COOKIE_AGE, samesite='Lax',
+            secure=request.is_secure(),
+        )
+    return response

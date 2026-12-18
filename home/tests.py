@@ -495,3 +495,66 @@ class ArtistLinkTests(TestCase):
             response, f'by <a href="{portfolio}">{artist.display_name}</a>',
             count=2,
         )
+
+
+class ThemeTests(TestCase):
+    """
+    The visitor chooses Black or White for the whole site. Black is the
+    default. The choice is kept in a cookie, so the server draws every
+    page in the right colours from the start, with or without JavaScript.
+    """
+
+    def test_site_opens_in_black(self):
+        response = self.client.get(reverse('auctions:list'))
+        self.assertContains(response, 'data-theme="black"')
+        self.assertContains(response, 'data-bs-theme="dark"')
+
+    def test_chosen_theme_is_remembered(self):
+        self.client.cookies['theme'] = 'white'
+        response = self.client.get(reverse('auctions:list'))
+        self.assertContains(response, 'data-theme="white"')
+        self.assertContains(response, 'data-bs-theme="light"')
+
+    def test_unknown_theme_in_the_cookie_falls_back_to_black(self):
+        self.client.cookies['theme'] = 'pink'
+        response = self.client.get('/')
+        self.assertContains(response, 'data-theme="black"')
+
+    def test_choosing_a_theme_keeps_it_and_returns_to_the_page(self):
+        response = self.client.post(
+            reverse('home:theme'), {'theme': 'white', 'next': '/auctions/'}
+        )
+        self.assertRedirects(
+            response, '/auctions/', fetch_redirect_response=False
+        )
+        self.assertEqual(response.cookies['theme'].value, 'white')
+
+    def test_theme_changes_only_by_post(self):
+        response = self.client.get(reverse('home:theme'))
+        self.assertEqual(response.status_code, 405)
+
+    def test_unknown_choice_changes_nothing(self):
+        response = self.client.post(reverse('home:theme'), {'theme': 'pink'})
+        self.assertNotIn('theme', response.cookies)
+
+    def test_never_returns_to_another_site(self):
+        response = self.client.post(
+            reverse('home:theme'),
+            {'theme': 'white', 'next': 'https://example.com/'},
+        )
+        self.assertRedirects(response, '/', fetch_redirect_response=False)
+
+    def test_switch_marks_the_theme_in_use(self):
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            '<button type="submit" name="theme" value="black" '
+            'aria-pressed="true">Black</button>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<button type="submit" name="theme" value="white" '
+            'aria-pressed="false">White</button>',
+            html=True,
+        )

@@ -3,6 +3,14 @@
     --background: #f7f7f7;
     --ink: #111111;
     --muted: #555555;
+    /* Lines, quiet surfaces and the two status colours, so that every
+       colour changes with the theme */
+    --line: #dddddd;
+    --line-strong: #cccccc;
+    --surface: #ffffff;
+    --surface-soft: #f0f0f0;
+    --danger: #a4161a;
+    --success: #1b5e20;
     /* Two voices, one rule for the whole site: the content (titles,
        names, descriptions) speaks in Geist; the data (prices, times,
        statuses, menu, labels, buttons) in Geist Mono, small and upper
@@ -23,6 +31,43 @@
     --bs-border-radius: 0;
     --bs-border-radius-sm: 0;
     --bs-border-radius-lg: 0;
+}
+
+/* Black, the default theme: the same roles on a near-black ground. Ink
+   on the background is 16:1 and the muted grey 7:1 (WCAG AA asks 4.5:1).
+   Bootstrap's own dark mode (data-bs-theme="dark") colours its fields,
+   tables and menus to match:
+   https://getbootstrap.com/docs/5.3/customize/color-modes/ */
+[data-theme="black"] {
+    --background: #0b0c0d;
+    --ink: #e8e8e6;
+    --muted: #9a9a96;
+    --line: #2c2d2e;
+    --line-strong: #3a3b3c;
+    --surface: #151617;
+    --surface-soft: #1a1b1c;
+    --danger: #ff8a80;
+    --success: #81c784;
+    --bs-body-bg: var(--background);
+    --bs-body-color: var(--ink);
+    --bs-link-color-rgb: 232, 232, 230;
+    --bs-link-hover-color-rgb: 232, 232, 230;
+}
+
+/* The main button keeps the ink colour, so on the dark ground it turns
+   light: the strongest contrast on the page, whatever the theme */
+[data-theme="black"] .btn-dark {
+    --bs-btn-color: var(--background);
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-color: var(--background);
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-active-color: var(--background);
+    --bs-btn-active-bg: #ffffff;
+    --bs-btn-disabled-color: var(--background);
+    --bs-btn-disabled-bg: var(--muted);
+    --bs-btn-disabled-border-color: var(--muted);
 }
 
 /* Page */
@@ -168,7 +213,7 @@ h2 {
 
 .form-error {
     margin: 0.25rem 0 0;
-    color: #a4161a;
+    color: var(--danger);
 }
 
 /* Space between menu links */
@@ -210,7 +255,7 @@ h2 {
     width: 100%;
     aspect-ratio: 1;
     object-fit: contain;
-    background-color: #ececec;
+    background-color: var(--surface-soft);
 }
 
 .my-artwork-title {
@@ -220,7 +265,7 @@ h2 {
 
 .my-artwork-meta {
     margin: 0 0 0.5rem;
-    color: #555555;
+    color: var(--muted);
 }
 
 /* Status label: a word in a thin outline; colour only reinforces it */
@@ -232,11 +277,11 @@ h2 {
 }
 
 .status-approved {
-    color: #1b5e20;
+    color: var(--success);
 }
 
 .status-rejected {
-    color: #a4161a;
+    color: var(--danger);
 }
 
 .rejection-reason {
@@ -264,7 +309,7 @@ h2 {
 }
 
 .current-image figcaption {
-    color: #555555;
+    color: var(--muted);
     font-size: 0.875rem;
 }
 
@@ -312,7 +357,7 @@ h2 {
 .artwork-enlarge-label {
     display: block;
     margin-top: 0.5rem;
-    color: #555555;
+    color: var(--muted);
     text-align: left;
 }
 
@@ -323,7 +368,7 @@ h2 {
 
 .artwork-artist {
     margin: 0.25rem 0 1.5rem;
-    color: #555555;
+    color: var(--muted);
 }
 
 .artwork-facts {
@@ -334,11 +379,11 @@ h2 {
 
 .artwork-facts li {
     padding: 0.5rem 0;
-    border-bottom: 1px solid #dddddd;
+    border-bottom: 1px solid var(--line);
 }
 
 .artwork-more {
-    border-bottom: 1px solid #dddddd;
+    border-bottom: 1px solid var(--line);
 }
 
 .artwork-more summary {
@@ -487,7 +532,7 @@ h2 {
     object-fit: contain;
     object-position: left top;
     padding: 1.5%;
-    background-color: rgba(217, 216, 212, 0.5);
+    background-color: var(--frame, rgba(217, 216, 212, 0.5));
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
@@ -690,8 +735,8 @@ h2 {
 .auction-panel {
     margin: 1.5rem 0;
     padding: 1rem 0;
-    border-top: 1px solid #dddddd;
-    border-bottom: 1px solid #dddddd;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .auction-panel p {
@@ -704,7 +749,7 @@ h2 {
 
 .auction-panel-label {
     display: block;
-    color: #555555;
+    color: var(--muted);
 }
 
 /* Bidding: a short form under the price, and a plain confirmation page */
@@ -730,7 +775,7 @@ h2 {
 .payment-notice {
     padding: 0.75rem 1.5rem;
     background-color: var(--ink);
-    color: #ffffff;
+    color: var(--background);
     font-size: 0.875rem;
 }
 
@@ -738,7 +783,7 @@ h2 {
 .auction-warning {
     padding: 0.75rem 1rem;
     border-left: 3px solid var(--ink);
-    background-color: #f4f4f4;
+    background-color: var(--surface-soft);
 }
 
 /* Account sections: Bids, Selling and Sales, well apart */
@@ -752,7 +797,7 @@ h2 {
 
 .payment-notice-link {
     margin-left: 0.5rem;
-    color: #ffffff;
+    color: var(--background);
     font-weight: 600;
 }
 
@@ -762,7 +807,7 @@ h2 {
 }
 
 .checkout-step {
-    color: #555555;
+    color: var(--muted);
 }
 
 .checkout-summary {
@@ -770,8 +815,8 @@ h2 {
     grid-template-columns: 1fr auto;
     gap: 0.5rem 1.5rem;
     padding: 1rem 0;
-    border-top: 1px solid #dddddd;
-    border-bottom: 1px solid #dddddd;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .checkout-summary dd {
@@ -810,8 +855,8 @@ h2 {
 
 .certificate {
     padding: 1.5rem;
-    border: 1px solid #cccccc;
-    background-color: #ffffff;
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface);
 }
 
 .certificate dl {
@@ -822,7 +867,7 @@ h2 {
 }
 
 .certificate dt {
-    color: #555555;
+    color: var(--muted);
     font-weight: 400;
 }
 
@@ -850,7 +895,7 @@ h2 {
     max-width: 80rem;
     margin-inline: auto;
     padding: 2rem 1.5rem 3rem;
-    border-top: 1px solid #dddddd;
+    border-top: 1px solid var(--line);
     color: var(--muted);
 }
 
@@ -1055,7 +1100,7 @@ h2 {
 /* No artwork to tell the story with yet: the words on a plaster wall */
 .story-plain {
     padding: 6rem var(--edge);
-    background-color: #ebe9e4;
+    background-color: var(--surface-soft);
     text-align: center;
 }
 
@@ -1117,8 +1162,35 @@ h2 {
     --wall: #0b0c0d;
     --wall-ink: #e8e8e6;
     --wall-muted: #9a9a96;
+    --frame: rgba(217, 216, 212, 0.5);
+    --light: 236, 238, 242;
+    --light-peak: 0.07;
     background-color: var(--wall);
     color: var(--wall-ink);
+}
+
+/* White: the same room by day. A pale wall, dark text, a warm sunbeam,
+   and frames in dark grey, never white, so each work keeps its edge */
+[data-theme="white"] .page-wall {
+    --wall: #efeee9;
+    --wall-ink: #111111;
+    --wall-muted: #555555;
+    --frame: rgba(42, 42, 40, 0.75);
+    --light: 255, 246, 226;
+    --light-peak: 0.4;
+}
+
+[data-theme="white"] .wall-grain {
+    filter: invert(1);
+    opacity: 0.6;
+}
+
+[data-theme="white"] .particles-colour {
+    flood-color: #2a2a28;
+}
+
+[data-theme="white"] .drift-item img {
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
 }
 
 /* One left edge for all the text: the logo, the story's words and bar,
@@ -1181,12 +1253,17 @@ h2 {
     height: 180vh;
     transform: translateX(var(--shaft-x, 7.5vw)) rotate(-20deg);
     background: linear-gradient(90deg,
-        rgba(236, 238, 242, 0) 0%, rgba(236, 238, 242, 0.008) 10%,
-        rgba(236, 238, 242, 0.02) 20%, rgba(236, 238, 242, 0.038) 30%,
-        rgba(236, 238, 242, 0.058) 40%, rgba(236, 238, 242, 0.07) 50%,
-        rgba(236, 238, 242, 0.058) 60%, rgba(236, 238, 242, 0.038) 70%,
-        rgba(236, 238, 242, 0.02) 80%, rgba(236, 238, 242, 0.008) 90%,
-        rgba(236, 238, 242, 0) 100%);
+        rgba(var(--light), 0) 0%,
+        rgba(var(--light), calc(var(--light-peak) * 0.11)) 10%,
+        rgba(var(--light), calc(var(--light-peak) * 0.29)) 20%,
+        rgba(var(--light), calc(var(--light-peak) * 0.54)) 30%,
+        rgba(var(--light), calc(var(--light-peak) * 0.83)) 40%,
+        rgba(var(--light), var(--light-peak)) 50%,
+        rgba(var(--light), calc(var(--light-peak) * 0.83)) 60%,
+        rgba(var(--light), calc(var(--light-peak) * 0.54)) 70%,
+        rgba(var(--light), calc(var(--light-peak) * 0.29)) 80%,
+        rgba(var(--light), calc(var(--light-peak) * 0.11)) 90%,
+        rgba(var(--light), 0) 100%);
     mask-image: linear-gradient(180deg, transparent 0%, #000000 30%, #000000 70%, transparent 100%);
 }
 
@@ -1244,4 +1321,40 @@ h2 {
     .how-facts {
         grid-template-columns: repeat(3, 1fr);
     }
+}
+
+/* The theme switch in the footer: two words, the one in use underlined
+   and announced as pressed */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.theme-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.theme-switch button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+
+.theme-switch button[aria-pressed="true"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.page-wall .theme-switch button[aria-pressed="true"] {
+    color: var(--wall-ink);
 }

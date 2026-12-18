@@ -441,6 +441,14 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
 | home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |
 | home | `test_story_links_the_artist_to_their_portfolio` | The story's caption links the artist too | Artist link |
+| home | `test_site_opens_in_black` | Every page opens in Black, with Bootstrap's dark mode | Theme |
+| home | `test_chosen_theme_is_remembered` | A visitor who chose White sees White | Theme |
+| home | `test_unknown_theme_in_the_cookie_falls_back_to_black` | An unknown value in the cookie gives Black | Theme |
+| home | `test_choosing_a_theme_keeps_it_and_returns_to_the_page` | Choosing a theme keeps it in a cookie and returns to the same page | Theme |
+| home | `test_theme_changes_only_by_post` | The theme cannot be changed by a link (GET is refused) | Theme |
+| home | `test_unknown_choice_changes_nothing` | An unknown theme sets no cookie | Theme |
+| home | `test_never_returns_to_another_site` | A way back to another site is not followed | Theme |
+| home | `test_switch_marks_the_theme_in_use` | The switch marks the theme in use as pressed | Theme |
 | artworks | `test_room_image_is_optional` | An artwork is valid without a photo in a room | Room photo |
 | artworks | `test_room_image_is_saved_with_the_artwork` | The artist can add a photo in a room | Room photo |
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
@@ -461,7 +469,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 415 tests, all passing.
+Result: 423 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -975,6 +983,21 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
 | Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
+
+### Black and White themes
+
+Checked on the development server in a 1440 px wide browser (headless Chrome screenshots in Black of the artwork page and the log-in page).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/accounts/login/ as a visitor | Black: dark ground, light text, a light "Log in" button, dark fields; "Black / White" in the footer with Black underlined | Pass on the development server |
+| Open Ring's page, http://127.0.0.1:8001/artworks/25/ | Black: the details, lines and "Log in to bid" button readable on the dark ground | Pass on the development server |
+| Click "White" in the footer | The same page returns in White, with White underlined | Pending |
+| Close the browser, open the site again | It opens in the theme last chosen | Pending |
+| As a visitor, open the home page in White and scroll past the story | A pale wall, dark grey frames, dark particles for the sold work, a warm light | Pending |
+| As `collector-a` (site), pay with the test card in Black | Stripe's card fields are dark and readable; the payment goes through | Pending |
+| Tab to the switch with the keyboard | The focus is visible on each word; the screen reader says which is pressed | Pending |
+| Both themes on a phone and on the live site | As above | Pending |
 
 ## User Story Testing
 

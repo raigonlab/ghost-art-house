@@ -52,7 +52,7 @@ Extremely simple, clean and almost empty: the art is the interface. The home pag
 - **The ghost:** in the gallery, a sold artwork becomes a scatter of particles drawn from its image by an SVG filter, with its caption (title, "Sold" and final price); decided 18 Dec, replacing the blur, which had replaced the empty outline. Written from scratch, not taken from RaigonOS.
 - **One left edge:** the logo, the story's words and the collection's title share one left edge; only the artworks gather towards the centre. The clear image stays on the artwork page.
 - Ethereal in the gallery, clean on the artwork page, rigorous in bidding and checkout.
-- Neutral interface: colour comes from the art.
+- Neutral interface: colour comes from the art. Two themes, Black (default) and White, for the whole site (decided 18 Dec): chosen in the footer for now, kept in a cookie, drawn by the server; in White, frames are dark grey, never white. A dynamic theme (the work's colour at the edges) is kept for the artwork page only, later.
 - **Two type voices, a rule for every page (18 Dec):** the content (titles, names, descriptions) in Geist; the data (prices, times, statuses, menu, labels, buttons) in Geist Mono, small and upper case. Captions keep to two lines: *Title* by Artist, then "€950 · 3 days left".
 - The footer is quiet ("Ghost Art House · year"); the Stripe test card is shown only on the payment page, and only while the keys are test keys.
 - The story uses the live artwork with a room photo that ends first. The steps dissolve with the scroll only with JavaScript and without reduced motion; otherwise they stand one under the other. Refine from here.

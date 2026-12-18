@@ -44,6 +44,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
 - **The ghost:** when an artwork is sold, it stays in the gallery as a scatter of light particles, denser where the work is dark, with its caption: title, "Sold" and the final price. The browser draws the particles from the image with an SVG filter, with no extra file. They are decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
 - **Neutral interface:** colour comes from the art.
+- **Black or White:** the visitor chooses the theme in the footer, for the whole site; Black is the default, so the art glows on a dark ground. In White, the home page becomes the same room by day, and the frames turn dark grey so each work keeps its edge. The choice is kept in a cookie and the server draws every page in it, so the page never flashes the wrong colours, and the switch works without JavaScript. Every colour is a variable that changes with the theme, and both themes keep text at WCAG AA contrast or better.
 - **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, *Title* by Artist, then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
 - **The full cost before bidding:** the artwork page shows the size, whether it is signed, the shipping price and where it ships from, and states that there is no buyer's fee.
@@ -351,6 +352,7 @@ erDiagram
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
+- **Black or White:** a theme switch in the footer of every page, remembered on the next visit. Stripe's card fields follow it.
 
 ### For buyers
 
