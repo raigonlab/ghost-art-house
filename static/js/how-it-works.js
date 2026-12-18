@@ -1,53 +1,61 @@
 /*
- * How it works: one picture that changes as the steps scroll past.
+ * The story at the top of the home page: made, finished, on your wall.
  *
- * Progressive enhancement. Without this script the three pictures stand
- * side by side. On a wide screen, unless the visitor asks for reduced
- * motion, the pictures move into one sticky frame and each step, when it
- * reaches the middle of the screen, fades its own picture in. Nothing
- * moves on its own: only the visitor's scrolling changes the picture.
+ * Progressive enhancement. Without this script, or when the visitor asks
+ * for reduced motion, the three steps stand one under the other and
+ * nothing moves. With it, the steps share one full-screen frame and each
+ * one dissolves into the next as the visitor scrolls: the scroll position
+ * sets the fade, so nothing ever moves on its own.
  */
 (function () {
     'use strict';
 
-    const how = document.querySelector('.how');
-    if (!how || !('IntersectionObserver' in window)) {
+    const story = document.querySelector('.story-with-pictures');
+    if (!story) {
         return;
     }
-    const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-    ).matches;
-    const wide = window.matchMedia('(min-width: 768px)').matches;
-    const steps = Array.from(how.querySelectorAll('.how-step'));
-    const figures = Array.from(how.querySelectorAll('.how-figure'));
-    if (reduceMotion || !wide || figures.length !== steps.length) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
     }
+    const panels = Array.from(story.querySelectorAll('.story-panel'));
+    story.classList.add('story-scroll');
 
-    // Move the pictures, not copies, into one frame, so a screen reader
-    // still reads each alternative text once
-    const stage = document.createElement('div');
-    stage.className = 'how-stage';
-    figures.forEach(function (figure) {
-        stage.appendChild(figure);
-    });
-    how.querySelector('.how-steps').before(stage);
-    how.classList.add('how-scroll');
-    figures[0].classList.add('is-shown');
+    function clamp(value) {
+        return Math.min(Math.max(value, 0), 1);
+    }
 
-    // Show the picture of the step that crosses the middle of the screen
-    const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-            if (!entry.isIntersecting) {
-                return;
+    // How far through the story the visitor has scrolled, from 0 at the
+    // first step to the number of steps less one at the last
+    function progress() {
+        const travel = story.offsetHeight - window.innerHeight;
+        const scrolled = -story.getBoundingClientRect().top;
+        return clamp(scrolled / travel) * (panels.length - 1);
+    }
+
+    // Each later step fades in over the one before. The first 15% and
+    // last 15% of each stretch hold still, so every step can be read
+    function update() {
+        const now = progress();
+        panels.forEach(function (panel, index) {
+            if (index > 0) {
+                panel.style.opacity = clamp((now - (index - 1) - 0.15) / 0.7);
             }
-            const shown = steps.indexOf(entry.target);
-            figures.forEach(function (figure, index) {
-                figure.classList.toggle('is-shown', index === shown);
-            });
         });
-    }, {rootMargin: '-45% 0px -45% 0px'});
-    steps.forEach(function (step) {
-        observer.observe(step);
-    });
+    }
+
+    // At most one update per frame, however fast the scroll events come
+    let waiting = false;
+    function requestUpdate() {
+        if (!waiting) {
+            waiting = true;
+            window.requestAnimationFrame(function () {
+                waiting = false;
+                update();
+            });
+        }
+    }
+
+    window.addEventListener('scroll', requestUpdate, {passive: true});
+    window.addEventListener('resize', requestUpdate);
+    update();
 }());

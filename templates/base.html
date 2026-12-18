@@ -24,7 +24,7 @@
     <!-- Main navigation: shared by every page through this template.
          Collapsible navbar structure adapted from Bootstrap's documentation:
          https://getbootstrap.com/docs/5.3/components/navbar/ -->
-    <header class="site-header">
+    <header class="site-header{% block header_class %}{% endblock %}">
         <nav aria-label="Main" class="navbar navbar-expand-md">
             <div class="container-fluid px-0">
                 <a class="site-name" href="{% url 'home:index' %}"{% if request.resolver_match.view_name == 'home:index' %} aria-current="page"{% endif %}>Ghost Art House</a>

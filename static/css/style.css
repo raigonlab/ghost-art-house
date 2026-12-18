@@ -28,6 +28,9 @@
 /* Page */
 body {
     margin: 0;
+    /* The home page's story reaches the window's edges: clip the
+       scrollbar's few pixels. clip, not hidden, so sticky still works */
+    overflow-x: clip;
     background-color: var(--background);
     color: var(--ink);
     font-family: var(--font-text);
@@ -437,135 +440,6 @@ h2 {
 .artist-artworks a:hover .artist-artwork-title,
 .artist-artworks a:focus-visible .artist-artwork-title {
     text-decoration: underline;
-}
-
-/* Hero: a wall in a room. A soft light from above and a fine plaster
-   grain (an SVG noise, drawn by the browser, no image to download), so
-   the page is calm but not clinical. SVG noise:
-   https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feTurbulence */
-.hero {
-    --unit: 1.1rem;
-    margin: -1rem 0 4rem;
-    padding: 3.5rem 1.25rem 4rem;
-    background-color: #ebe9e4;
-    background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 65%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    text-align: center;
-}
-
-.hero-label,
-.hero-artists {
-    color: var(--muted);
-    font-family: var(--font-data);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.hero h1 {
-    max-width: 30ch;
-    margin: 0.75rem auto 1.5rem;
-    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-}
-
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.hero-link {
-    font-family: var(--font-data);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-/* The wall: every artwork on one centre line, as in a gallery, at its
-   size class, so a 100 cm canvas hangs larger than a 42 cm print */
-.wall {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 3rem 2.5rem;
-    margin: 3.5rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.wall-piece {
-    display: flex;
-    justify-content: center;
-    min-width: 8.5rem;
-}
-
-.wall-piece a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: var(--ink);
-    text-decoration: none;
-}
-
-.wall-piece img {
-    display: block;
-    height: auto;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 10px 22px rgba(0, 0, 0, 0.14);
-}
-
-.wall-s img { width: calc(var(--unit) * 4.5); }
-.wall-m img { width: calc(var(--unit) * 7); }
-.wall-l img { width: calc(var(--unit) * 9); }
-.wall-xl img { width: calc(var(--unit) * 11); }
-
-/* The museum label under each artwork */
-.wall-label {
-    display: block;
-    margin-top: 0.875rem;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-}
-
-.wall-line,
-.wall-data {
-    display: block;
-}
-
-.wall-line {
-    color: var(--muted);
-}
-
-.wall-title {
-    color: var(--ink);
-    font-weight: 500;
-}
-
-.wall-data {
-    margin-top: 0.125rem;
-    color: var(--muted);
-    font-family: var(--font-data);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.wall-piece a:hover .wall-title,
-.wall-piece a:focus-visible .wall-title {
-    text-decoration: underline;
-}
-
-@media (min-width: 768px) {
-    .hero {
-        --unit: 1.4rem;
-        padding: 5rem 2.5rem 5.5rem;
-    }
 }
 
 /* Drift on small screens: one column, gently offset left and right */
@@ -985,114 +859,257 @@ h2 {
     margin: 0;
 }
 
-/* How it works: three steps, made, finished and on your wall */
-.how {
-    max-width: 72rem;
-    margin: 6rem auto 3rem;
+/* The story at the top of the home page: three full-screen steps, made,
+   finished and on your wall. It reaches the edges of the window, outside
+   the page's reading width; the body clips the scrollbar's few pixels */
+.story {
+    --bar: 5.5rem;
+    margin: -3rem calc(50% - 50vw) 0;
 }
 
-.how h2 {
-    margin-bottom: 2.5rem;
+.story-panels {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.story-panel {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow: hidden;
+    background-color: #2b2a28;
+}
+
+.story-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Made: the same image, enlarged, to show the grain of the surface */
+.story-made .story-picture {
+    transform: scale(1.7);
+}
+
+/* Finished: the whole work on a plaster wall, lit from above. The SVG
+   noise is drawn by the browser, no image to download:
+   https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feTurbulence */
+.story-finished {
+    background-color: #ebe9e4;
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 65%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.story-finished .story-picture {
+    padding: 14vh 10vw 30vh;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.25));
+}
+
+/* A dark veil at the bottom and top, so the white words and menu keep a
+   contrast of at least 4.5:1 over any photo (WCAG 1.4.3) */
+.story-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(20, 20, 20, 0.78) 0%, rgba(20, 20, 20, 0.3) 40%, rgba(20, 20, 20, 0) 60%),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.4), rgba(20, 20, 20, 0) 18%);
+}
+
+.story-words {
+    position: relative;
+    z-index: 1;
+    max-width: 64rem;
+    padding: 0 clamp(1.5rem, 5vw, 4rem) calc(var(--bar) + 2.5rem);
+    color: #ffffff;
+}
+
+.story-step,
+.story-shown,
+.story-artists,
+.story-link {
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+}
+
+.story-step {
+    margin-bottom: 1rem;
+    opacity: 0.85;
+}
+
+.story h1,
+.story-headline {
+    max-width: 18ch;
+    margin: 0;
+    font-size: clamp(2.25rem, 6vw, 5.25rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+}
+
+/* The ways in stay at the bottom of the screen through every step, on a
+   dark glass band so they read over any picture */
+.story-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    min-height: var(--bar);
+    padding: 1rem clamp(1.5rem, 5vw, 4rem);
+    background-color: rgba(20, 20, 20, 0.6);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+}
+
+.story-bar p {
+    margin: 0;
+}
+
+.story-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+
+.story-bar a,
+.story-bar .story-link {
+    color: #ffffff;
+}
+
+.story-bar .btn-light {
+    color: var(--ink);
+}
+
+.story-bar a:focus-visible {
+    outline-color: #ffffff;
+}
+
+/* With how-it-works.js: one frame that stays on screen while the page
+   scrolls past it, the steps laid over each other */
+.story-scroll {
+    height: 320vh;
+    height: 320svh;
+}
+
+.story-scroll .story-frame {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+}
+
+.story-scroll .story-panel {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+}
+
+.story-scroll .story-panel + .story-panel {
+    opacity: 0;
+}
+
+.story-scroll .story-bar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+/* No artwork to tell the story with yet: the words on a plaster wall */
+.story-plain {
+    padding: 6rem clamp(1.5rem, 5vw, 4rem);
+    background-color: #ebe9e4;
     text-align: center;
 }
 
-.how-steps {
+.story-plain h1 {
+    margin: 0.75rem auto 1.5rem;
+    color: var(--ink);
+}
+
+.story-plain .story-actions {
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.story-plain .story-step,
+.story-plain .story-artists {
+    color: var(--muted);
+}
+
+/* The header lies over the story on the home page: white on the veil */
+.site-header-over {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 20;
+}
+
+.site-header-over .site-name,
+.site-header-over .nav-link {
+    color: #ffffff;
+}
+
+.site-header-over a:focus-visible,
+.site-header-over button:focus-visible {
+    outline-color: #ffffff;
+}
+
+.site-header-over .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.site-header-over .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* On a small screen the open menu gets its own dark ground */
+@media (max-width: 767.98px) {
+    .site-header-over .navbar-collapse {
+        padding: 0.5rem 1rem;
+        background-color: rgba(20, 20, 20, 0.85);
+    }
+}
+
+/* How it works: the facts, in one quiet strip under the story */
+.how {
+    margin: 4rem 0 3rem;
+}
+
+.how h2 {
+    margin-bottom: 1.5rem;
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.how-facts {
     display: grid;
-    gap: 3rem 2rem;
+    gap: 1rem 2.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 @media (min-width: 768px) {
-    .how-steps {
+    .how-facts {
         grid-template-columns: repeat(3, 1fr);
     }
-}
-
-.how-figure {
-    aspect-ratio: 4 / 5;
-    margin: 0 0 1.25rem;
-    overflow: hidden;
-    background-color: #ebe9e4;
-}
-
-.how-figure img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* Made: the same image, enlarged, to show the surface up close */
-.how-made img {
-    transform: scale(2.5);
-}
-
-.how-number,
-.how-data {
-    color: var(--muted);
-    font-family: var(--font-data);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.how-step h3 {
-    font-size: 1.25rem;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-}
-
-.how-shown {
-    margin-top: 2.5rem;
-    color: var(--muted);
-    text-align: center;
-}
-
-/* With how-it-works.js: one sticky picture beside the steps, which fades
-   to the picture of the step in the middle of the screen */
-.how-scroll {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 4rem;
-}
-
-.how-scroll h2,
-.how-scroll .how-shown {
-    grid-column: 1 / -1;
-}
-
-.how-scroll .how-steps {
-    grid-template-columns: 1fr;
-    gap: 0;
-}
-
-.how-scroll .how-step {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 80vh;
-}
-
-.how-stage {
-    position: sticky;
-    top: 10vh;
-    height: 80vh;
-}
-
-.how-stage .how-figure {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-    margin: 0;
-    opacity: 0;
-    transition: opacity 0.8s ease;
-}
-
-.how-stage .how-figure.is-shown {
-    opacity: 1;
 }

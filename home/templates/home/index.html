@@ -1,44 +1,82 @@
 {% extends 'base.html' %}
 {% load static auction_tags %}
 
+{% block header_class %}{% if story and not pending_order and not messages %} site-header-over{% endif %}{% endblock %}
+
 {% block content %}
-<!-- Hero: a wall in a room. Up to eight artworks on sale, hung to scale
-     on one centre line, taking turns between artists -->
-<section class="hero" aria-labelledby="hero-heading">
-    <div class="hero-text">
-        <p class="hero-label">Independent artists · open auctions</p>
-        <h1 id="hero-heading">From the studio to your wall, without a gallery in between.</h1>
-        <p class="hero-actions">
-            <a class="btn btn-dark" href="#explore">Explore the works</a>
-            <a class="hero-link" href="#how-it-works">How it works</a>
-        </p>
-        <p class="hero-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
-    </div>
-    {% if wall %}
-        <ul class="wall" aria-label="On the wall now">
-            {% for artwork in wall %}
-                <li class="wall-piece wall-{{ artwork.wall_size }}">
-                    <a href="{% url 'artworks:detail' artwork.pk %}">
-                        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
-                        <!-- A museum label: always visible, never only on hover -->
-                        <span class="wall-label">
-                            <span class="wall-line"><span class="wall-title">{{ artwork.title }}</span> by {{ artwork.artist.display_name }}</span>
-                            {% for auction in artwork.live_auctions %}
-                                <span class="wall-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
-                            {% endfor %}
-                        </span>
-                    </a>
+<!-- The story: one artwork on sale told in three full-screen steps, made
+     (the grain up close), finished (the whole work) and on your wall (the
+     artist's photo of it in a room). Without JavaScript, or with reduced
+     motion, the steps stand one under the other and nothing moves;
+     how-it-works.js dissolves one into the next as the visitor scrolls -->
+<section class="story{% if story %} story-with-pictures{% endif %}" aria-labelledby="story-heading">
+    {% if story %}
+        <div class="story-frame">
+            <ol class="story-panels">
+                <li class="story-panel story-made">
+                    <!-- The same image, enlarged, to show the surface -->
+                    <img class="story-picture" src="{{ story.image.url }}" alt="A close-up of {{ story.title }}.">
+                    <div class="story-words">
+                        <p class="story-step">01 · Made</p>
+                        <h1 id="story-heading">From the studio to your wall, without a gallery in between.</h1>
+                    </div>
                 </li>
-            {% endfor %}
-        </ul>
+                <li class="story-panel story-finished">
+                    <img class="story-picture" src="{{ story.image.url }}" alt="{{ story.alt_text }}" loading="lazy">
+                    <div class="story-words">
+                        <p class="story-step">02 · Finished</p>
+                        <p class="story-headline">Finished by hand. Priced by the people who want it.</p>
+                    </div>
+                </li>
+                <li class="story-panel story-room">
+                    <img class="story-picture" src="{{ story.room_image.url }}" alt="{{ story.alt_text }} Shown in a room." loading="lazy">
+                    <div class="story-words">
+                        <p class="story-step">03 · On your wall</p>
+                        <p class="story-headline">Bid, win, and it ships from the artist to you.</p>
+                    </div>
+                </li>
+            </ol>
+            <!-- Always at hand, whatever step is showing -->
+            <div class="story-bar">
+                <p class="story-actions">
+                    <a class="btn btn-light" href="#explore">Explore the works</a>
+                    <a class="story-link" href="#how-it-works">How it works</a>
+                </p>
+                {% for auction in story.live_auctions %}
+                    <p class="story-shown"><a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by {{ story.artist.display_name }} · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
+                {% endfor %}
+                <p class="story-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
+            </div>
+        </div>
+    {% else %}
+        <!-- No artwork to tell the story with yet: the words alone -->
+        <div class="story-plain">
+            <p class="story-step">Independent artists · open auctions</p>
+            <h1 id="story-heading">From the studio to your wall, without a gallery in between.</h1>
+            <p class="story-actions">
+                <a class="btn btn-dark" href="#explore">Explore the works</a>
+                <a class="story-link" href="#how-it-works">How it works</a>
+            </p>
+            <p class="story-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
+        </div>
     {% endif %}
+</section>
+
+<!-- How it works: the facts a buyer and an artist need, in one strip -->
+<section class="how" id="how-it-works" aria-labelledby="how-heading">
+    <h2 id="how-heading">How it works</h2>
+    <ul class="how-facts">
+        <li>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
+        <li>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
+        <li>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
+    </ul>
 </section>
 
 <!-- Where "Explore the works" leads: the rest of the show -->
 <div id="explore">
 {% if artworks %}
     <!-- Drift: a still composition on an invisible grid. Each position is
-         fixed in the stylesheet, so the wall never shuffles or moves. -->
+         fixed in the stylesheet, so the works never shuffle or move. -->
     <ul class="drift" aria-label="More artworks">
         {% for artwork in artworks %}
             <li class="drift-item{% if artwork.is_landscape %} drift-wide{% endif %}">
@@ -66,53 +104,13 @@
             </li>
         {% endfor %}
     </ul>
-{% elif not wall %}
+{% else %}
     <p>The first artworks arrive soon.</p>
 {% endif %}
 
-<!-- After the wall, one clear way on to every live auction -->
+<!-- After the Drift, one clear way on to every live auction -->
 <p class="home-more"><a href="{% url 'auctions:list' %}">See all auctions</a></p>
 </div>
-
-<!-- How it works: the journey in three steps, made, finished and on your
-     wall, told with one artwork on sale. Without JavaScript, or with
-     reduced motion, the three pictures stand side by side; how-it-works.js
-     turns them into one picture that changes as the steps scroll past -->
-<section class="how" id="how-it-works" aria-labelledby="how-heading">
-    <h2 id="how-heading">How it works</h2>
-    <ol class="how-steps">
-        <li class="how-step">
-            {% if story %}
-                <!-- A close-up of the surface: the same image, enlarged -->
-                <figure class="how-figure how-made"><img src="{{ story.image.url }}" alt="A close-up of {{ story.title }}." loading="lazy"></figure>
-            {% endif %}
-            <p class="how-number">01 · Made</p>
-            <h3>Made in the artist’s own studio.</h3>
-            <p>Every work is an original by an independent artist, approved by our curator before it goes to auction.</p>
-        </li>
-        <li class="how-step">
-            {% if story %}
-                <figure class="how-figure"><img src="{{ story.image.url }}" alt="{{ story.alt_text }}" loading="lazy"></figure>
-            {% endif %}
-            <p class="how-number">02 · Finished</p>
-            <h3>Finished by hand. Priced by the people who want it.</h3>
-            <p>Bid what the work is worth to you. The highest bid when the auction ends wins.</p>
-        </li>
-        <li class="how-step">
-            {% if story %}
-                <figure class="how-figure"><img src="{{ story.room_image.url }}" alt="{{ story.alt_text }} Shown in a room." loading="lazy"></figure>
-            {% endif %}
-            <p class="how-number">03 · On your wall</p>
-            <h3>Bid, win, and it ships from the artist to you.</h3>
-            <p>Pay within 48 hours of winning. You pay the final bid and the artist’s shipping, with no buyer’s fee.</p>
-        </li>
-    </ol>
-    {% if story %}
-        {% for auction in story.live_auctions %}
-            <p class="how-shown">Shown: <a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by {{ story.artist.display_name }} · <span class="how-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span></p>
-        {% endfor %}
-    {% endif %}
-</section>
 {% endblock %}
 
 {% block scripts %}

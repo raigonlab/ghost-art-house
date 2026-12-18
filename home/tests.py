@@ -50,7 +50,7 @@ class StoryHeroTests(TestCase):
     def test_three_steps_each_with_its_picture(self):
         artwork = self.on_sale('Ring')
         response = self.client.get('/')
-        self.assertContains(response, 'class="story-panel', count=3)
+        self.assertContains(response, 'class="story-panel story-', count=3)
         for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
             self.assertContains(response, step)
         self.assertContains(response, f'A close-up of {artwork.title}.')

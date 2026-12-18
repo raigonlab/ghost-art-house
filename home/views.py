@@ -10,36 +10,12 @@ from auctions.models import Auction
 # Drift's pattern of eight. The full list stays on the auctions page
 HOME_ARTWORK_COUNT = 24
 
-# Places on the hero wall
-WALL_PLACES = 8
-
-
-def hang_wall(artworks, places=WALL_PLACES):
-    """
-    Choose the artworks for the hero wall, taking turns between artists:
-    each artist's newest first, then each one's second, and so on, so no
-    artist fills the wall. The artworks come newest first.
-    """
-    by_artist = {}
-    for artwork in artworks:
-        by_artist.setdefault(artwork.artist_id, []).append(artwork)
-    wall = []
-    turn = 0
-    while len(wall) < places and any(
-        turn < len(works) for works in by_artist.values()
-    ):
-        for works in by_artist.values():
-            if turn < len(works) and len(wall) < places:
-                wall.append(works[turn])
-        turn += 1
-    return wall
-
 
 def choose_story(artworks):
     """
-    Choose the artwork that tells How it works: of those on sale with a
-    photo in a room, the one whose auction ends first. None if there is
-    no such artwork; the steps are then told in words only.
+    Choose the artwork that tells the story at the top of the page: of
+    those on sale with a photo in a room, the one whose auction ends
+    first. None if there is none; the page then opens with words only.
     """
     candidates = [a for a in artworks if a.live_auctions and a.room_image]
     if not candidates:
@@ -49,8 +25,8 @@ def choose_story(artworks):
 
 def index(request):
     """
-    Show the public home page: the hero wall of artworks on sale, then the
-    other newest artworks on the Drift.
+    Show the public home page: one artwork's story, from the studio to
+    the wall, then the newest artworks on the Drift.
     """
     # Sold artworks come with their final price, to show as ghosts. The
     # order is given again: Django drops the model's default ordering
@@ -66,14 +42,8 @@ def index(request):
         ))
     )
     artworks = list(artworks)
-    # Only artworks on sale go on the wall; it reuses the prices already
-    # fetched, so the page makes no extra query
-    wall = hang_wall([a for a in artworks if a.live_auctions])
-    on_wall = {artwork.pk for artwork in wall}
-    drift = [a for a in artworks if a.pk not in on_wall]
     context = {
-        'wall': wall,
-        'artworks': drift[:HOME_ARTWORK_COUNT],
         'story': choose_story(artworks),
+        'artworks': artworks[:HOME_ARTWORK_COUNT],
     }
     return render(request, 'home/index.html', context)
