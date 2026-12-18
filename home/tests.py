@@ -243,6 +243,15 @@ class HomeAuctionCaptionTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, '€100 · 7 days left')
 
+    def test_caption_reads_in_two_lines(self):
+        self.at_auction()
+        response = self.client.get('/')
+        self.assertContains(response, 'by Artist')
+        self.assertContains(
+            response, '<span class="drift-data">€100 · 7 days left</span>',
+            html=True,
+        )
+
     def test_shows_the_highest_bid_once_there_are_bids(self):
         auction = self.at_auction()
         auction.place_bid(make_buyer(), Decimal('180.00'))

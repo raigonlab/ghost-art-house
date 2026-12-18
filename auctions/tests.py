@@ -19,7 +19,7 @@ from artworks.tests import (
 )
 
 from .models import Auction, Bid
-from .templatetags.auction_tags import time_left
+from .templatetags.auction_tags import time_left, time_left_short
 
 User = get_user_model()
 
@@ -247,6 +247,19 @@ class AuctionListTests(TestCase):
         self.assertContains(response, '€120')
         self.assertContains(response, 'days left')
 
+    def test_caption_reads_in_two_lines(self):
+        make_auction(
+            self.artwork, starting_price=Decimal('120.00'),
+            ends_at=timezone.now() + timedelta(days=7, hours=1),
+        )
+        response = self.client.get(self.url)
+        self.assertContains(response, 'by Artist')
+        self.assertContains(
+            response,
+            '<span class="auction-data">€120 · 7 days left</span>',
+            html=True,
+        )
+
     def test_each_auction_links_to_its_artwork(self):
         make_auction(self.artwork)
         response = self.client.get(self.url)
@@ -320,6 +333,29 @@ class TimeLeftTests(TestCase):
         self.assertEqual(
             self.read(minutes=12), '12 minutes left · ends 12:12'
         )
+
+    def test_ended(self):
+        self.assertEqual(self.read(minutes=-1), 'Ended')
+
+
+class TimeLeftShortTests(TestCase):
+    """In captions, time left is only the count, so a caption keeps to two
+    lines; the artwork page still states the end."""
+
+    def setUp(self):
+        self.now = timezone.make_aware(timezone.datetime(2026, 12, 10, 12))
+
+    def read(self, **delta):
+        return time_left_short(self.now + timedelta(**delta), now=self.now)
+
+    def test_days_left(self):
+        self.assertEqual(self.read(days=4, hours=8), '4 days left')
+
+    def test_hours_left(self):
+        self.assertEqual(self.read(hours=5, minutes=30), '5 hours left')
+
+    def test_minutes_left(self):
+        self.assertEqual(self.read(minutes=12), '12 minutes left')
 
     def test_ended(self):
         self.assertEqual(self.read(minutes=-1), 'Ended')
