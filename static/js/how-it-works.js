@@ -10,6 +10,18 @@
 (function () {
     'use strict';
 
+    // The "How it works" link opens the facts it leads to, which are
+    // folded away under the collection's title
+    const howLinks = document.querySelectorAll('a[href="#how-it-works"]');
+    howLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+            const how = document.getElementById('how-it-works');
+            if (how) {
+                how.open = true;
+            }
+        });
+    });
+
     const story = document.querySelector('.story-with-pictures');
     if (!story) {
         return;
@@ -35,18 +47,18 @@
         return clamp(scrolled / travel) * (panels.length - 1);
     }
 
-    // The pictures cross-fade: each later step fades in over the one
-    // before, in the middle half of the stretch between two steps. The
-    // words take turns instead: a sentence fades out before the next one
-    // fades in, so two sentences never show at once
+    // The pictures cut: each later step arrives over the one before in a
+    // short tenth of the stretch between two steps, a clean change, not
+    // a long dissolve. The words take turns: a sentence fades out before
+    // the next one fades in, so two sentences never show at once
     function update() {
         const now = progress();
         panels.forEach(function (panel, index) {
             if (index > 0) {
-                panel.style.opacity = clamp((now - (index - 1) - 0.25) / 0.5);
+                panel.style.opacity = clamp((now - (index - 1) - 0.45) / 0.1);
             }
             words[index].style.opacity = clamp(
-                1 - Math.abs(now - index) / 0.3
+                1 - Math.abs(now - index) / 0.45
             );
         });
     }

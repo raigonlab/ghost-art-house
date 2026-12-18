@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
     <!-- Lets keyboard users jump past the menu (WCAG 2.4.1) -->
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
