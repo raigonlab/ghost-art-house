@@ -354,7 +354,7 @@ class HomeAuctionCaptionTests(TestCase):
     def test_caption_reads_in_two_lines(self):
         self.at_auction()
         response = self.client.get('/')
-        self.assertContains(response, 'by Artist')
+        self.assertContains(response, 'Artist</a></span>')
         self.assertContains(
             response, '<span class="drift-data">€100 · 7 days left</span>',
             html=True,

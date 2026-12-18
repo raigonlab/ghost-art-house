@@ -459,10 +459,22 @@ h2 {
     margin-left: 15%;
 }
 
-.drift-item a {
+.drift-picture {
     display: block;
+}
+
+.drift-item a {
     color: var(--ink);
     text-decoration: none;
+}
+
+/* The artist's name is a link inside a sentence: a thin underline tells
+   it apart without relying on colour (WCAG 1.4.1) */
+.drift-artist a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
 }
 
 /* Each artwork keeps its own proportions, never cropped, in a thin
@@ -527,8 +539,9 @@ h2 {
     margin-top: 0.125rem;
 }
 
-.drift-item a:hover .drift-title,
-.drift-item a:focus-visible .drift-title {
+.drift-title:hover,
+.drift-title:focus-visible,
+.drift-picture:hover + .drift-caption .drift-title {
     text-decoration: underline;
 }
 
@@ -1124,7 +1137,7 @@ h2 {
 
 .page-wall .site-name,
 .page-wall .site-header .nav-link,
-.page-wall .drift-item a,
+.page-wall .drift-title,
 .page-wall .home-more a {
     color: var(--wall-ink);
 }

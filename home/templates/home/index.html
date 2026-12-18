@@ -53,7 +53,7 @@
                     <a class="story-link" href="#how-it-works">How it works</a>
                 </p>
                 {% for auction in story.live_auctions %}
-                    <p class="story-shown"><a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by {{ story.artist.display_name }} · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
+                    <p class="story-shown"><a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by <a href="{% url 'accounts:artist' story.artist.pk %}">{{ story.artist.display_name }}</a> · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
                 {% endfor %}
                 <p class="story-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
             </div>
@@ -118,7 +118,9 @@
     <ul class="drift" aria-label="More artworks">
         {% for artwork in artworks %}
             <li class="drift-item{% if artwork.is_landscape %} drift-wide{% endif %}">
-                <a href="{% url 'artworks:detail' artwork.pk %}">
+                <!-- The picture repeats the title's link: hidden from the
+                     keyboard and screen readers, so each work is one stop -->
+                <a class="drift-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true">
                     {% if artwork.sold_price %}
                         <!-- The ghost: a sold artwork stays on the wall as a
                              scatter of particles. Decorative: the caption
@@ -127,18 +129,20 @@
                     {% else %}
                         <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
                     {% endif %}
-                    <!-- Caption always visible, never only on hover -->
-                    <span class="drift-caption">
-                        <!-- Two lines: the work in the text voice, the data in the mono voice -->
-                        <span class="drift-line"><span class="drift-title">{{ artwork.title }}</span> <span class="drift-artist">by {{ artwork.artist.display_name }}</span></span>
-                        {% for auction in artwork.live_auctions %}
-                            <span class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
-                        {% endfor %}
-                        {% if artwork.sold_price %}
-                            <span class="drift-data drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
-                        {% endif %}
-                    </span>
                 </a>
+                <!-- Caption always visible, never only on hover -->
+                <span class="drift-caption">
+                    <!-- Two lines: the work in the text voice, the data in
+                         the mono voice. The title leads to the work, the
+                         name to the artist's portfolio -->
+                    <span class="drift-line"><a class="drift-title" href="{% url 'artworks:detail' artwork.pk %}">{{ artwork.title }}</a> <span class="drift-artist">by <a href="{% url 'accounts:artist' artwork.artist.pk %}">{{ artwork.artist.display_name }}</a></span></span>
+                    {% for auction in artwork.live_auctions %}
+                        <span class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
+                    {% endfor %}
+                    {% if artwork.sold_price %}
+                        <span class="drift-data drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
+                    {% endif %}
+                </span>
             </li>
         {% endfor %}
     </ul>
