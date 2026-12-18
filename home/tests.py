@@ -24,15 +24,16 @@ class HomePageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'home/index.html')
 
-    def test_home_page_explains_the_site(self):
+    def test_home_page_lets_the_artworks_speak(self):
         response = self.client.get('/')
-        self.assertContains(response, 'Ghost Art House')
-        # The one-sentence purpose is the page's main heading
+        # No sentence on screen: the main heading is kept for screen
+        # readers and search engines, hidden from sight
         self.assertContains(
             response,
-            '<h1>Original art by emerging artists, sold at auction.</h1>',
+            '<h1 class="visually-hidden">Ghost Art House</h1>',
             html=True,
         )
+        self.assertNotContains(response, 'sold at auction.')
 
 
 class NavigationTests(TestCase):
