@@ -792,8 +792,10 @@ Command run on the development database, after Cairn's auction had ended without
 | Logged out, open `/auctions/` | Every demo auction has days left again; Cairn ends within a day | Pass: seven live, Cairn "17 hours left" |
 | As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pending |
 | Run `refresh_demo` again (Hook was live, with no bids) | "Waiting for payment: Hook"; the other six are extended | Pass |
-| Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pending |
+| Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pass on the live site: "Hook. Pay by Sun 20 Dec, 06:55 UTC." |
 | As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Pending |
+
+On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 
 ### Payment on the live site
 
