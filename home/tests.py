@@ -19,82 +19,18 @@ from checkout.tests import make_paid_order, make_won_order
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
-class HeroWallTests(TestCase):
-    """The hero is a wall in a room: up to eight artworks on sale, hung
-    to scale, taking turns between artists, so no artist fills it."""
-
-    def setUp(self):
-        self.rai = make_artist('rai')
-        self.edna = make_artist('edna')
-
-    def on_sale(self, artist, title, width_cm=42):
-        artwork = make_artwork(
-            artist, title=title, width_cm=width_cm, height_cm=59,
-            status=Artwork.Status.APPROVED,
-        )
-        make_auction(artwork)
-        return artwork
-
-    def test_headline_and_ways_in(self):
-        response = self.client.get('/')
-        self.assertContains(
-            response,
-            '<h1 id="hero-heading">From the studio to your wall, without a '
-            'gallery in between.</h1>',
-            html=True,
-        )
-        self.assertContains(response, 'href="#explore"')
-        self.assertContains(response, 'href="#how-it-works"')
-        self.assertContains(response, f'href="{reverse("artworks:submit")}"')
-
-    def test_wall_takes_turns_between_artists(self):
-        # Rai's six are the newest, yet the wall shares its eight places
-        for number in range(4):
-            self.on_sale(self.edna, f'Edna {number}')
-        for number in range(6):
-            self.on_sale(self.rai, f'Rai {number}')
-        wall = self.client.get('/').context['wall']
-        self.assertEqual(len(wall), 8)
-        artists = [artwork.artist.user.username for artwork in wall]
-        self.assertEqual(artists.count('rai'), 4)
-        self.assertEqual(artists.count('edna'), 4)
-
-    def test_wall_shows_only_artworks_on_sale(self):
-        make_artwork(self.rai, title='Not at auction',
-                     status=Artwork.Status.APPROVED)
-        self.on_sale(self.rai, 'On sale')
-        titles = [a.title for a in self.client.get('/').context['wall']]
-        self.assertEqual(titles, ['On sale'])
-
-    def test_wall_artworks_are_not_repeated_on_the_drift(self):
-        self.on_sale(self.rai, 'On sale')
-        make_artwork(self.rai, title='Resting',
-                     status=Artwork.Status.APPROVED)
-        response = self.client.get('/')
-        drift = [a.title for a in response.context['artworks']]
-        self.assertEqual(drift, ['Resting'])
-
-    def test_artworks_hang_to_scale(self):
-        self.on_sale(self.rai, 'Print', width_cm=42)
-        self.on_sale(self.edna, 'Canvas', width_cm=100)
-        response = self.client.get('/')
-        self.assertContains(response, 'class="wall-piece wall-s"')
-        self.assertContains(response, 'class="wall-piece wall-xl"')
-
-    def test_no_wall_without_artworks_on_sale(self):
-        response = self.client.get('/')
-        self.assertNotContains(response, 'class="wall"')
-
-
-@override_settings(STORAGES=IN_MEMORY_STORAGE)
-class HowItWorksTests(TestCase):
-    """How it works tells the journey in three steps, made, finished and
-    on your wall, with one artwork on sale that has a photo in a room."""
+class StoryHeroTests(TestCase):
+    """
+    The page opens on one artwork's story, in three full-screen steps:
+    made (the grain up close), finished (the whole work) and on your wall
+    (the artist's photo of it in a room). The artwork is the one on sale,
+    with a room photo, whose auction ends first.
+    """
 
     def setUp(self):
         self.artist = make_artist()
 
-    def on_sale(self, title, days, room=True):
+    def on_sale(self, title, days=7, room=True):
         artwork = make_artwork(
             self.artist, title=title, status=Artwork.Status.APPROVED
         )
@@ -104,29 +40,72 @@ class HowItWorksTests(TestCase):
         make_auction(artwork, ends_at=timezone.now() + timedelta(days=days))
         return artwork
 
-    def test_three_steps_are_always_told(self):
-        response = self.client.get('/')
-        self.assertContains(response, 'id="how-it-works"')
-        for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
-            self.assertContains(response, step)
-        self.assertContains(response, 'no buyer’s fee')
-
     def test_story_uses_the_first_to_end_with_a_room_photo(self):
         self.on_sale('Later', days=5)
         first = self.on_sale('Sooner', days=2)
         self.on_sale('No room photo', days=1, room=False)
         response = self.client.get('/')
         self.assertEqual(response.context['story'], first)
-        self.assertContains(response, first.room_image.url)
+
+    def test_three_steps_each_with_its_picture(self):
+        artwork = self.on_sale('Ring')
+        response = self.client.get('/')
+        self.assertContains(response, 'class="story-panel', count=3)
+        for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
+            self.assertContains(response, step)
+        self.assertContains(response, f'A close-up of {artwork.title}.')
+        self.assertContains(response, artwork.room_image.url)
+        self.assertContains(response, f'{artwork.alt_text} Shown in a room.')
+
+    def test_headline_stays_one_main_heading(self):
+        self.on_sale('Ring')
+        response = self.client.get('/')
         self.assertContains(
-            response, f'{first.alt_text} Shown in a room.'
+            response,
+            '<h1 id="story-heading">From the studio to your wall, without '
+            'a gallery in between.</h1>',
+            html=True,
+        )
+        self.assertContains(
+            response, 'Finished by hand. Priced by the people who want it.'
+        )
+        self.assertContains(
+            response, 'Bid, win, and it ships from the artist to you.'
         )
 
-    def test_without_a_room_photo_the_steps_have_no_pictures(self):
-        self.on_sale('No room photo', days=1, room=False)
+    def test_ways_in_are_always_there(self):
+        response = self.client.get('/')
+        self.assertContains(response, 'href="#explore"')
+        self.assertContains(response, 'href="#how-it-works"')
+        self.assertContains(response, f'href="{reverse("artworks:submit")}"')
+
+    def test_without_a_room_photo_the_hero_has_words_only(self):
+        self.on_sale('No room photo', room=False)
         response = self.client.get('/')
         self.assertIsNone(response.context['story'])
-        self.assertNotContains(response, 'class="how-figure')
+        self.assertNotContains(response, 'class="story-panel')
+        self.assertContains(response, 'id="story-heading"')
+
+    def test_header_lies_over_the_story_only_on_the_home_page(self):
+        self.on_sale('Ring')
+        self.assertContains(self.client.get('/'), 'site-header-over')
+        self.assertNotContains(
+            self.client.get(reverse('auctions:list')), 'site-header-over'
+        )
+
+    def test_without_a_story_the_header_stays_as_usual(self):
+        self.assertNotContains(self.client.get('/'), 'site-header-over')
+
+    def test_how_it_works_gives_the_facts(self):
+        response = self.client.get('/')
+        self.assertContains(response, 'id="how-it-works"')
+        self.assertContains(response, '48 hours')
+        self.assertContains(response, 'No buyer’s fee')
+
+    def test_artworks_on_sale_stay_on_the_drift(self):
+        self.on_sale('Ring')
+        drift = [a.title for a in self.client.get('/').context['artworks']]
+        self.assertEqual(drift, ['Ring'])
 
 
 class HomePageTests(TestCase):
@@ -375,7 +354,7 @@ class HomeAuctionCaptionTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'by Artist')
         self.assertContains(
-            response, '<span class="wall-data">€100 · 7 days left</span>',
+            response, '<span class="drift-data">€100 · 7 days left</span>',
             html=True,
         )
 
