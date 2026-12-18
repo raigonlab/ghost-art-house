@@ -45,7 +45,7 @@ Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the p
 
 ### Design concept
 
-Extremely simple, clean and almost empty: the art is the interface. The home page opens on one artwork's story (option C, decided 18 Dec): made, finished, on your wall, in three full-screen steps, the first sentence as the `<h1>`; then the collection on a dark wall (decided 18 Dec): a title and a count, How it works folded in a `<details>`, and the Drift, lit by one shaft of light that crosses the room with the scroll, under a fine grain.
+Extremely simple, clean and almost empty: the art is the interface. The home page opens on a story (option C, decided 18 Dec): made, finished, on your wall, in three full-screen steps with fixed photos made with ChatGPT (the artist at work, the hand with the brush, a large work in a bright room), the first sentence as the `<h1>`, and the bar naming the real work that ends first; then the collection on a dark wall (decided 18 Dec): a title and a count, How it works folded in a `<details>`, and the Drift, lit by one shaft of light that crosses the room with the scroll, under a fine grain.
 
 - **Drift** on the home page (up to 24 artworks in thin half-transparent frames, four places that alternate left and right, never three in a row; the newest sold work hangs third; landscape works take a wider place); **Grid** on the full auction list. No switch between them (cut on 10 Dec to protect the core flow).
 - **Grid:** evenly spaced. **Drift:** a still composition in different sizes on an invisible grid, like paintings on a wall; never randomised or moving.

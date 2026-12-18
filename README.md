@@ -37,7 +37,7 @@ Curated auctions are not new. What sets Ghost Art House apart is the combination
 
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
-- **The story:** the home page opens on one artwork's journey in three full-screen steps: made (the work itself, shown whole and never enlarged past its own pixels), finished (the whole work) and on your wall (the artist's photo of it in a room), each with one sentence. The first screen also says plainly what the site is: "Original art, sold at auction." The artwork is the one on sale, with a room photo, whose auction ends first. As the visitor scrolls, each step cuts cleanly to the next; nothing moves unless they scroll, and with reduced motion or without JavaScript the steps simply stand one under the other. The ways in ("Explore the works", "How it works", "Artists: sell your work") stay at the bottom of the screen throughout.
+- **The story:** the home page opens like a short film in three full-screen steps, each with one sentence: made (the artist at work in the studio), finished (the hand finishing with a brush) and on your wall (a large work in a bright room). The first screen also says plainly what the site is: "Original art, sold at auction." As the visitor scrolls, each step cuts cleanly to the next; nothing moves unless they scroll, and with reduced motion or without JavaScript the steps simply stand one under the other. The ways in ("Explore the works", "How it works", "Artists: sell your work") stay at the bottom of the screen throughout, with the real work on sale whose auction ends first ("Ending first: Cairn by Rai · €180 · 10 hours left"), labelled so it is not taken for the work in the photos.
 - **The collection on a dark wall:** after the story, the home page becomes a dark graphite room. One broad shaft of light crosses it from left to right as the visitor scrolls, under a fine grain that keeps the light free of bands; it moves only with the scroll, and stays still with reduced motion. The collection opens with a title and a count ("18 works on auction now"); How it works (approved by a curator, 48 hours to pay, no buyer's fee) folds away under it and opens on request, so the wall is not crowded with words.
 - **Drift:** up to 24 artworks in thin, half-transparent frames, like paintings hung by hand. The arrangement looks free but follows an invisible grid: four places that alternate left and right, gathered towards the centre with wide air between them, so a row never holds three works. It never moves. The newest sold work hangs third, so visitors meet a ghost on the first rows.
 - **One left edge:** the logo, the story's words and the collection's title all start at the same distance from the window's edge; only the artworks gather towards the centre.
@@ -550,6 +550,8 @@ Python 3.12 and a Neon database are required.
 - Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
 - Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 
+- The three photos of the home page's story (the artist at a long table, the hand with the brush, and the large portrait in a bright room): images I made with ChatGPT, under my direction. See AI Usage.
+
 Demo images are small copies, without location or camera data.
 
 ## AI Usage
@@ -557,4 +559,5 @@ Demo images are small copies, without location or camera data.
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and visual direction, the architecture and business decisions, the review of every block of code and the manual testing.
+- **AI images:** the three photos of the home page's story were made with ChatGPT, directed by me; they show the idea of an artist at work and of a work at home, not a real person or place.
 - **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories, the data schema and the wireframes, and generating the code under my direction.

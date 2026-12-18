@@ -21,10 +21,10 @@ from checkout.tests import make_paid_order, make_won_order
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
 class StoryHeroTests(TestCase):
     """
-    The page opens on one artwork's story, in three full-screen steps:
-    made (the grain up close), finished (the whole work) and on your wall
-    (the artist's photo of it in a room). The artwork is the one on sale,
-    with a room photo, whose auction ends first.
+    The page opens on a story in three full-screen steps, the studio's own
+    photos: made (the artist at work), finished (the hand with the brush)
+    and on your wall (a large work in a bright room). The bar under it
+    names the work on sale whose auction ends first.
     """
 
     def setUp(self):
@@ -40,12 +40,12 @@ class StoryHeroTests(TestCase):
         make_auction(artwork, ends_at=timezone.now() + timedelta(days=days))
         return artwork
 
-    def test_story_uses_the_first_to_end_with_a_room_photo(self):
+    def test_bar_names_the_work_that_ends_first(self):
         self.on_sale('Later', days=5)
-        first = self.on_sale('Sooner', days=2)
-        self.on_sale('No room photo', days=1, room=False)
+        first = self.on_sale('Sooner', days=2, room=False)
         response = self.client.get('/')
-        self.assertEqual(response.context['story'], first)
+        self.assertEqual(response.context['ending_first'], first)
+        self.assertContains(response, 'Ending first:')
 
     def test_three_steps_each_with_its_picture(self):
         artwork = self.on_sale('Ring')
@@ -53,9 +53,15 @@ class StoryHeroTests(TestCase):
         self.assertContains(response, 'class="story-panel story-', count=3)
         for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
             self.assertContains(response, step)
-        self.assertContains(response, f'A close-up of {artwork.title}.')
-        self.assertContains(response, artwork.room_image.url)
-        self.assertContains(response, f'{artwork.alt_text} Shown in a room.')
+        # The studio's own photos: the artist at work, the hand finishing,
+        # and a large work in a bright room
+        self.assertContains(response, 'images/story-studio.jpg')
+        self.assertContains(response, 'An artist at work at a long table')
+        self.assertContains(response, 'images/story-hand.jpg')
+        self.assertContains(response, 'A hand sweeps a broad brush')
+        self.assertContains(response, 'images/story-room.jpg')
+        self.assertContains(response, 'A large charcoal portrait')
+        self.assertNotContains(response, artwork.room_image.url)
 
     def test_headline_stays_one_main_heading(self):
         self.on_sale('Ring')
@@ -81,12 +87,11 @@ class StoryHeroTests(TestCase):
         self.assertContains(response, 'href="#how-it-works"')
         self.assertContains(response, f'href="{reverse("artworks:submit")}"')
 
-    def test_without_a_room_photo_the_hero_has_words_only(self):
-        self.on_sale('No room photo', room=False)
+    def test_story_is_told_even_with_nothing_on_sale(self):
         response = self.client.get('/')
-        self.assertIsNone(response.context['story'])
-        self.assertNotContains(response, 'class="story-panel')
-        self.assertContains(response, 'id="story-heading"')
+        self.assertIsNone(response.context['ending_first'])
+        self.assertContains(response, 'class="story-panel story-', count=3)
+        self.assertNotContains(response, 'Ending first:')
 
     def test_header_lies_over_the_story_only_on_the_home_page(self):
         self.on_sale('Ring')
@@ -95,8 +100,8 @@ class StoryHeroTests(TestCase):
             self.client.get(reverse('auctions:list')), 'site-header-over'
         )
 
-    def test_without_a_story_the_header_stays_as_usual(self):
-        self.assertNotContains(self.client.get('/'), 'site-header-over')
+    def test_header_lies_over_the_story_with_nothing_on_sale(self):
+        self.assertContains(self.client.get('/'), 'site-header-over')
 
     def test_how_it_works_gives_the_facts(self):
         response = self.client.get('/')

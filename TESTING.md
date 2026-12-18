@@ -421,14 +421,14 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_landscape_artwork_takes_a_wider_place` | Only the landscape artwork gets the wider place on the wall | Design |
 | home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
 | home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
-| home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Story |
-| home | `test_three_steps_each_with_its_picture` | Three steps, each with its picture: the close-up, the whole work and the room | Story |
+| home | `test_bar_names_the_work_that_ends_first` | The story's bar names the work on sale that ends first, as "Ending first:" | Story |
+| home | `test_three_steps_each_with_its_picture` | Three steps, each with its fixed photo: the artist in the studio, the hand with the brush, and a large work in a bright room | Story |
 | home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
 | home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original art, sold at auction." | Story |
 | home | `test_ways_in_are_always_there` | "Explore the works", "How it works" and the artists' link are always there | Story |
-| home | `test_without_a_room_photo_the_hero_has_words_only` | Without such an artwork, the page opens with words only | Story |
+| home | `test_story_is_told_even_with_nothing_on_sale` | With nothing on sale, the three steps still show, without "Ending first:" | Story |
 | home | `test_header_lies_over_the_story_only_on_the_home_page` | The menu lies over the story on the home page only | Story |
-| home | `test_without_a_story_the_header_stays_as_usual` | Without a story, the menu stays as on every page | Story |
+| home | `test_header_lies_over_the_story_with_nothing_on_sale` | The menu lies over the story even with nothing on sale | Story |
 | home | `test_how_it_works_gives_the_facts` | How it works gives the 48 hours to pay and "No buyer's fee" | Story |
 | home | `test_artworks_on_sale_stay_on_the_drift` | Artworks on sale also stay on the Drift | Story |
 | home | `test_only_the_home_page_hangs_the_dark_wall` | The dark wall is on the home page only | Dark wall |
@@ -982,6 +982,7 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | Click an artist's name under a work | The artist's portfolio opens | Pending |
 | Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
 | Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
+| The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room, each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
 
 ### Black and White themes
