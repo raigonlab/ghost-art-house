@@ -790,10 +790,10 @@ Command run on the development database, after Cairn's auction had ended without
 | --- | --- | --- |
 | Run `refresh_demo` | "Extended: Crossing, Hook, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn", "Left as they are: Knot, Bust, Heat" | Pass |
 | Logged out, open `/auctions/` | Every demo auction has days left again; Cairn ends within a day | Pass: seven live, Cairn "17 hours left" |
-| As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pending |
+| As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pass |
 | Run `refresh_demo` again (Hook was live, with no bids) | "Waiting for payment: Hook"; the other six are extended | Pass |
 | Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pass on the live site: "Hook. Pay by Sun 20 Dec, 06:55 UTC." |
-| As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Pending |
+| As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Not run on purpose: Hook is kept for the assessor; the same payment flow passed with Heat (see "Payment on the live site") |
 
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 
@@ -823,12 +823,12 @@ Development database with the demo data. No account needed.
 
 ### Thousands separator in prices
 
-Development database with the demo data.
+Checked on the live site with the demo data. Account used: `collector-a` for the bid.
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open `/auctions/` | Green Eye and the other paintings read "€1,170" style prices | Pending |
-| As `collector-a`, open Green Eye and place a bid | The bid field shows a plain number; the confirmation reads "€1,180" style | Pending |
+| Open `/auctions/` | Green Eye and the other paintings read "€1,170" style prices | Pass |
+| As `collector-a`, open Green Eye and place a bid | The bid field shows a plain number; the confirmation reads "€1,180" style | Pass |
 
 ### Colour contrast (#15)
 
@@ -851,8 +851,8 @@ Checked on the live site, where `DEBUG` is off.
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open `/no-such-page/` | "This page does not exist." with the menu and a link home | Pending |
-| Select "Back to the home page" | The home page opens | Pending |
+| Open `/no-such-page/` | "This page does not exist." with the menu and a link home | Pass |
+| Select "Back to the home page" | The home page opens | Pass |
 
 ### UX polish (heuristic review)
 
@@ -860,15 +860,15 @@ A heuristic review found nine issues, fixed one per commit. Checked by eye on th
 
 | Change | Expected | Result |
 | --- | --- | --- |
-| Price and time left on the home page | Each artwork at auction reads "€1,170 · 3 days left · ends Mon 21 Dec, 10:28" | Pending |
-| Sold artwork page | Knot's page reads "Sold for €260" | Pending |
-| Readable width | On a wide screen the menu stays near the site name; the page is centred | Pending |
-| One heading scale | "My account", "Auctions" and an artwork title share one size | Pending |
-| Same title separator | Browser tabs read "Page not found \| Ghost Art House" | Pending |
-| Square corners | Buttons, fields and messages have square corners | Pending |
-| Link to all auctions | "See all auctions" under the home page artworks | Pending |
-| Footer | Every page ends with the footer and the test mode notice | Pending |
-| Favicon | The browser tab shows the empty frame | Pending |
+| Price and time left on the home page | Each artwork at auction reads "€1,170 · 3 days left · ends Mon 21 Dec, 10:28" | Pass |
+| Sold artwork page | Knot's page reads "Sold for €260" | Pass |
+| Readable width | On a wide screen the menu stays near the site name; the page is centred | Pass |
+| One heading scale | "My account", "Auctions" and an artwork title share one size | Pass |
+| Same title separator | Browser tabs read "Page not found \| Ghost Art House" | Pass |
+| Square corners | Buttons, fields and messages have square corners | Pass |
+| Link to all auctions | "See all auctions" under the home page artworks | Pass |
+| Footer | Every page ends with the footer and the test mode notice | Pass |
+| Favicon | The browser tab shows the empty frame | Pass |
 
 ## User Story Testing
 
