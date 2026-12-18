@@ -37,10 +37,11 @@ Curated auctions are not new. What sets Ghost Art House apart is the combination
 
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
-- **Drift:** the home page shows six to eight artworks in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid, and it does not move.
+- **Drift:** the home page opens straight onto the artworks, with no sentence above them, and shows up to 24 in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid: a pattern of eight places that repeats as the wall grows, and never moves. Landscape works take a wider place, so they are no taller than their neighbours.
 - **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
 - **The ghost:** when an artwork is sold, only its empty outline and caption remain in the gallery, like the mark a painting leaves on a wall.
 - **Neutral interface:** colour comes from the art.
+- **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, *Title* by Artist, then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
 - **The full cost before bidding:** the artwork page shows the size, whether it is signed, the shipping price and where it ships from, and states that there is no buyer's fee.
 - **No false urgency:** time left reads as calm text ("4 days left · ends Mon 14 Dec, 20:01"), with no ticking countdown.
@@ -71,6 +72,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 | High-resolution downloads | The buyer receives the physical artwork. |
 | PDF certificates | The purchase page already shows the certificate and can be printed from the browser. |
 | Offering an unpaid artwork to the second-highest bidder | The artist can relist the artwork instead. |
+| A "View on a wall" preview, showing the artwork at scale in a room | Would need a drawn room and scale for every size. Possible future improvement, on the artwork page rather than on hover, which phones do not have. |
 | Search and filters ([V6](https://github.com/raigonlab/ghost-art-house/issues/12)) | With a small, curated selection, the list is short enough to browse. Possible future improvement. |
 | Switching between Grid and Drift ([V7](https://github.com/raigonlab/ghost-art-house/issues/13)) | Each layout keeps its own page: Drift on the home page, Grid for the auctions. Set aside to focus on the core flow. |
 | Buy Now ([A9](https://github.com/raigonlab/ghost-art-house/issues/24), [B11](https://github.com/raigonlab/ghost-art-house/issues/35)) | A second way to buy, needing the same locking as bids. Set aside to focus on the core flow. Possible future improvement. |
@@ -444,7 +446,7 @@ Neon was chosen because its free database does not expire.
 
 ### Demo Accounts
 
-The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and ten artworks, with auctions in every state. All demo accounts use the password `ghost-demo-2027`.
+The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and twenty artworks, with auctions in every state. When artworks are added to the list later, `seed_demo` adds only the missing ones to an existing demo. All demo accounts use the password `ghost-demo-2027`.
 
 | Account | Role | What to try |
 | --- | --- | --- |
@@ -463,6 +465,8 @@ The `curator` admin account approves artworks in the admin panel. Its password i
 | Cairn | Rai | Live, ending within a day |
 | Hook | Rai | Auction ended, waiting for payment from `collector-a` |
 | Blue Portrait, Calla Lilies | Edna Lima | Live, no bids yet |
+| Standing, Arch, Blue Piano, Tide | Rai, Edna Lima | Live, with bids |
+| Pillar, Heron, Folded, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
 | Bust | Rai | Waiting for curation |
 
 To pay, use Stripe's test card `4242 4242 4242 4242`, any future date and any CVC.

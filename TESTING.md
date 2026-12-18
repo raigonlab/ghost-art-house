@@ -32,13 +32,13 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | App | Test | What it checks | Issue |
 | --- | --- | --- | --- |
 | home | `test_home_page_loads_without_login` | The home page is public and uses its template | #5 |
-| home | `test_home_page_explains_the_site` | The home page shows the site name, with its one-sentence purpose as the main heading | #5, #7 |
+| home | `test_home_page_lets_the_artworks_speak` | The home page has no sentence on screen; its main heading "Ghost Art House" is kept for screen readers | #5, #7, Design |
 | home | `test_page_has_labelled_main_navigation` | Every page has a main navigation landmark with an accessible label | #42 |
 | home | `test_site_name_links_home_and_marks_current_page` | The site name links home and is marked as the current page there | #42 |
 | home | `test_skip_link_jumps_to_main_content` | A skip link leads to the main content, for keyboard users | #42 |
 | home | `test_approved_artwork_is_shown_with_title_and_artist` | The home page shows approved artworks with link, title, artist and description | #7 |
 | home | `test_artworks_not_public_are_left_out` | Pending and rejected artworks stay off the home page | #7 |
-| home | `test_shows_the_eight_newest_artworks` | The home page shows the eight newest artworks, newest first | #7 |
+| home | `test_shows_the_twenty_four_newest_artworks` | The home page shows the 24 newest artworks, newest first | #7, Design |
 | home | `test_artworks_sit_in_the_drift_layout` | Artworks sit in the Drift layout | #7 |
 | home | `test_empty_gallery_says_artworks_are_coming` | With no artworks, the home page says they arrive soon | #7 |
 | accounts | `test_login_page_loads_for_visitors` | Visitors can open the login page | #25 |
@@ -358,7 +358,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_artists_have_their_display_names` | The two demo artists show as "Rai" and "Edna Lima" | Demo data |
 | home | `test_curator_is_staff_with_its_own_password` | The curator is staff and uses `DEMO_ADMIN_PASSWORD`, never the public demo password | Demo data |
 | home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
-| home | `test_ten_artworks_with_images_and_alt_text` | Ten artworks, each with an image and alternative text | Demo data |
+| home | `test_twenty_artworks_with_images_and_alt_text` | Twenty artworks, each with an image and alternative text | Demo data |
 | home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
 | home | `test_knot_is_sold_and_paid` | Knot's auction has ended and its order is paid by `collector-b` | Demo data |
 | home | `test_heat_awaits_payment_and_offers_a_frame` | Heat awaits payment from `collector-a`, with a frame on offer | Demo data |
@@ -366,6 +366,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_cairn_ends_within_a_day` | Cairn is live and ends within 24 hours | Demo data |
 | home | `test_three_live_auctions_have_no_bids_yet` | Hook, Blue Portrait and Calla Lilies are live without bids | Demo data |
 | home | `test_running_it_again_changes_nothing` | Running the command again creates nothing and says the data already exists | Demo data |
+| home | `test_new_artworks_are_added_to_an_existing_demo` | On a demo seeded with ten artworks, the command adds only the ten missing ones | Demo data |
 | home | `test_without_a_demo_password_nothing_is_created` | Without `DEMO_PASSWORD` the command stops and creates nothing | Demo data |
 | home | `test_sold_price_is_only_given_for_paid_orders` | `with_sold_price()` gives the winning bid of a paid sale, and nothing for a sale awaiting payment | #44 |
 | home | `test_sold_artwork_shows_sold_and_its_final_price` | A sold artwork's caption reads "Sold · €130" | #44 |
@@ -388,7 +389,34 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_artwork_not_at_auction_shows_no_price` | An artwork not at auction shows no price or time | Polish |
 | home | `test_queries_do_not_grow_with_the_number_of_artworks` | The home page uses the same number of queries for 2 or 6 artworks | Polish |
 | home | `test_home_page_leads_to_all_auctions` | The home page ends with a "See all auctions" link | Polish |
-| home | `test_footer_says_payments_are_tests` | Every page has a footer saying payments use Stripe test mode | Polish |
+| home | `test_footer_closes_every_page_quietly` | Every page ends with the footer, without the student note | Design |
+| home | `test_without_the_demo_it_stops_with_an_error` | `refresh_demo` stops with an error when there is no demo | Demo refresh |
+| home | `test_open_auction_gets_a_later_end` | An open demo auction ending soon gets a later end | Demo refresh |
+| home | `test_open_auction_keeps_its_bids` | An extended auction keeps its bids | Demo refresh |
+| home | `test_ending_soon_still_ends_within_a_day` | Cairn still ends within a day after a refresh | Demo refresh |
+| home | `test_ended_auction_without_bids_is_relisted` | A demo auction that ended without bids is auctioned again | Demo refresh |
+| home | `test_unpaid_win_past_its_deadline_is_relisted_with_bids` | A win left unpaid past 48 hours lapses, and the artwork is relisted with bids | Demo refresh |
+| home | `test_unpaid_win_within_its_deadline_is_kept` | A payment still within its deadline is left as it is | Demo refresh |
+| home | `test_paid_sale_is_left_as_it_is` | A paid sale is never changed | Demo refresh |
+| home | `test_pending_artwork_gets_no_auction` | A pending artwork gets no auction | Demo refresh |
+| home | `test_other_artists_auctions_are_left_as_they_are` | Other users' auctions are never changed | Demo refresh |
+| home | `test_running_twice_relists_only_once` | Running it twice relists an artwork only once | Demo refresh |
+| home | `test_reports_what_it_did` | The command says what it extended, relisted and left alone | Demo refresh |
+| home | `test_hook_waits_for_collector_a_to_pay` | Hook waits for `collector-a`'s payment, due in about 48 hours | Demo refresh |
+| home | `test_hook_old_auction_is_cancelled` | Hook's old auction is cancelled and a new one ends with collector-a's win | Demo refresh |
+| home | `test_running_again_renews_the_deadline_only` | Running again only renews Hook's deadline | Demo refresh |
+| home | `test_hook_with_a_real_bid_stays_live` | If a real user has bid on Hook, its auction is only extended | Demo refresh |
+| home | `test_paid_hook_is_left_as_it_is` | A paid Hook is never changed | Demo refresh |
+| home | `test_reports_the_payment_waiting` | The command reports "Waiting for payment: Hook" | Demo refresh |
+| auctions | `test_days_left` (TimeLeftShortTests) | In captions, time left reads "4 days left", without the end | Design |
+| auctions | `test_hours_left` (TimeLeftShortTests) | "5 hours left" | Design |
+| auctions | `test_minutes_left` (TimeLeftShortTests) | "12 minutes left" | Design |
+| auctions | `test_ended` (TimeLeftShortTests) | "Ended" | Design |
+| auctions | `test_caption_reads_in_two_lines` | On the auctions page: "by Artist", then "€120 · 7 days left" | Design |
+| home | `test_caption_reads_in_two_lines` | On the home page: "by Artist", then "€100 · 7 days left" | Design |
+| artworks | `test_wider_than_tall_is_landscape` | An artwork wider than tall is landscape | Design |
+| artworks | `test_taller_or_square_is_not_landscape` | A tall or square artwork is not landscape | Design |
+| home | `test_landscape_artwork_takes_a_wider_place` | Only the landscape artwork gets the wider place on the wall | Design |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -404,7 +432,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 376 tests, all passing.
+Result: 386 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -867,8 +895,22 @@ A heuristic review found nine issues, fixed one per commit. Checked by eye on th
 | Same title separator | Browser tabs read "Page not found \| Ghost Art House" | Pass |
 | Square corners | Buttons, fields and messages have square corners | Pass |
 | Link to all auctions | "See all auctions" under the home page artworks | Pass |
-| Footer | Every page ends with the footer and the test mode notice | Pass |
+| Footer | Every page ends with the footer and the test mode notice (the notice was removed later, see below) | Pass |
 | Favicon | The browser tab shows the empty frame | Pass |
+
+### Type, captions and a fuller wall
+
+A design review with the type set in two voices (Geist and Geist Mono), two-line captions and ten more demo artworks. Checked on the development server in a 1440 px wide browser (headless Chrome screenshot); the live site and a phone are still to check.
+
+| Change | Expected | Result |
+| --- | --- | --- |
+| Home page without the sentence | The page opens on the artworks; a screen reader still finds the heading "Ghost Art House" | Pass on the development server |
+| Two-line captions | "*Heron* by Rai", then "€140 · 9 DAYS LEFT" in the mono voice | Pass on the development server |
+| Data voice | Menu, buttons, footer and captions' data in Geist Mono, small and upper case | Pass on the development server |
+| Footer | Only "Ghost Art House · 2026"; no student note | Pass on the development server |
+| A fuller wall | Twenty demo artworks; the home page opens with Heron, Arch and Folded and scrolls to every artwork | Pass on the development server |
+| Landscape works | Blue Piano, Calla Lilies and Heat take a wider place, no taller than their neighbours | Pass on the development server |
+| The same on the live site, desktop and phone | As above; on a phone, one column | Pending |
 
 ## User Story Testing
 
