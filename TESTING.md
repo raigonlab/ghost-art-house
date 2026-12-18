@@ -404,7 +404,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 370 tests, all passing.
+Result: 376 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -791,6 +791,9 @@ Command run on the development database, after Cairn's auction had ended without
 | Run `refresh_demo` | "Extended: Crossing, Hook, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn", "Left as they are: Knot, Bust, Heat" | Pass |
 | Logged out, open `/auctions/` | Every demo auction has days left again; Cairn ends within a day | Pass: seven live, Cairn "17 hours left" |
 | As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pending |
+| Run `refresh_demo` again (Hook was live, with no bids) | "Waiting for payment: Hook"; the other six are extended | Pass |
+| Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pending |
+| As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Pending |
 
 ### Payment on the live site
 
