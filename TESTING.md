@@ -389,6 +389,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_artwork_not_at_auction_shows_no_price` | An artwork not at auction shows no price or time | Polish |
 | home | `test_queries_do_not_grow_with_the_number_of_artworks` | The home page uses the same number of queries for 2 or 6 artworks | Polish |
 | home | `test_home_page_leads_to_all_auctions` | The home page ends with a "See all auctions" link | Polish |
+| checkout | `test_test_mode_shows_the_test_card` | With test keys, the payment page names the test card | Design |
+| checkout | `test_live_keys_hide_the_test_card` | With live keys, the test card is not shown | Design |
 | home | `test_footer_closes_every_page_quietly` | Every page ends with the footer, without the student note | Design |
 | home | `test_without_the_demo_it_stops_with_an_error` | `refresh_demo` stops with an error when there is no demo | Demo refresh |
 | home | `test_open_auction_gets_a_later_end` | An open demo auction ending soon gets a later end | Demo refresh |
@@ -432,7 +434,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 386 tests, all passing.
+Result: 388 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -911,6 +913,7 @@ A design review with the type set in two voices (Geist and Geist Mono), two-line
 | A fuller wall | Twenty demo artworks; the home page opens with Heron, Arch and Folded and scrolls to every artwork | Pass on the development server |
 | Landscape works | Blue Piano, Calla Lilies and Heat take a wider place, no taller than their neighbours | Pass on the development server |
 | The same on the live site, desktop and phone | As above; on a phone, one column | Pending |
+| As `collector-a`, open Hook's checkout and go to step 2 | "Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC." above the card fields | Pending |
 
 ## User Story Testing
 
