@@ -468,3 +468,30 @@ class GalleryWallTests(TestCase):
 
     def test_light_crosses_the_room_by_script(self):
         self.assertContains(self.client.get('/'), 'js/wall-light.js')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtistLinkTests(TestCase):
+    """The artist's name in a caption leads to the artist's portfolio."""
+
+    def test_caption_links_the_artist_to_their_portfolio(self):
+        artist = make_artist().artist_profile
+        make_artwork(artist.user, status=Artwork.Status.APPROVED)
+        response = self.client.get('/')
+        portfolio = reverse('accounts:artist', args=[artist.pk])
+        self.assertContains(
+            response, f'by <a href="{portfolio}">{artist.display_name}</a>'
+        )
+
+    def test_story_links_the_artist_to_their_portfolio(self):
+        artist = make_artist().artist_profile
+        artwork = make_artwork(artist.user, status=Artwork.Status.APPROVED)
+        artwork.room_image = make_image('room.png')
+        artwork.save()
+        make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
+        response = self.client.get('/')
+        portfolio = reverse('accounts:artist', args=[artist.pk])
+        self.assertContains(
+            response, f'by <a href="{portfolio}">{artist.display_name}</a>',
+            count=2,
+        )
