@@ -11,7 +11,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from artworks.models import Artwork
-from artworks.tests import IN_MEMORY_STORAGE, make_artist, make_artwork
+from artworks.tests import (
+    IN_MEMORY_STORAGE, make_artist, make_artwork, make_image,
+)
 from auctions.tests import make_auction, make_buyer
 from checkout.tests import make_paid_order, make_won_order
 
@@ -82,6 +84,49 @@ class HeroWallTests(TestCase):
     def test_no_wall_without_artworks_on_sale(self):
         response = self.client.get('/')
         self.assertNotContains(response, 'class="wall"')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class HowItWorksTests(TestCase):
+    """How it works tells the journey in three steps, made, finished and
+    on your wall, with one artwork on sale that has a photo in a room."""
+
+    def setUp(self):
+        self.artist = make_artist()
+
+    def on_sale(self, title, days, room=True):
+        artwork = make_artwork(
+            self.artist, title=title, status=Artwork.Status.APPROVED
+        )
+        if room:
+            artwork.room_image = make_image('room.png')
+            artwork.save()
+        make_auction(artwork, ends_at=timezone.now() + timedelta(days=days))
+        return artwork
+
+    def test_three_steps_are_always_told(self):
+        response = self.client.get('/')
+        self.assertContains(response, 'id="how-it-works"')
+        for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
+            self.assertContains(response, step)
+        self.assertContains(response, 'no buyer’s fee')
+
+    def test_story_uses_the_first_to_end_with_a_room_photo(self):
+        self.on_sale('Later', days=5)
+        first = self.on_sale('Sooner', days=2)
+        self.on_sale('No room photo', days=1, room=False)
+        response = self.client.get('/')
+        self.assertEqual(response.context['story'], first)
+        self.assertContains(response, first.room_image.url)
+        self.assertContains(
+            response, f'{first.alt_text} Shown in a room.'
+        )
+
+    def test_without_a_room_photo_the_steps_have_no_pictures(self):
+        self.on_sale('No room photo', days=1, room=False)
+        response = self.client.get('/')
+        self.assertIsNone(response.context['story'])
+        self.assertNotContains(response, 'class="how-figure')
 
 
 class HomePageTests(TestCase):
