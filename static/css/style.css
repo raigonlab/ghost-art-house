@@ -465,13 +465,26 @@ h2 {
     object-position: left top;
 }
 
-/* The ghost: the empty place a sold artwork leaves on the wall. The SVG's
-   viewBox carries the artwork's proportions, so no image is needed */
+/* The ghost: a sold artwork stays as a blurred, veiled trace of itself,
+   like a painting seen through mist. The frame clips the blur's edges,
+   and the veil keeps the caption, not the image, as what is read */
 .drift-ghost {
     display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid #b0b0b0;
+    position: relative;
+    overflow: hidden;
+}
+
+.drift-ghost img {
+    filter: blur(14px) grayscale(0.4);
+    opacity: 0.6;
+    transform: scale(1.1);
+}
+
+.drift-ghost::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgba(247, 247, 247, 0.45);
 }
 
 /* Caption in two lines: the title with its artist, then the data */
