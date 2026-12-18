@@ -11,18 +11,35 @@ from django.views.generic import CreateView, ListView
 from accounts.mixins import ArtistRequiredMixin
 from artworks.models import Artwork
 
-from .forms import BidForm, StartAuctionForm
+from .forms import AuctionFilterForm, BidForm, StartAuctionForm
 from .models import Auction, format_euros
 
 
 class AuctionListView(ListView):
-    """Every live auction, in a Grid, open to everyone."""
+    """
+    Every live auction, in a Grid, open to everyone, narrowed by the
+    search and filters in the address.
+    """
 
     template_name = 'auctions/auction_list.html'
     context_object_name = 'auctions'
 
     def get_queryset(self):
-        return Auction.objects.live().select_related('artwork__artist')
+        self.form = AuctionFilterForm(self.request.GET)
+        filters = self.form.filters()
+        # Whether the list is narrowed, so the page can offer to clear it
+        self.filtered = any(filters.values())
+        words = filters.pop('q')
+        return (
+            Auction.objects.live().search(words).described_as(**filters)
+            .select_related('artwork__artist')
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form'] = self.form
+        context['filtered'] = self.filtered
+        return context
 
 
 class StartAuctionView(ArtistRequiredMixin, CreateView):

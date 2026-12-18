@@ -7,6 +7,28 @@
 <section aria-labelledby="auctions-heading">
     <h1 id="auctions-heading">Auctions</h1>
 
+    <!-- Search and filters: sent with GET, so a filtered list has its own
+         address. Nothing changes until the visitor presses Show: a list
+         that reloads by itself would move the page under them -->
+    <form class="auction-filters" method="get" action="{% url 'auctions:list' %}" role="search" aria-label="Search and filter auctions">
+        {% for field in form %}
+            <div class="auction-filter{% if field.name == 'q' %} auction-filter-words{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+        {% endfor %}
+        <div class="auction-filter-actions">
+            <button type="submit" class="btn btn-dark">Show</button>
+            {% if filtered %}
+                <a href="{% url 'auctions:list' %}">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if filtered and auctions %}
+        <p class="auction-count">{{ auctions|length }} auction{{ auctions|length|pluralize }} match{{ auctions|length|pluralize:"es," }} your search.</p>
+    {% endif %}
+
     {% if auctions %}
         <!-- Grid: evenly spaced, so artworks are easy to compare -->
         <ul class="auction-grid">
@@ -24,6 +46,8 @@
                 </li>
             {% endfor %}
         </ul>
+    {% elif filtered %}
+        <p>No live auctions match your search. <a href="{% url 'auctions:list' %}">See every auction</a></p>
     {% else %}
         <p>No live auctions right now. New artworks arrive soon.</p>
     {% endif %}

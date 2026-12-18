@@ -1096,3 +1096,72 @@ h2 {
 .how-stage .how-figure.is-shown {
     opacity: 1;
 }
+
+/* Search and filters on the auctions page: one quiet row of fields,
+   labelled in the data voice, that wraps on small screens */
+.auction-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.auction-filter {
+    flex: 1 1 10rem;
+}
+
+.auction-filter-words {
+    flex: 2 1 16rem;
+}
+
+.auction-filter label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.auction-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.auction-count {
+    color: var(--muted);
+}
+
+/* Search in the header: a small field with a magnifier button */
+.header-search {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+}
+
+.header-search .form-control {
+    width: 10rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.header-search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+
+@media (min-width: 768px) {
+    .header-search {
+        margin: 0 0 0 1rem;
+    }
+}
