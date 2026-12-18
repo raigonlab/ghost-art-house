@@ -53,7 +53,12 @@ class StoryHeroTests(TestCase):
         self.assertContains(response, 'class="story-panel story-', count=3)
         for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
             self.assertContains(response, step)
-        self.assertContains(response, f'A close-up of {artwork.title}.')
+        # Made and Finished are the studio's own photos: the artist at
+        # work, then the hand finishing; the room is the artwork's photo
+        self.assertContains(response, 'images/story-studio.jpg')
+        self.assertContains(response, 'An artist at work at a long table')
+        self.assertContains(response, 'images/story-hand.jpg')
+        self.assertContains(response, 'A hand sweeps a broad brush')
         self.assertContains(response, artwork.room_image.url)
         self.assertContains(response, f'{artwork.alt_text} Shown in a room.')
 
