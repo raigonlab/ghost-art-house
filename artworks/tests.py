@@ -762,3 +762,49 @@ class PublicArtworksTests(TestCase):
         self.artist.is_active = False
         self.artist.save()
         self.assertFalse(Artwork.objects.public().exists())
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class RoomImageTests(TestCase):
+    """An optional photo of the artwork in a room shows buyers its scale
+    and presence; it is checked like the main image."""
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.client.login(username='artist', password=PASSWORD)
+
+    def submit(self, **files):
+        data = valid_details()
+        data['image'] = make_image()
+        data.update(files)
+        return self.client.post(reverse('artworks:submit'), data)
+
+    def test_room_image_is_optional(self):
+        self.submit()
+        self.assertFalse(Artwork.objects.get().room_image)
+
+    def test_room_image_is_saved_with_the_artwork(self):
+        self.submit(room_image=make_image('room.png'))
+        self.assertTrue(Artwork.objects.get().room_image)
+
+    def test_room_image_in_another_format_is_refused(self):
+        response = self.submit(room_image=make_image('room.gif', 'GIF'))
+        self.assertFalse(Artwork.objects.exists())
+        self.assertContains(response, 'room_image')
+
+    def test_artwork_page_shows_the_room_image(self):
+        artwork = make_artwork(self.artist, status=Artwork.Status.APPROVED)
+        artwork.room_image = make_image('room.png')
+        artwork.save()
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertContains(response, artwork.room_image.url)
+        self.assertContains(response, f'{artwork.alt_text} Shown in a room.')
+
+    def test_artwork_page_without_a_room_image_shows_none(self):
+        artwork = make_artwork(self.artist, status=Artwork.Status.APPROVED)
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertNotContains(response, 'Shown in a room.')
