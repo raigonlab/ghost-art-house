@@ -422,7 +422,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
 | home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
 | home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Story |
-| home | `test_three_steps_each_with_its_picture` | Three steps, each with its picture: the close-up, the whole work and the room | Story |
+| home | `test_three_steps_each_with_its_picture` | Three steps, each with its picture: the artist in the studio, the hand with the brush, and the artwork in a room | Story |
 | home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
 | home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original art, sold at auction." | Story |
 | home | `test_ways_in_are_always_there` | "Explore the works", "How it works" and the artists' link are always there | Story |
@@ -982,6 +982,7 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | Click an artist's name under a work | The artist's portfolio opens | Pending |
 | Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
 | Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
+| The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then Ring in a room, each with its sentence | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
 
 ### Black and White themes
