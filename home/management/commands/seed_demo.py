@@ -160,6 +160,100 @@ ARTWORKS = [
         # The one painting offered with a frame, to show the checkout choice
         'framing_price': Decimal('120'), 'framing_days': 7,
     },
+    # Ten more, added on 18 December so the wall reads as a full show
+    # The newest open the home page, so the quiet monochrome works come
+    # last in this list
+    {
+        'artist': 'edna-lima', 'image': 'edna-06.jpg',
+        'title': 'Blue Piano', 'price': 800, 'state': 'live_with_bids',
+        'medium': 'Acrylic on canvas', 'height_cm': 70, 'width_cm': 100,
+        'description': 'A piano and its player dissolve into music.',
+        'alt_text': 'Flowing blue lines suggest a piano and a figure '
+                    'playing, over yellow and white.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-07.jpg', 'title': 'Sensation',
+        'price': 750, 'state': 'live',
+        'medium': 'Acrylic on canvas', 'height_cm': 100, 'width_cm': 85,
+        'description': 'A guitar half hidden in drips of bright colour.',
+        'alt_text': 'Drips of turquoise, orange and red over a white '
+                    'ground, with the outline of a guitar.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-08.jpg', 'title': 'The Bow',
+        'price': 900, 'state': 'live',
+        'medium': 'Oil on canvas', 'height_cm': 100, 'width_cm': 80,
+        'description': 'A hand draws the bow, and light pours from it.',
+        'alt_text': 'A hand holding a bow, painted in yellow and orange '
+                    'rays against a dark background.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-09.jpg', 'title': 'Tide',
+        'price': 650, 'state': 'live_with_bids',
+        'medium': 'Acrylic on canvas', 'height_cm': 90, 'width_cm': 75,
+        'description': 'Blue and yellow meet like water and sand.',
+        'alt_text': 'An abstract pour where deep blue sweeps across '
+                    'bright yellow and white.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'edna-lima', 'image': 'edna-10.jpg',
+        'title': 'Yellow Burst', 'price': 600, 'state': 'live',
+        'medium': 'Acrylic on canvas', 'height_cm': 90, 'width_cm': 75,
+        'description': 'Splashes of colour thrown with energy.',
+        'alt_text': 'Abstract splashes of yellow, blue and black on a '
+                    'white ground.',
+        **EDNA_PAINTING,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-07.jpg', 'title': 'Pillar',
+        'price': 160, 'state': 'live',
+        'description': 'One vertical stroke, pressed hard and let go.',
+        'alt_text': 'A single vertical band of black charcoal down the '
+                    'centre of white paper.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-06.jpg', 'title': 'Standing',
+        'price': 190, 'state': 'live_with_bids',
+        'description': 'A figure held upright by a few dense strokes.',
+        'alt_text': 'A tall, narrow charcoal form like a standing figure, '
+                    'its edges soft and grainy.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-10.jpg', 'title': 'Folded',
+        'price': 220, 'state': 'live',
+        'description': 'A seated figure folds in on itself, lit from '
+                       'above.',
+        'alt_text': 'A charcoal drawing of a seated woman hugging her '
+                    'knees, pale against a dark background.',
+        **RAI_PRINT,
+        'height_cm': 47,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-09.jpg', 'title': 'Arch',
+        'price': 240, 'state': 'live_with_bids',
+        'description': 'A dancer bends back until the body becomes a '
+                       'curve.',
+        'alt_text': 'A charcoal drawing of a dancer arching backwards on '
+                    'one pointed foot, on a pale grey ground.',
+        **RAI_PRINT,
+        'height_cm': 50,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-08.jpg', 'title': 'Heron',
+        'price': 140, 'state': 'live',
+        'description': 'A heron drawn in quick, broken ink lines.',
+        'alt_text': "A loose black line drawing of a heron's head and "
+                    'long beak on white paper.',
+        **RAI_PRINT,
+        'medium': 'Giclée print of a digital ink drawing, on cotton rag '
+                  'paper',
+    },
 ]
 
 # Fields copied as they are from each entry above onto the Artwork
@@ -192,7 +286,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if User.objects.filter(username=MARKER_USERNAME).exists():
-            self.stdout.write('The demo data already exists: nothing to do.')
+            self.add_missing_artworks(options)
             return
 
         # Every check runs before anything is written
@@ -235,6 +329,41 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f'Created the demo: {len(ARTWORKS)} artworks, '
             f'{len(ARTISTS)} artists, {len(COLLECTORS)} collectors.'
+        ))
+
+    def add_missing_artworks(self, options):
+        """
+        The demo already exists: add only the artworks it does not have
+        yet, so artworks added to the list later reach the live site.
+        """
+        missing = [
+            entry for entry in ARTWORKS
+            if not Artwork.objects.filter(
+                title=entry['title'],
+                artist__user__username=entry['artist'],
+            ).exists()
+        ]
+        if not missing:
+            self.stdout.write('The demo data already exists: nothing to do.')
+            return
+        images = Path(options['images'])
+        absent = [
+            entry['image'] for entry in missing
+            if not (images / entry['image']).is_file()
+        ]
+        if absent:
+            raise CommandError(f'Missing images: {", ".join(absent)}')
+        collectors = [User.objects.get(username=name) for name in COLLECTORS]
+        with transaction.atomic():
+            for entry in missing:
+                artist = ArtistProfile.objects.get(
+                    user__username=entry['artist']
+                )
+                artwork = self.create_artwork(entry, artist, images)
+                self.set_state(artwork, entry, collectors)
+        self.stdout.write(self.style.SUCCESS(
+            f'The demo data already exists: added {len(missing)} new '
+            'artworks.'
         ))
 
     def create_artists(self, password):
