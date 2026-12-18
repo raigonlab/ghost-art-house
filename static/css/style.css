@@ -891,10 +891,8 @@ h2 {
     object-fit: cover;
 }
 
-/* Made: the same image, enlarged, to show the grain of the surface */
-.story-made .story-picture {
-    transform: scale(1.7);
-}
+/* Made: the same image, filling the screen, so the grain of the surface
+   shows. It needs an image of at least 3000 px on its long side */
 
 /* Finished: the whole work on a plaster wall, lit from above. The SVG
    noise is drawn by the browser, no image to download:
