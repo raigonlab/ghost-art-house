@@ -431,6 +431,16 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_without_a_story_the_header_stays_as_usual` | Without a story, the menu stays as on every page | Story |
 | home | `test_how_it_works_gives_the_facts` | How it works gives the 48 hours to pay and "No buyer's fee" | Story |
 | home | `test_artworks_on_sale_stay_on_the_drift` | Artworks on sale also stay on the Drift | Story |
+| home | `test_only_the_home_page_hangs_the_dark_wall` | The dark wall is on the home page only | Dark wall |
+| home | `test_collection_has_a_title_and_counts_the_works_on_auction` | "The collection", with the number of works on auction now (sold works not counted) | Dark wall |
+| home | `test_one_work_on_auction_reads_in_the_singular` | One work reads "1 work on auction now" | Dark wall |
+| home | `test_how_it_works_opens_on_request` | How it works is folded in a `details` element under the title | Dark wall |
+| home | `test_a_sold_work_shows_as_particles` | With a sold work, the page carries the particles filter | Dark wall |
+| home | `test_without_a_sale_there_are_no_particles` | Without a sale, the filter is left out | Dark wall |
+| home | `test_the_newest_sold_work_hangs_third` | The newest sold work hangs third on the wall | Dark wall |
+| home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
+| home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |
+| home | `test_story_links_the_artist_to_their_portfolio` | The story's caption links the artist too | Artist link |
 | artworks | `test_room_image_is_optional` | An artwork is valid without a photo in a room | Room photo |
 | artworks | `test_room_image_is_saved_with_the_artwork` | The artist can add a photo in a room | Room photo |
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
@@ -949,6 +959,22 @@ The home page opens on one artwork's story in three full-screen steps, replacing
 | As `collector-a` (site), open the home page | The payment notice shows at the top and the menu is not laid over it | Pending |
 | As `rai` (site), open Arch's page | "Photo in a room" shows Arch on a wall, under the main image | Pending |
 | The same on the live site and a phone | As above, full screen on the phone | Pending |
+
+### The collection on a dark wall
+
+After the story, the home page hangs the collection on a dark wall with a moving light. Checked on the development server in a 1440 px wide browser (headless Chrome screenshot of the page with the story's steps made short).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ as a visitor and scroll past the story | A dark graphite wall; "The collection", "18 works on auction now" and a folded "How it works"; the works in thin pale frames, never three in a row | Pass on the development server |
+| Look at the third work | The newest sold work, as a scatter of light particles, with "Sold · €260" | Pass on the development server |
+| Scroll slowly to the end | A broad shaft of light crosses the wall from left to right, eases behind the scroll and stops when the scrolling stops; no bands in the light | Pending |
+| The same with reduced motion turned on in the system | The light stays still | Pending |
+| Click "How it works" in the story's bar | The page moves to the collection and the facts open | Pending |
+| Click an artist's name under a work | The artist's portfolio opens | Pending |
+| Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
+| Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
+| The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
 
 ## User Story Testing
 
