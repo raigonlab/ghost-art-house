@@ -8,7 +8,10 @@ Only the demo artworks change, and only through the models' own rules:
    lapse, exactly as a page request would do;
 2. open demo auctions get a new end, keeping their bids;
 3. demo artworks free to be auctioned again are relisted in the state
-   seed_demo gave them.
+   seed_demo gave them;
+4. Hook is always left waiting for collector-a's payment, with a fresh
+   48 hours, so the assessor can try the "Pay now" notice and checkout.
+   If a real user has bid on it, its auction is only extended.
 Paid sales, payments still within their deadline, pending artworks and
 other users' auctions are left as they are.
 
@@ -18,6 +21,7 @@ Usage: python manage.py refresh_demo
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.utils import timezone
 
 from artworks.models import Artwork
 from auctions.models import Auction
@@ -28,6 +32,9 @@ from home.management.commands.seed_demo import (
 )
 
 User = get_user_model()
+
+# The demo artwork kept waiting for collector-a's payment
+PAY_NOW_TITLE = 'Hook'
 
 
 class Command(BaseCommand):
@@ -42,7 +49,10 @@ class Command(BaseCommand):
         demo = Artwork.objects.filter(
             artist__user__username__in=ARTISTS
         )
-        report = {'Extended': [], 'Relisted': [], 'Left as they are': []}
+        report = {
+            'Extended': [], 'Relisted': [], 'Waiting for payment': [],
+            'Left as they are': [],
+        }
 
         # All or nothing: an error halfway leaves the database untouched
         with transaction.atomic():
@@ -58,7 +68,11 @@ class Command(BaseCommand):
                     title=entry['title'],
                     artist__user__username=entry['artist'],
                 )
-                if entry['state'] == 'pending':
+                if entry['title'] == PAY_NOW_TITLE:
+                    action = self.keep_waiting_for_payment(
+                        artwork, entry, seed, collectors
+                    )
+                elif entry['state'] == 'pending':
                     action = 'Left as they are'
                 elif artwork.has_live_auction():
                     # 2. Still open: only the end moves
@@ -77,3 +91,39 @@ class Command(BaseCommand):
 
         for action, titles in report.items():
             self.stdout.write(f'{action}: {", ".join(titles) or "none"}')
+
+    def keep_waiting_for_payment(self, artwork, entry, seed, collectors):
+        """
+        Leave the artwork waiting for collector-a's payment, and say what
+        was done. A real user's bid or win is never taken away.
+        """
+        order = Order.objects.filter(
+            auction__artwork=artwork,
+            status=Order.Status.AWAITING_PAYMENT,
+        ).first()
+        if order:
+            if order.buyer != collectors[0]:
+                return 'Left as they are'
+            # A fresh deadline, as if the auction had just ended
+            Order.objects.filter(pk=order.pk).update(
+                payment_due_at=timezone.now() + Order.PAYMENT_WINDOW
+            )
+            return 'Waiting for payment'
+
+        live = artwork.auctions.filter(status=Auction.Status.LIVE).first()
+        if live:
+            real_bids = live.bids.exclude(bidder__in=collectors)
+            if real_bids.exists():
+                Auction.objects.filter(pk=live.pk).update(
+                    ends_at=seed.ends_at_for(artwork, 'live')
+                )
+                return 'Extended'
+            live.status = Auction.Status.CANCELLED
+            live.save(update_fields=['status'])
+
+        if artwork.can_be_auctioned():
+            # A new auction, won by collector-a and closed at once
+            pay_now = dict(entry, state='awaiting_payment')
+            seed.set_state(artwork, pay_now, collectors)
+            return 'Waiting for payment'
+        return 'Left as they are'
