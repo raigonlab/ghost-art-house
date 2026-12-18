@@ -52,7 +52,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 
 ## Scope
 
-### Planned Features
+### Main Features
 
 - **One account for everyone:** any registered user can bid, and can activate an artist profile in order to sell.
 - **Artwork management:** artists can create, view, edit and delete their own artworks. An artwork that has received bids can no longer be edited or deleted.
@@ -362,19 +362,22 @@ erDiagram
 - **Curation:** approve artworks, or reject them with a reason for the artist.
 - **Read-only records:** bids and orders can be followed in the admin panel but never changed; accounts are deactivated, never deleted.
 
-## Planned Technologies
+## Technologies Used
 
-- Python and Django
-- PostgreSQL, hosted on Neon
-- HTML, CSS, Bootstrap 5 and JavaScript
-- Stripe, in test mode
-- Cloudinary for artwork images
-- Render for deployment
-- Git and GitHub
+| Technology | Why it was chosen |
+| --- | --- |
+| Python 3.12 and Django 5.2 | A full-stack framework with built-in accounts, admin panel, forms and protection against common attacks. |
+| PostgreSQL on Neon | A relational database fits the linked data (artworks, auctions, bids, orders) and supports row locking for simultaneous bids. |
+| HTML, CSS, Bootstrap 5.3 and plain JavaScript | Django templates render the pages on the server; Bootstrap gives an accessible, responsive base that the custom CSS keeps quiet. |
+| Stripe, in test mode | The Payment Element takes the card on our page, and the webhook confirms each payment. |
+| Cloudinary | Stores the artwork images, since Render's disk is not kept between deploys. |
+| WhiteNoise and Gunicorn | Serve the static files and run the site on Render. |
+| Render | Free hosting that deploys `main` automatically. |
+| Git, GitHub and GitHub Projects | Version control, issues for the user stories, and a board to track them. |
 
 ## Testing
 
-Automated and manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md).
+Automated and manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
 
 ## Deployment
 
