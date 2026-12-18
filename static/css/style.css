@@ -956,22 +956,26 @@ h2 {
     line-height: 1.02;
 }
 
-/* The ways in stay at the bottom of the screen through every step, on a
-   dark glass band so they read over any picture */
+/* The ways in, under a thin line, at the foot of the story. Without
+   JavaScript they close the three steps on the dark ground; with it they
+   stay on screen over the dark veil of every step */
 .story-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 2rem;
-    min-height: var(--bar);
-    padding: 1rem clamp(1.5rem, 5vw, 4rem);
-    background-color: rgba(20, 20, 20, 0.6);
-    backdrop-filter: blur(8px);
+    padding: 1.5rem clamp(1.5rem, 5vw, 4rem) 2rem;
+    background-color: #2b2a28;
     color: #ffffff;
+}
+
+.story-bar::before {
+    content: "";
+    flex-basis: 100%;
+    height: 1px;
+    margin-bottom: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.4);
 }
 
 .story-bar p {
@@ -1028,6 +1032,8 @@ h2 {
     right: 0;
     bottom: 0;
     left: 0;
+    z-index: 2;
+    background-color: transparent;
 }
 
 /* No artwork to tell the story with yet: the words on a plaster wall */

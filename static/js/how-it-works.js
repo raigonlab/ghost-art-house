@@ -18,6 +18,9 @@
         return;
     }
     const panels = Array.from(story.querySelectorAll('.story-panel'));
+    const words = panels.map(function (panel) {
+        return panel.querySelector('.story-words');
+    });
     story.classList.add('story-scroll');
 
     function clamp(value) {
@@ -32,14 +35,19 @@
         return clamp(scrolled / travel) * (panels.length - 1);
     }
 
-    // Each later step fades in over the one before. The first 15% and
-    // last 15% of each stretch hold still, so every step can be read
+    // The pictures cross-fade: each later step fades in over the one
+    // before, in the middle half of the stretch between two steps. The
+    // words take turns instead: a sentence fades out before the next one
+    // fades in, so two sentences never show at once
     function update() {
         const now = progress();
         panels.forEach(function (panel, index) {
             if (index > 0) {
-                panel.style.opacity = clamp((now - (index - 1) - 0.15) / 0.7);
+                panel.style.opacity = clamp((now - (index - 1) - 0.25) / 0.5);
             }
+            words[index].style.opacity = clamp(
+                1 - Math.abs(now - index) / 0.3
+            );
         });
     }
 
