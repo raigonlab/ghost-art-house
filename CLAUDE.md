@@ -45,7 +45,7 @@ Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the p
 
 ### Design concept
 
-Extremely simple, clean and almost empty: the art is the interface. The home page opens straight onto the artworks, with no sentence on screen (decided 18 Dec); a visually hidden `<h1>` keeps the page structure for screen readers.
+Extremely simple, clean and almost empty: the art is the interface. The home page opens on a hero wall (decided 18 Dec): up to eight artworks on sale hung to scale on a plaster wall, one sentence as the `<h1>`, then How it works and the Drift.
 
 - **Drift** on the home page (up to 24 artworks, a pattern of eight places that repeats as the wall grows; landscape works take a wider place); **Grid** on the full auction list. No switch between them (cut on 10 Dec to protect the core flow).
 - **Grid:** evenly spaced. **Drift:** a still composition in different sizes on an invisible grid, like paintings on a wall; never randomised or moving.
@@ -54,7 +54,7 @@ Extremely simple, clean and almost empty: the art is the interface. The home pag
 - Neutral interface: colour comes from the art.
 - **Two type voices, a rule for every page (18 Dec):** the content (titles, names, descriptions) in Geist; the data (prices, times, statuses, menu, labels, buttons) in Geist Mono, small and upper case. Captions keep to two lines: *Title* by Artist, then "€950 · 3 days left".
 - The footer is quiet ("Ghost Art House · year"); the Stripe test card is shown only on the payment page, and only while the keys are test keys.
-- Planned (18 Dec): a dark spotlight at the top of the home page, showing the auction that ends first, with Rai's own photos of artworks in a room.
+- How it works (18 Dec): made, finished, on your wall, told with the live artwork with a room photo that ends first. Scroll-linked fade only with JavaScript and without reduced motion; otherwise a still triptych.
 - On mobile, Drift becomes one column with slight offsets.
 - Title, current price and time left are always visible, never only on hover.
 - Time left reads as calm text ("4 days left · ends Sun 20:01") on the artwork page; captions show only "4 days left". No live countdown (cut on 10 Dec): the artwork page states the end time.
