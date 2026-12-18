@@ -421,21 +421,21 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_landscape_artwork_takes_a_wider_place` | Only the landscape artwork gets the wider place on the wall | Design |
 | home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
 | home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
-| artworks | `test_wall_size_follows_the_width` | The width gives the size on the hero wall: up to 45 cm small, 70 medium, 90 large, then extra large | Hero |
+| home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Story |
+| home | `test_three_steps_each_with_its_picture` | Three steps, each with its picture: the close-up, the whole work and the room | Story |
+| home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
+| home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original artworks by independent artists, sold at auction." | Story |
+| home | `test_ways_in_are_always_there` | "Explore the works", "How it works" and the artists' link are always there | Story |
+| home | `test_without_a_room_photo_the_hero_has_words_only` | Without such an artwork, the page opens with words only | Story |
+| home | `test_header_lies_over_the_story_only_on_the_home_page` | The menu lies over the story on the home page only | Story |
+| home | `test_without_a_story_the_header_stays_as_usual` | Without a story, the menu stays as on every page | Story |
+| home | `test_how_it_works_gives_the_facts` | How it works gives the 48 hours to pay and "No buyer's fee" | Story |
+| home | `test_artworks_on_sale_stay_on_the_drift` | Artworks on sale also stay on the Drift | Story |
 | artworks | `test_room_image_is_optional` | An artwork is valid without a photo in a room | Room photo |
 | artworks | `test_room_image_is_saved_with_the_artwork` | The artist can add a photo in a room | Room photo |
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
 | artworks | `test_artwork_page_shows_the_room_image` | The artwork page shows the photo in a room, with alternative text | Room photo |
 | artworks | `test_artwork_page_without_a_room_image_shows_none` | Without a room photo, the page shows no empty picture | Room photo |
-| home | `test_headline_and_ways_in` | The hero has its sentence, "Explore the works", "How it works" and the artists' link | Hero |
-| home | `test_wall_takes_turns_between_artists` | The wall takes turns between artists, so no artist fills it | Hero |
-| home | `test_wall_shows_only_artworks_on_sale` | Only artworks on sale hang on the wall | Hero |
-| home | `test_wall_artworks_are_not_repeated_on_the_drift` | An artwork on the wall is not repeated on the Drift below | Hero |
-| home | `test_artworks_hang_to_scale` | Each artwork hangs at its size class, so a large canvas hangs larger than a small print | Hero |
-| home | `test_no_wall_without_artworks_on_sale` | With nothing on sale, there is no empty wall | Hero |
-| home | `test_three_steps_are_always_told` | How it works always tells its three steps and says there is no buyer's fee | Hero |
-| home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Hero |
-| home | `test_without_a_room_photo_the_steps_have_no_pictures` | Without such an artwork, the steps are told in words only | Hero |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -933,20 +933,22 @@ A design review with the type set in two voices (Geist and Geist Mono), two-line
 | The ghost of a sold artwork | Knot shows as a blurred, veiled trace of itself, with "SOLD · €260" readable under it | Pass on the development server |
 | As `collector-a`, open Hook's checkout and go to step 2 | "Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC." above the card fields | Pending |
 
-### Hero wall, room photos and How it works
+### The story that opens the home page
 
-Checked on the development server in a 1440 px wide browser (headless Chrome screenshots).
+The home page opens on one artwork's story in three full-screen steps, replacing the hero wall. Checked on the development server in a 1440 px wide browser (headless Chrome screenshots of the opening, and of the page without JavaScript).
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open http://127.0.0.1:8001/ as a visitor | A plaster wall with up to eight artworks on sale, hung to scale on one centre line, taking turns between Rai and Edna, each with a museum label | Pass on the development server |
-| Click "Explore the works" | The page moves to the rest of the artworks | Pending |
-| Click "How it works" | The page moves to the three steps | Pending |
-| Scroll to How it works without JavaScript | Three pictures side by side: Ring up close, Ring whole, Ring in a room, with the three steps and "Shown: Ring by Rai" | Pass on the development server |
-| Scroll through How it works with JavaScript, on a wide screen | One picture beside the steps, which fades from close-up to whole to the room as each step reaches the middle | Pending |
-| The same with reduced motion turned on in the system | The three pictures stay side by side; nothing fades | Pending |
+| Open http://127.0.0.1:8001/ as a visitor | Ring's grain fills the screen, with "01 · Made", the sentence and the menu in white, and a dark band with "Explore the works", "How it works", "Ring by Rai · €260 · 3 days left" and "Artists: sell your work" | Pass on the development server |
+| Scroll slowly through the story | The close-up dissolves into the whole work on a plaster wall, then into the room; it stops when the scrolling stops | Pass on the development server, after the fix below |
+| Sentences while the pictures dissolve | One sentence at a time: the old one fades out before the new one fades in | Pass on the development server (it failed first: two sentences overlapped mid-fade) |
+| The same with reduced motion turned on in the system | The three steps stand one under the other; nothing fades | Pending |
+| The page without JavaScript | The three steps stand one under the other | Pass on the development server |
+| The first screen at a glance | A smaller sentence, a plain line saying what the site is, and the logo, sentence and links on one left edge | Pass on the development server (it failed first: the sentence was too large to read at once and started left of the logo) |
+| Click "Explore the works" and "How it works" | The page moves to the artworks, and to the three facts | Pending |
+| As `collector-a` (site), open the home page | The payment notice shows at the top and the menu is not laid over it | Pending |
 | As `rai` (site), open Arch's page | "Photo in a room" shows Arch on a wall, under the main image | Pending |
-| The same on the live site and a phone | As above; on a phone the steps stack in one column | Pending |
+| The same on the live site and a phone | As above, full screen on the phone | Pending |
 
 ## User Story Testing
 
@@ -1001,3 +1003,4 @@ Bugs found while testing are recorded here, with their cause and fix.
 | `seed_demo` stopped at the first artwork with "File extension is not allowed" | The image was uploaded first and checked afterwards, and Cloudinary stores the file under a name without its extension. The tests keep files in memory, where the name keeps its extension, so only the real service showed it | The artwork is now checked while the image still has its local name, and uploaded only when it passes |
 | After the ghost was added, the home page showed the oldest artworks first | Django drops the model's default ordering from queries that aggregate, and `with_sold_price()` uses `Max` | The home view gives the order again with `order_by('-created_at')`; caught by the existing test for the eight newest artworks |
 | `seed_demo` stopped with "File extension is not allowed" when adding a room photo to an existing artwork | Saving the room photo checked the whole artwork again, and the main image, already on Cloudinary, has no extension in its stored name | The check leaves out the stored image (`full_clean(exclude=['image'])`); the room photo itself is still checked before upload |
+| Two sentences overlapped while the story's pictures dissolved | Each sentence sat inside its picture's panel, so it faded with the picture and showed through the next one | The script fades the sentences on their own: one fades out before the next fades in, while the pictures still cross-fade |
