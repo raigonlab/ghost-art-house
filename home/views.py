@@ -23,6 +23,19 @@ def choose_story(artworks):
     return min(candidates, key=lambda a: a.live_auctions[0].ends_at)
 
 
+def hang_collection(artworks):
+    """
+    Hang the newest sold artwork third, so a visitor meets a ghost on the
+    first rows of the wall and sees at once that works here really sell.
+    The others keep their order, newest first.
+    """
+    sold = [a for a in artworks if a.sold_price]
+    if not sold:
+        return artworks
+    rest = [a for a in artworks if a is not sold[0]]
+    return rest[:2] + [sold[0]] + rest[2:]
+
+
 def index(request):
     """
     Show the public home page: one artwork's story, from the studio to
@@ -42,8 +55,11 @@ def index(request):
         ))
     )
     artworks = list(artworks)
+    wall = hang_collection(artworks[:HOME_ARTWORK_COUNT])
     context = {
         'story': choose_story(artworks),
-        'artworks': artworks[:HOME_ARTWORK_COUNT],
+        'artworks': wall,
+        'live_count': sum(1 for a in artworks if a.live_auctions),
+        'has_ghosts': any(a.sold_price for a in wall),
     }
     return render(request, 'home/index.html', context)

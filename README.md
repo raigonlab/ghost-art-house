@@ -37,11 +37,12 @@ Curated auctions are not new. What sets Ghost Art House apart is the combination
 
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
-- **The story:** the home page opens on one artwork's journey in three full-screen steps: made (the grain of its surface, up close), finished (the whole work) and on your wall (the artist's photo of it in a room), each with one sentence. The first screen also says plainly what the site is: "Original art, sold at auction." The artwork is the one on sale, with a room photo, whose auction ends first. As the visitor scrolls, each step dissolves into the next; nothing moves unless they scroll, and with reduced motion or without JavaScript the steps simply stand one under the other. The ways in ("Explore the works", "How it works", "Artists: sell your work") stay at the bottom of the screen throughout.
-- **How it works:** under the story, three facts: every work is approved by a curator, the winner pays within 48 hours, and there is no buyer's fee.
-- **Drift:** below, up to 24 artworks in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid: a pattern of eight places that repeats as the wall grows, and never moves. Landscape works take a wider place, so they are no taller than their neighbours.
+- **The story:** the home page opens on one artwork's journey in three full-screen steps: made (the work itself, shown whole and never enlarged past its own pixels), finished (the whole work) and on your wall (the artist's photo of it in a room), each with one sentence. The first screen also says plainly what the site is: "Original art, sold at auction." The artwork is the one on sale, with a room photo, whose auction ends first. As the visitor scrolls, each step cuts cleanly to the next; nothing moves unless they scroll, and with reduced motion or without JavaScript the steps simply stand one under the other. The ways in ("Explore the works", "How it works", "Artists: sell your work") stay at the bottom of the screen throughout.
+- **The collection on a dark wall:** after the story, the home page becomes a dark graphite room. One broad shaft of light crosses it from left to right as the visitor scrolls, under a fine grain that keeps the light free of bands; it moves only with the scroll, and stays still with reduced motion. The collection opens with a title and a count ("18 works on auction now"); How it works (approved by a curator, 48 hours to pay, no buyer's fee) folds away under it and opens on request, so the wall is not crowded with words.
+- **Drift:** up to 24 artworks in thin, half-transparent frames, like paintings hung by hand. The arrangement looks free but follows an invisible grid: four places that alternate left and right, gathered towards the centre with wide air between them, so a row never holds three works. It never moves. The newest sold work hangs third, so visitors meet a ghost on the first rows.
+- **One left edge:** the logo, the story's words and the collection's title all start at the same distance from the window's edge; only the artworks gather towards the centre.
 - **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
-- **The ghost:** when an artwork is sold, it stays in the gallery as a blurred, veiled trace of itself, like a painting seen through mist, with its caption: title, "Sold" and the final price. The blurred image is decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
+- **The ghost:** when an artwork is sold, it stays in the gallery as a scatter of light particles, denser where the work is dark, with its caption: title, "Sold" and the final price. The browser draws the particles from the image with an SVG filter, with no extra file. They are decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
 - **Neutral interface:** colour comes from the art.
 - **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, *Title* by Artist, then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
@@ -86,6 +87,10 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 ### Known Limitations
 
 - **Changing the frame while a payment is being confirmed.** Stripe takes a few seconds to confirm a payment. If, in those seconds, the buyer goes back and changes the framing choice, the order's total no longer matches what Stripe charged, so the order is not marked as paid. The amount check is deliberate: it stops an order from being marked paid for the wrong amount. The case is rare, and the administrator can see both the order and the payment. A future improvement would lock the choice as soon as the payment starts.
+
+### Future Ideas
+
+- **Live Art ([#46](https://github.com/raigonlab/ghost-art-house/issues/46)):** collectors watch an artist paint a work live and bid on it while it takes shape; the auction closes when the artist finishes. It would need live video, a server that stays on and real-time bids, so it waits until after this project.
 
 ## User Stories
 
@@ -340,8 +345,8 @@ erDiagram
 
 ### For everyone
 
-- **Home page:** one artwork's story from the studio to the wall, a short How it works, then the artworks in Drift. Title, artist, price and time left are always visible, never only on hover.
-- **The ghost:** a sold artwork stays on the home page as a blurred trace of itself, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
+- **Home page:** one artwork's story from the studio to the wall, then the collection on a dark wall, with How it works on request. Title, artist, price and time left are always visible, never only on hover; the artist's name leads to their portfolio.
+- **The ghost:** a sold artwork stays on the home page as a scatter of particles, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
 - **Auctions in a Grid:** every live auction with its image, current price and calm time left ("4 days left · ends Sun 20:01").
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.

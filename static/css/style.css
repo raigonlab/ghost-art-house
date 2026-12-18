@@ -459,13 +459,26 @@ h2 {
     margin-left: 15%;
 }
 
-.drift-item a {
+.drift-picture {
     display: block;
+}
+
+.drift-item a {
     color: var(--ink);
     text-decoration: none;
 }
 
-/* Each artwork keeps its own proportions, never cropped */
+/* The artist's name is a link inside a sentence: a thin underline tells
+   it apart without relying on colour (WCAG 1.4.1) */
+.drift-artist a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+/* Each artwork keeps its own proportions, never cropped, in a thin
+   frame: a pale, half-transparent border and a soft shadow on the wall */
 .drift-item img {
     display: block;
     width: 100%;
@@ -473,39 +486,44 @@ h2 {
     max-height: 75vh;
     object-fit: contain;
     object-position: left top;
+    padding: 1.5%;
+    background-color: rgba(217, 216, 212, 0.5);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
-/* The ghost: a sold artwork stays as a blurred, veiled trace of itself,
-   like a painting seen through mist. The frame clips the blur's edges,
-   and the veil keeps the caption, not the image, as what is read */
+/* The ghost: a sold artwork stays on the wall as a scatter of light
+   particles, denser where the work is dark. The filter is drawn in the
+   home page's template; with no frame, the dots float on the wall */
 .drift-ghost {
     display: block;
-    position: relative;
-    overflow: hidden;
 }
 
-.drift-ghost img {
-    filter: blur(14px) grayscale(0.4);
-    opacity: 0.6;
-    transform: scale(1.1);
-}
-
-.drift-ghost::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: rgba(247, 247, 247, 0.45);
+.drift .drift-ghost img {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    filter: url("#particles");
 }
 
 /* Caption in two lines: the title with its artist, then the data */
 .drift-caption {
     display: block;
-    margin-top: 0.625rem;
+    margin-top: 0.75rem;
 }
 
 .drift-line,
 .drift-data {
     display: block;
+    white-space: nowrap;
+}
+
+.drift-title,
+.drift-line {
+    font-size: 0.875rem;
+}
+
+.drift .drift-data {
+    font-size: 0.6875rem;
 }
 
 .drift-title {
@@ -521,78 +539,59 @@ h2 {
     margin-top: 0.125rem;
 }
 
-.drift-item a:hover .drift-title,
-.drift-item a:focus-visible .drift-title {
+.drift-title:hover,
+.drift-title:focus-visible,
+.drift-picture:hover + .drift-caption .drift-title {
     text-decoration: underline;
 }
 
-/* Drift on wider screens: a pattern of eight places on a twelve-column
-   wall, with different sizes and heights, like paintings hung by hand.
-   It repeats every eight artworks; each place fixes only its columns,
-   and the rows follow, so the wall grows with the show and never
-   shuffles */
+/* The wall on wider screens: a pattern of four places on a twelve-column
+   wall, gathered towards the centre with wide air between the works,
+   like paintings hung by hand. The places alternate left and right, so
+   a row never holds three works: each smaller starting column forces a
+   new row. The rows follow the works, so the wall grows with the show
+   and never shuffles */
 @media (min-width: 768px) {
     .drift {
         grid-template-columns: repeat(12, 1fr);
-        column-gap: 1.5rem;
-        row-gap: 3rem;
+        column-gap: 3rem;
+        row-gap: 8rem;
         align-items: start;
+        padding: 5rem 7vw 0;
     }
 
     .drift-item:nth-child(odd),
     .drift-item:nth-child(even) {
+        width: 80%;
+        max-width: 10.5rem;
         margin: 0;
     }
 
-    .drift-item:nth-child(8n + 1) {
-        grid-column: 1 / span 3;
-        margin-top: 5rem;
+    .drift-item:nth-child(4n + 1) {
+        grid-column: 2 / span 2;
     }
 
-    .drift-item:nth-child(8n + 2) {
-        grid-column: 5 / span 4;
-        grid-row: span 2;
+    .drift-item:nth-child(4n + 2) {
+        grid-column: 8 / span 2;
+        margin-top: 6rem;
     }
 
-    .drift-item:nth-child(8n + 3) {
-        grid-column: 10 / span 3;
+    .drift-item:nth-child(4n + 3) {
+        grid-column: 4 / span 2;
         margin-top: 1rem;
     }
 
-    .drift-item:nth-child(8n + 4) {
-        grid-column: 2 / span 3;
-        margin-top: 2rem;
-    }
-
-    .drift-item:nth-child(8n + 5) {
+    .drift-item:nth-child(4n) {
         grid-column: 10 / span 2;
-        margin-top: 3rem;
+        margin-top: 7rem;
     }
 
-    .drift-item:nth-child(8n + 6) {
-        grid-column: 1 / span 3;
-        margin-top: 2rem;
-    }
-
-    .drift-item:nth-child(8n + 7) {
-        grid-column: 6 / span 2;
-        margin-top: 5rem;
-    }
-
-    .drift-item:nth-child(8n) {
-        grid-column: 9 / span 3;
-    }
-
-    /* A landscape artwork takes five columns, so it is wider but no
-       taller than its neighbours; near the right edge it starts earlier */
-    .drift-wide.drift-item {
-        grid-column-end: span 5;
-    }
-
-    .drift-wide.drift-item:nth-child(8n + 3),
-    .drift-wide.drift-item:nth-child(8n + 5),
-    .drift-wide.drift-item:nth-child(8n) {
-        grid-column: 8 / span 5;
+    /* A landscape artwork is given more width, so it is no smaller than
+       its neighbours */
+    .drift-wide.drift-item:nth-child(odd),
+    .drift-wide.drift-item:nth-child(even) {
+        max-width: 15rem;
+        width: 100%;
     }
 }
 
@@ -894,8 +893,17 @@ h2 {
     object-fit: cover;
 }
 
-/* Made: the same image, filling the screen, so the grain of the surface
-   shows. It needs an image of at least 3000 px on its long side */
+/* Made: the work itself on a plaster wall, shown whole and never
+   enlarged past its own pixels (scale-down), set to the right so the
+   words on the left do not cover it */
+.story-made {
+    background-color: #e7e8e6;
+}
+
+.story-made .story-picture {
+    object-fit: scale-down;
+    object-position: 78% 50%;
+}
 
 /* Finished: the whole work on a plaster wall, lit from above. The SVG
    noise is drawn by the browser, no image to download:
@@ -1102,25 +1110,134 @@ h2 {
     }
 }
 
-/* How it works: the facts, in one quiet strip under the story */
-.how {
-    margin: 4rem 0 3rem;
+/* The home page hangs on a dark wall, lit by one moving light. The
+   colours are the wall's own: light text at more than 7:1 on the dark */
+.page-wall {
+    --page-edge: 2rem;
+    --wall: #0b0c0d;
+    --wall-ink: #e8e8e6;
+    --wall-muted: #9a9a96;
+    background-color: var(--wall);
+    color: var(--wall-ink);
 }
 
-.how h2 {
-    margin-bottom: 1.5rem;
+/* One left edge for all the text: the logo, the story's words and bar,
+   and the collection's title. Only the works gather towards the centre */
+.page-wall .site-header,
+.page-wall main,
+.page-wall .site-footer {
+    max-width: none;
+    padding-inline: var(--page-edge);
+}
+
+.page-wall .story {
+    --edge: var(--page-edge);
+    margin-inline: calc(-1 * var(--page-edge));
+}
+
+.page-wall .site-name,
+.page-wall .site-header .nav-link,
+.page-wall .drift-title,
+.page-wall .home-more a {
+    color: var(--wall-ink);
+}
+
+.page-wall .drift-artist,
+.page-wall .drift-data,
+.page-wall .site-footer {
+    color: var(--wall-muted);
+}
+
+.page-wall .site-footer {
+    border-top-color: #2a2b2c;
+}
+
+.page-wall a:focus-visible,
+.page-wall button:focus-visible,
+.page-wall summary:focus-visible {
+    outline-color: var(--wall-ink);
+}
+
+/* The light and the grain stay behind everything. The grain lies over
+   the light: it breaks the smooth gradient into fine noise, so the eye
+   sees an even fall of light with no bands */
+.wall-light > div {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.wall-glow {
+    inset: 0;
+    background: radial-gradient(120% 90% at var(--glow-x, 35%) 0%, rgba(236, 238, 242, 0.05), rgba(236, 238, 242, 0.02) 40%, rgba(236, 238, 242, 0) 75%);
+}
+
+/* One broad shaft, slanted like sun through a window, in many soft
+   steps, fading out at its top and bottom */
+.wall-shaft {
+    top: -40vh;
+    left: 0;
+    width: 75vw;
+    height: 180vh;
+    transform: translateX(var(--shaft-x, 7.5vw)) rotate(-20deg);
+    background: linear-gradient(90deg,
+        rgba(236, 238, 242, 0) 0%, rgba(236, 238, 242, 0.008) 10%,
+        rgba(236, 238, 242, 0.02) 20%, rgba(236, 238, 242, 0.038) 30%,
+        rgba(236, 238, 242, 0.058) 40%, rgba(236, 238, 242, 0.07) 50%,
+        rgba(236, 238, 242, 0.058) 60%, rgba(236, 238, 242, 0.038) 70%,
+        rgba(236, 238, 242, 0.02) 80%, rgba(236, 238, 242, 0.008) 90%,
+        rgba(236, 238, 242, 0) 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000000 30%, #000000 70%, transparent 100%);
+}
+
+.wall-grain {
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The collection: a title and a count, How it works folded away */
+.collection-head {
+    padding: 6rem 0 1rem;
+}
+
+.collection-head h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.collection-count,
+.collection-how summary {
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
+.collection-count {
+    margin: 0.4rem 0 0;
+    color: var(--wall-muted);
+}
+
+.collection-how {
+    max-width: 60rem;
+    margin-top: 1rem;
+}
+
+.collection-how summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
 .how-facts {
     display: grid;
     gap: 1rem 2.5rem;
-    margin: 0;
+    margin: 1rem 0 0;
     padding: 0;
     list-style: none;
+    color: #c9c9c5;
+    font-size: 0.9rem;
 }
 
 @media (min-width: 768px) {

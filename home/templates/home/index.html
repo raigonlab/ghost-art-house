@@ -1,9 +1,17 @@
 {% extends 'base.html' %}
 {% load static auction_tags %}
 
+{% block body_class %} class="page-wall"{% endblock %}
+
 {% block header_class %}{% if story and not pending_order and not messages %} site-header-over{% endif %}{% endblock %}
 
 {% block content %}
+<!-- The room's light and grain sit behind the whole page; wall-light.js moves the light as the visitor scrolls -->
+<div class="wall-light" aria-hidden="true">
+    <div class="wall-glow"></div>
+    <div class="wall-shaft"></div>
+    <div class="wall-grain"></div>
+</div>
 <!-- The story: one artwork on sale told in three full-screen steps, made
      (the grain up close), finished (the whole work) and on your wall (the
      artist's photo of it in a room). Without JavaScript, or with reduced
@@ -14,7 +22,7 @@
         <div class="story-frame">
             <ol class="story-panels">
                 <li class="story-panel story-made">
-                    <!-- The same image, enlarged, to show the surface -->
+                    <!-- The work itself, never enlarged past its own pixels -->
                     <img class="story-picture" src="{{ story.image.url }}" alt="A close-up of {{ story.title }}.">
                     <div class="story-words">
                         <p class="story-step">01 · Made</p>
@@ -45,7 +53,7 @@
                     <a class="story-link" href="#how-it-works">How it works</a>
                 </p>
                 {% for auction in story.live_auctions %}
-                    <p class="story-shown"><a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by {{ story.artist.display_name }} · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
+                    <p class="story-shown"><a href="{% url 'artworks:detail' story.pk %}">{{ story.title }}</a> by <a href="{% url 'accounts:artist' story.artist.pk %}">{{ story.artist.display_name }}</a> · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
                 {% endfor %}
                 <p class="story-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
             </div>
@@ -65,45 +73,76 @@
     {% endif %}
 </section>
 
-<!-- How it works: the facts a buyer and an artist need, in one strip -->
-<section class="how" id="how-it-works" aria-labelledby="how-heading">
-    <h2 id="how-heading">How it works</h2>
-    <ul class="how-facts">
-        <li>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
-        <li>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
-        <li>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
-    </ul>
-</section>
-
 <!-- Where "Explore the works" leads: the rest of the show -->
 <div id="explore">
+<!-- The collection: a title, a count and nothing more. How it works
+     opens on request, so the wall is not crowded with words -->
+<section class="collection-head" aria-labelledby="collection-heading">
+    <h2 id="collection-heading">The collection</h2>
+    <p class="collection-count">{{ live_count }} work{{ live_count|pluralize }} on auction now</p>
+    <details class="collection-how" id="how-it-works">
+        <summary>How it works</summary>
+        <ul class="how-facts">
+            <li>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
+            <li>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
+            <li>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
+        </ul>
+    </details>
+</section>
+
+{% if has_ghosts %}
+    <!-- The particles a sold work turns into: the image's darkness becomes
+         a scatter of light dots. The browser draws them from the image,
+         with no extra file: feTurbulence makes the random field and
+         feComponentTransfer keeps only the dots above a threshold.
+         https://developer.mozilla.org/en-US/docs/Web/SVG/Element/filter -->
+    <svg class="visually-hidden" aria-hidden="true" focusable="false">
+        <filter id="particles" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.13 -0.26 -0.04 0 0.41" result="dark"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.38" numOctaves="1" seed="7" result="noise"/>
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.1" result="field"/>
+            <feComposite in="dark" in2="field" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0.5" result="difference"/>
+            <feComponentTransfer in="difference" result="dots">
+                <feFuncA type="discrete" tableValues="0 1"/>
+            </feComponentTransfer>
+            <feFlood flood-color="#e6e5e1"/>
+            <feComposite in2="dots" operator="in"/>
+        </filter>
+    </svg>
+{% endif %}
+
 {% if artworks %}
-    <!-- Drift: a still composition on an invisible grid. Each position is
-         fixed in the stylesheet, so the works never shuffle or move. -->
+    <!-- The wall: a still composition on an invisible grid, never three
+         works in a row. Each place is fixed in the stylesheet, so the
+         works never shuffle or move. -->
     <ul class="drift" aria-label="More artworks">
         {% for artwork in artworks %}
             <li class="drift-item{% if artwork.is_landscape %} drift-wide{% endif %}">
-                <a href="{% url 'artworks:detail' artwork.pk %}">
+                <!-- The picture repeats the title's link: hidden from the
+                     keyboard and screen readers, so each work is one stop -->
+                <a class="drift-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true">
                     {% if artwork.sold_price %}
                         <!-- The ghost: a sold artwork stays on the wall as a
-                             blurred, veiled trace of itself. Decorative: the
-                             caption says "Sold" in words and names the link. -->
+                             scatter of particles. Decorative: the caption
+                             says "Sold" in words and names the link. -->
                         <span class="drift-ghost" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></span>
                     {% else %}
                         <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
                     {% endif %}
-                    <!-- Caption always visible, never only on hover -->
-                    <span class="drift-caption">
-                        <!-- Two lines: the work in the text voice, the data in the mono voice -->
-                        <span class="drift-line"><span class="drift-title">{{ artwork.title }}</span> <span class="drift-artist">by {{ artwork.artist.display_name }}</span></span>
-                        {% for auction in artwork.live_auctions %}
-                            <span class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
-                        {% endfor %}
-                        {% if artwork.sold_price %}
-                            <span class="drift-data drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
-                        {% endif %}
-                    </span>
                 </a>
+                <!-- Caption always visible, never only on hover -->
+                <span class="drift-caption">
+                    <!-- Two lines: the work in the text voice, the data in
+                         the mono voice. The title leads to the work, the
+                         name to the artist's portfolio -->
+                    <span class="drift-line"><a class="drift-title" href="{% url 'artworks:detail' artwork.pk %}">{{ artwork.title }}</a> <span class="drift-artist">by <a href="{% url 'accounts:artist' artwork.artist.pk %}">{{ artwork.artist.display_name }}</a></span></span>
+                    {% for auction in artwork.live_auctions %}
+                        <span class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
+                    {% endfor %}
+                    {% if artwork.sold_price %}
+                        <span class="drift-data drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
+                    {% endif %}
+                </span>
             </li>
         {% endfor %}
     </ul>
@@ -118,4 +157,5 @@
 
 {% block scripts %}
 <script src="{% static 'js/how-it-works.js' %}"></script>
+<script src="{% static 'js/wall-light.js' %}"></script>
 {% endblock %}
