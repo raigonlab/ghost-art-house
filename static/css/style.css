@@ -1078,29 +1078,6 @@ h2 {
     background-color: transparent;
 }
 
-/* No artwork to tell the story with yet: the words on a plaster wall */
-.story-plain {
-    padding: 6rem var(--edge);
-    background-color: var(--surface-soft);
-    text-align: center;
-}
-
-.story-plain h1,
-.story-plain .story-what {
-    margin: 0.75rem auto 1.5rem;
-    color: var(--ink);
-}
-
-.story-plain .story-actions {
-    justify-content: center;
-    margin-bottom: 0.75rem;
-}
-
-.story-plain .story-step,
-.story-plain .story-artists {
-    color: var(--muted);
-}
-
 /* The header lies over the story on the home page: white on the veil */
 .site-header-over {
     position: absolute;

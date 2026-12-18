@@ -15,16 +15,16 @@ from .context_processors import THEME_COOKIE, THEMES
 HOME_ARTWORK_COUNT = 24
 
 
-def choose_story(artworks):
+def ending_first(artworks):
     """
-    Choose the artwork that tells the story at the top of the page: of
-    those on sale with a photo in a room, the one whose auction ends
-    first. None if there is none; the page then opens with words only.
+    Choose the artwork named under the story: of those on sale, the one
+    whose auction ends first, so the visitor meets the most urgent work.
+    None if nothing is on sale.
     """
-    candidates = [a for a in artworks if a.live_auctions and a.room_image]
-    if not candidates:
+    live = [a for a in artworks if a.live_auctions]
+    if not live:
         return None
-    return min(candidates, key=lambda a: a.live_auctions[0].ends_at)
+    return min(live, key=lambda a: a.live_auctions[0].ends_at)
 
 
 def hang_collection(artworks):
@@ -42,8 +42,8 @@ def hang_collection(artworks):
 
 def index(request):
     """
-    Show the public home page: one artwork's story, from the studio to
-    the wall, then the newest artworks on the Drift.
+    Show the public home page: the story, from the studio to the wall,
+    then the newest artworks on the dark wall.
     """
     # Sold artworks come with their final price, to show as ghosts. The
     # order is given again: Django drops the model's default ordering
@@ -61,7 +61,7 @@ def index(request):
     artworks = list(artworks)
     wall = hang_collection(artworks[:HOME_ARTWORK_COUNT])
     context = {
-        'story': choose_story(artworks),
+        'ending_first': ending_first(artworks),
         'artworks': wall,
         'live_count': sum(1 for a in artworks if a.live_auctions),
         'has_ghosts': any(a.sold_price for a in wall),
