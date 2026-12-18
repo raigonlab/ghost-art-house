@@ -27,10 +27,8 @@ from home.tests_seed_demo import DEMO_ENV, IMAGE_NAMES
 User = get_user_model()
 
 
-@override_settings(STORAGES=IN_MEMORY_STORAGE)
-@patch.dict(os.environ, DEMO_ENV)
-class RefreshDemoTests(TestCase):
-    """refresh_demo keeps the demo auctions open for the assessor."""
+class DemoTestCase(TestCase):
+    """Seeds the demo before each test; the helpers both classes share."""
 
     def setUp(self):
         # Small stand-in images, so the tests never need the real photos
@@ -61,21 +59,27 @@ class RefreshDemoTests(TestCase):
             ends_at=timezone.now() - timedelta(days=days)
         )
 
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+@patch.dict(os.environ, DEMO_ENV)
+class RefreshDemoTests(DemoTestCase):
+    """refresh_demo keeps the demo auctions open for the assessor."""
+
     def test_without_the_demo_it_stops_with_an_error(self):
         User.objects.filter(username='rai').update(username='not-rai')
         with self.assertRaises(CommandError):
             self.refresh()
 
     def test_open_auction_gets_a_later_end(self):
-        self.auctions_of('Hook').update(
+        self.auctions_of('Blue Portrait').update(
             ends_at=timezone.now() + timedelta(hours=1)
         )
         self.refresh()
-        auction = self.live_auction_of('Hook')
+        auction = self.live_auction_of('Blue Portrait')
         self.assertGreater(
             auction.ends_at, timezone.now() + timedelta(days=2)
         )
-        self.assertEqual(self.auctions_of('Hook').count(), 1)
+        self.assertEqual(self.auctions_of('Blue Portrait').count(), 1)
 
     def test_open_auction_keeps_its_bids(self):
         self.refresh()
@@ -88,10 +92,10 @@ class RefreshDemoTests(TestCase):
         self.assertGreater(ends_at, timezone.now())
 
     def test_ended_auction_without_bids_is_relisted(self):
-        self.end_in_the_past('Hook')
+        self.end_in_the_past('Blue Portrait')
         self.refresh()
-        self.assertEqual(self.auctions_of('Hook').count(), 2)
-        self.assertTrue(self.live_auction_of('Hook').is_open())
+        self.assertEqual(self.auctions_of('Blue Portrait').count(), 2)
+        self.assertTrue(self.live_auction_of('Blue Portrait').is_open())
 
     def test_unpaid_win_past_its_deadline_is_relisted_with_bids(self):
         self.end_in_the_past('Crossing')
@@ -140,13 +144,81 @@ class RefreshDemoTests(TestCase):
         self.assertEqual(auction.ends_at, ends_at)
 
     def test_running_twice_relists_only_once(self):
-        self.end_in_the_past('Hook')
+        self.end_in_the_past('Blue Portrait')
         self.refresh()
         self.refresh()
-        self.assertEqual(self.auctions_of('Hook').count(), 2)
+        self.assertEqual(self.auctions_of('Blue Portrait').count(), 2)
 
     def test_reports_what_it_did(self):
-        self.end_in_the_past('Hook')
+        self.end_in_the_past('Blue Portrait')
         output = self.refresh()
-        self.assertIn('Relisted: Hook', output)
+        self.assertIn('Relisted: Blue Portrait', output)
         self.assertIn('Left as they are:', output)
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+@patch.dict(os.environ, DEMO_ENV)
+class RefreshDemoPayNowTests(DemoTestCase):
+    """refresh_demo always leaves Hook waiting for collector-a's payment,
+    so the assessor can try the "Pay now" notice and the checkout."""
+
+    def hook_order(self):
+        return Order.objects.get(
+            auction__artwork__title='Hook',
+            status=Order.Status.AWAITING_PAYMENT,
+        )
+
+    def test_hook_waits_for_collector_a_to_pay(self):
+        self.refresh()
+        order = self.hook_order()
+        self.assertEqual(order.buyer.username, 'collector-a')
+        self.assertGreater(
+            order.payment_due_at, timezone.now() + timedelta(hours=40)
+        )
+
+    def test_hook_old_auction_is_cancelled(self):
+        self.refresh()
+        statuses = set(Auction.objects.filter(
+            artwork__title='Hook'
+        ).values_list('status', flat=True))
+        self.assertEqual(
+            statuses, {Auction.Status.CANCELLED, Auction.Status.ENDED}
+        )
+
+    def test_running_again_renews_the_deadline_only(self):
+        self.refresh()
+        Order.objects.filter(auction__artwork__title='Hook').update(
+            payment_due_at=timezone.now() + timedelta(hours=1)
+        )
+        self.refresh()
+        self.assertGreater(
+            self.hook_order().payment_due_at,
+            timezone.now() + timedelta(hours=40),
+        )
+        self.assertEqual(
+            Order.objects.filter(auction__artwork__title='Hook').count(), 1
+        )
+
+    def test_hook_with_a_real_bid_stays_live(self):
+        bidder = User.objects.create_user(username='assessor', password='x')
+        auction = Auction.objects.get(artwork__title='Hook')
+        auction.place_bid(bidder, auction.minimum_bid)
+        self.refresh()
+        auction.refresh_from_db()
+        self.assertEqual(auction.status, Auction.Status.LIVE)
+        self.assertFalse(
+            Order.objects.filter(auction__artwork__title='Hook').exists()
+        )
+
+    def test_paid_hook_is_left_as_it_is(self):
+        self.refresh()
+        Order.objects.filter(auction__artwork__title='Hook').update(
+            status=Order.Status.PAID
+        )
+        self.refresh()
+        self.assertEqual(
+            Auction.objects.filter(artwork__title='Hook').count(), 2
+        )
+
+    def test_reports_the_payment_waiting(self):
+        self.assertIn('Waiting for payment: Hook', self.refresh())
