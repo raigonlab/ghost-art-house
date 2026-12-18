@@ -424,7 +424,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Story |
 | home | `test_three_steps_each_with_its_picture` | Three steps, each with its picture: the close-up, the whole work and the room | Story |
 | home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
-| home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original artworks by independent artists, sold at auction." | Story |
+| home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original art, sold at auction." | Story |
 | home | `test_ways_in_are_always_there` | "Explore the works", "How it works" and the artists' link are always there | Story |
 | home | `test_without_a_room_photo_the_hero_has_words_only` | Without such an artwork, the page opens with words only | Story |
 | home | `test_header_lies_over_the_story_only_on_the_home_page` | The menu lies over the story on the home page only | Story |
