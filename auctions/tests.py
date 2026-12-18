@@ -338,6 +338,15 @@ class AuctionSearchTests(TestCase):
         self.assertEqual(list(live.search('ink')), [self.heron])
         self.assertEqual(list(live.search('HERON')), [self.heron])
 
+    def test_search_matches_the_start_of_words(self):
+        # "rai" finds the artist Rai, never the inside of "portrait"
+        make_auction(make_artwork(
+            make_artist('edna'), status=Artwork.Status.APPROVED,
+            title='Blue Portrait',
+        ))
+        self.assertEqual(self.titles(q='rai'), {'Grey Bird'})
+        self.assertEqual(self.titles(q='port'), {'Blue Portrait'})
+
     def test_search_by_keyword(self):
         self.assertEqual(self.titles(q='heron'), {'Grey Bird'})
 
