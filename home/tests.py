@@ -108,13 +108,13 @@ class HomeGalleryTests(TestCase):
         self.assertNotContains(response, 'Waiting')
         self.assertNotContains(response, 'Refused')
 
-    def test_shows_the_eight_newest_artworks(self):
-        titles = [f'Work {number}' for number in range(1, 10)]
+    def test_shows_the_twenty_four_newest_artworks(self):
+        titles = [f'Work {number}' for number in range(1, 26)]
         for title in titles:
             self.add(title)
         response = self.client.get('/')
         shown = [artwork.title for artwork in response.context['artworks']]
-        # Newest first, and the oldest of the nine is left out
+        # Newest first, and the oldest of the twenty-five is left out
         self.assertEqual(shown, list(reversed(titles[1:])))
 
     def test_artworks_sit_in_the_drift_layout(self):
