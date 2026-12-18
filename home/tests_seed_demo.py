@@ -29,7 +29,10 @@ DEMO_ENV = {
 }
 
 # Every image the demo needs, taken from the command's own list
-IMAGE_NAMES = [entry['image'] for entry in seed_demo.ARTWORKS]
+IMAGE_NAMES = [entry['image'] for entry in seed_demo.ARTWORKS] + [
+    entry['room_image'] for entry in seed_demo.ARTWORKS
+    if 'room_image' in entry
+]
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
@@ -90,9 +93,9 @@ class SeedDemoTests(TestCase):
         curator = User.objects.get(username='curator')
         self.assertTrue(curator.check_password('my-own-password'))
 
-    def test_twenty_artworks_with_images_and_alt_text(self):
+    def test_twenty_two_artworks_with_images_and_alt_text(self):
         self.seed()
-        self.assertEqual(Artwork.objects.count(), 20)
+        self.assertEqual(Artwork.objects.count(), 22)
         for artwork in Artwork.objects.all():
             self.assertTrue(artwork.image, artwork.title)
             self.assertTrue(artwork.alt_text, artwork.title)
@@ -147,7 +150,7 @@ class SeedDemoTests(TestCase):
     def test_running_it_again_changes_nothing(self):
         self.seed()
         out = self.seed()
-        self.assertEqual(Artwork.objects.count(), 20)
+        self.assertEqual(Artwork.objects.count(), 22)
         self.assertEqual(User.objects.filter(username='rai').count(), 1)
         self.assertIn('already', out)
 
@@ -156,8 +159,8 @@ class SeedDemoTests(TestCase):
         with patch.object(seed_demo, 'ARTWORKS', seed_demo.ARTWORKS[:10]):
             self.seed()
         out = self.seed()
-        self.assertEqual(Artwork.objects.count(), 20)
-        self.assertIn('added 10 new artworks', out)
+        self.assertEqual(Artwork.objects.count(), 22)
+        self.assertIn('added 12 new artworks', out)
         self.assertEqual(User.objects.filter(username='rai').count(), 1)
 
     @patch.dict(os.environ, {'DEMO_PASSWORD': ''})
@@ -166,3 +169,19 @@ class SeedDemoTests(TestCase):
             self.seed()
         self.assertFalse(Artwork.objects.exists())
         self.assertFalse(User.objects.exists())
+
+    def test_three_artworks_have_a_photo_in_a_room(self):
+        self.seed()
+        with_room = Artwork.objects.exclude(room_image='')
+        self.assertEqual(
+            sorted(with_room.values_list('title', flat=True)),
+            ['Arch', 'Eclipse', 'Ring'],
+        )
+
+    def test_a_missing_room_photo_is_added_to_an_existing_artwork(self):
+        # The live site had Arch before its room photo was in the list
+        self.seed()
+        Artwork.objects.filter(title='Arch').update(room_image='')
+        out = self.seed()
+        self.assertTrue(Artwork.objects.get(title='Arch').room_image)
+        self.assertIn('added 1 room photo', out)

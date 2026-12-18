@@ -37,7 +37,9 @@ Curated auctions are not new. What sets Ghost Art House apart is the combination
 
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
-- **Drift:** the home page opens straight onto the artworks, with no sentence above them, and shows up to 24 in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid: a pattern of eight places that repeats as the wall grows, and never moves. Landscape works take a wider place, so they are no taller than their neighbours.
+- **The hero wall:** the home page opens on a plaster wall, not a white screen: up to eight artworks on sale, hung to scale on one centre line, as in a gallery, so a 100 cm canvas hangs larger than a 42 cm print. The wall takes turns between artists, so no artist fills it, and each work has a museum label. One sentence states the promise: "From the studio to your wall, without a gallery in between."
+- **How it works:** three steps, made, finished and on your wall, told with one artwork on sale: a close-up of its surface, the whole work, and the artist's photo of it in a room. With JavaScript, on a wide screen, the three pictures become one that changes as the steps scroll past; nothing moves unless the visitor scrolls, and with reduced motion the pictures stay side by side.
+- **Drift:** below the wall, up to 24 more artworks in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid: a pattern of eight places that repeats as the wall grows, and never moves. Landscape works take a wider place, so they are no taller than their neighbours.
 - **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
 - **The ghost:** when an artwork is sold, it stays in the gallery as a blurred, veiled trace of itself, like a painting seen through mist, with its caption: title, "Sold" and the final price. The blurred image is decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
 - **Neutral interface:** colour comes from the art.
@@ -279,6 +281,7 @@ erDiagram
 | `description` | TextField | |
 | `year` | PositiveIntegerField | Validated range |
 | `image` | Image | Stored on Cloudinary |
+| `room_image` | Image | Optional photo of the artwork in a room, shown on its page and in How it works |
 | `alt_text` | CharField | Describes the image for screen readers |
 | `status` | CharField (choices) | Pending, Approved or Rejected |
 | `rejection_reason` | TextField | Required when rejected |
@@ -337,8 +340,8 @@ erDiagram
 
 ### For everyone
 
-- **Home page in Drift:** one sentence and up to eight artworks, hung like paintings on a wall, each in its own proportions. Title and artist are always visible, never only on hover.
-- **The ghost:** a sold artwork leaves only its outline on the home page, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
+- **Home page:** a wall of artworks on sale hung to scale, a short How it works, then more artworks in Drift. Title, artist, price and time left are always visible, never only on hover.
+- **The ghost:** a sold artwork stays on the home page as a blurred trace of itself, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
 - **Auctions in a Grid:** every live auction with its image, current price and calm time left ("4 days left · ends Sun 20:01").
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.

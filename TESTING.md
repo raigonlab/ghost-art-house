@@ -32,7 +32,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | App | Test | What it checks | Issue |
 | --- | --- | --- | --- |
 | home | `test_home_page_loads_without_login` | The home page is public and uses its template | #5 |
-| home | `test_home_page_lets_the_artworks_speak` | The home page has no sentence on screen; its main heading "Ghost Art House" is kept for screen readers | #5, #7, Design |
+| home | `test_home_page_has_one_main_heading` | The home page has one main heading, the hero's sentence | #5, #7, Design |
 | home | `test_page_has_labelled_main_navigation` | Every page has a main navigation landmark with an accessible label | #42 |
 | home | `test_site_name_links_home_and_marks_current_page` | The site name links home and is marked as the current page there | #42 |
 | home | `test_skip_link_jumps_to_main_content` | A skip link leads to the main content, for keyboard users | #42 |
@@ -358,7 +358,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_artists_have_their_display_names` | The two demo artists show as "Rai" and "Edna Lima" | Demo data |
 | home | `test_curator_is_staff_with_its_own_password` | The curator is staff and uses `DEMO_ADMIN_PASSWORD`, never the public demo password | Demo data |
 | home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
-| home | `test_twenty_artworks_with_images_and_alt_text` | Twenty artworks, each with an image and alternative text | Demo data |
+| home | `test_twenty_two_artworks_with_images_and_alt_text` | Twenty-two artworks, each with an image and alternative text | Demo data |
 | home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
 | home | `test_knot_is_sold_and_paid` | Knot's auction has ended and its order is paid by `collector-b` | Demo data |
 | home | `test_heat_awaits_payment_and_offers_a_frame` | Heat awaits payment from `collector-a`, with a frame on offer | Demo data |
@@ -419,6 +419,23 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_wider_than_tall_is_landscape` | An artwork wider than tall is landscape | Design |
 | artworks | `test_taller_or_square_is_not_landscape` | A tall or square artwork is not landscape | Design |
 | home | `test_landscape_artwork_takes_a_wider_place` | Only the landscape artwork gets the wider place on the wall | Design |
+| home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
+| home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
+| artworks | `test_wall_size_follows_the_width` | The width gives the size on the hero wall: up to 45 cm small, 70 medium, 90 large, then extra large | Hero |
+| artworks | `test_room_image_is_optional` | An artwork is valid without a photo in a room | Room photo |
+| artworks | `test_room_image_is_saved_with_the_artwork` | The artist can add a photo in a room | Room photo |
+| artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
+| artworks | `test_artwork_page_shows_the_room_image` | The artwork page shows the photo in a room, with alternative text | Room photo |
+| artworks | `test_artwork_page_without_a_room_image_shows_none` | Without a room photo, the page shows no empty picture | Room photo |
+| home | `test_headline_and_ways_in` | The hero has its sentence, "Explore the works", "How it works" and the artists' link | Hero |
+| home | `test_wall_takes_turns_between_artists` | The wall takes turns between artists, so no artist fills it | Hero |
+| home | `test_wall_shows_only_artworks_on_sale` | Only artworks on sale hang on the wall | Hero |
+| home | `test_wall_artworks_are_not_repeated_on_the_drift` | An artwork on the wall is not repeated on the Drift below | Hero |
+| home | `test_artworks_hang_to_scale` | Each artwork hangs at its size class, so a large canvas hangs larger than a small print | Hero |
+| home | `test_no_wall_without_artworks_on_sale` | With nothing on sale, there is no empty wall | Hero |
+| home | `test_three_steps_are_always_told` | How it works always tells its three steps and says there is no buyer's fee | Hero |
+| home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Hero |
+| home | `test_without_a_room_photo_the_steps_have_no_pictures` | Without such an artwork, the steps are told in words only | Hero |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -434,7 +451,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 388 tests, all passing.
+Result: 405 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -916,6 +933,21 @@ A design review with the type set in two voices (Geist and Geist Mono), two-line
 | The ghost of a sold artwork | Knot shows as a blurred, veiled trace of itself, with "SOLD · €260" readable under it | Pass on the development server |
 | As `collector-a`, open Hook's checkout and go to step 2 | "Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC." above the card fields | Pending |
 
+### Hero wall, room photos and How it works
+
+Checked on the development server in a 1440 px wide browser (headless Chrome screenshots).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ as a visitor | A plaster wall with up to eight artworks on sale, hung to scale on one centre line, taking turns between Rai and Edna, each with a museum label | Pass on the development server |
+| Click "Explore the works" | The page moves to the rest of the artworks | Pending |
+| Click "How it works" | The page moves to the three steps | Pending |
+| Scroll to How it works without JavaScript | Three pictures side by side: Ring up close, Ring whole, Ring in a room, with the three steps and "Shown: Ring by Rai" | Pass on the development server |
+| Scroll through How it works with JavaScript, on a wide screen | One picture beside the steps, which fades from close-up to whole to the room as each step reaches the middle | Pending |
+| The same with reduced motion turned on in the system | The three pictures stay side by side; nothing fades | Pending |
+| As `rai` (site), open Arch's page | "Photo in a room" shows Arch on a wall, under the main image | Pending |
+| The same on the live site and a phone | As above; on a phone the steps stack in one column | Pending |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
@@ -968,3 +1000,4 @@ Bugs found while testing are recorded here, with their cause and fix.
 | The curation list did not show waiting artworks first | The admin changelist applies its own ordering on top of the query | The ordering moved to the admin's `get_ordering`, covered by a test |
 | `seed_demo` stopped at the first artwork with "File extension is not allowed" | The image was uploaded first and checked afterwards, and Cloudinary stores the file under a name without its extension. The tests keep files in memory, where the name keeps its extension, so only the real service showed it | The artwork is now checked while the image still has its local name, and uploaded only when it passes |
 | After the ghost was added, the home page showed the oldest artworks first | Django drops the model's default ordering from queries that aggregate, and `with_sold_price()` uses `Max` | The home view gives the order again with `order_by('-created_at')`; caught by the existing test for the eight newest artworks |
+| `seed_demo` stopped with "File extension is not allowed" when adding a room photo to an existing artwork | Saving the room photo checked the whole artwork again, and the main image, already on Cloudinary, has no extension in its stored name | The check leaves out the stored image (`full_clean(exclude=['image'])`); the room photo itself is still checked before upload |

@@ -225,6 +225,26 @@ ARTWORKS = [
         **RAI_PRINT,
     },
     {
+        'artist': 'rai', 'image': 'rai-11.jpg', 'title': 'Ring',
+        'price': 260, 'state': 'live',
+        'description': 'A dark ring turns in the light, its edge worn '
+                       'like stone.',
+        'alt_text': 'A thick black charcoal ring seen at an angle, glowing '
+                    'at its edges, on pale grey paper.',
+        **RAI_PRINT,
+        'room_image': 'room-rai-11.jpg',
+    },
+    {
+        'artist': 'rai', 'image': 'rai-12.jpg', 'title': 'Eclipse',
+        'price': 280, 'state': 'live_with_bids',
+        'description': 'A black disc covers a pale one; a single dot '
+                       'waits below.',
+        'alt_text': 'A large dark charcoal circle over a lighter grey '
+                    'ring, with one small dot beneath, on pale paper.',
+        **RAI_PRINT,
+        'room_image': 'room-rai-12.jpg',
+    },
+    {
         'artist': 'rai', 'image': 'rai-10.jpg', 'title': 'Folded',
         'price': 220, 'state': 'live',
         'description': 'A seated figure folds in on itself, lit from '
@@ -243,6 +263,7 @@ ARTWORKS = [
                     'one pointed foot, on a pale grey ground.',
         **RAI_PRINT,
         'height_cm': 50,
+        'room_image': 'room-rai-09.jpg',
     },
     {
         'artist': 'rai', 'image': 'rai-08.jpg', 'title': 'Heron',
@@ -274,6 +295,15 @@ DEMO_ADDRESS = {
 }
 
 
+def image_names(entries):
+    """Every image file the entries need: the artworks and room photos."""
+    names = [entry['image'] for entry in entries]
+    names += [
+        entry['room_image'] for entry in entries if 'room_image' in entry
+    ]
+    return names
+
+
 class Command(BaseCommand):
     help = 'Create the demo accounts, artworks and auctions (run once).'
 
@@ -303,8 +333,8 @@ class Command(BaseCommand):
             )
         images = Path(options['images'])
         missing = [
-            entry['image'] for entry in ARTWORKS
-            if not (images / entry['image']).is_file()
+            name for name in image_names(ARTWORKS)
+            if not (images / name).is_file()
         ]
         if missing:
             raise CommandError(f'Missing images: {", ".join(missing)}')
@@ -333,23 +363,33 @@ class Command(BaseCommand):
 
     def add_missing_artworks(self, options):
         """
-        The demo already exists: add only the artworks it does not have
-        yet, so artworks added to the list later reach the live site.
+        The demo already exists: add only what it does not have yet, the
+        artworks and the room photos added to the list later, so they
+        reach the live site.
         """
+        existing = {
+            (artwork.artist.user.username, artwork.title): artwork
+            for artwork in Artwork.objects.filter(
+                artist__user__username__in=ARTISTS
+            ).select_related('artist__user')
+        }
         missing = [
             entry for entry in ARTWORKS
-            if not Artwork.objects.filter(
-                title=entry['title'],
-                artist__user__username=entry['artist'],
-            ).exists()
+            if (entry['artist'], entry['title']) not in existing
         ]
-        if not missing:
+        no_room = [
+            entry for entry in ARTWORKS
+            if 'room_image' in entry
+            and (entry['artist'], entry['title']) in existing
+            and not existing[(entry['artist'], entry['title'])].room_image
+        ]
+        if not missing and not no_room:
             self.stdout.write('The demo data already exists: nothing to do.')
             return
         images = Path(options['images'])
         absent = [
-            entry['image'] for entry in missing
-            if not (images / entry['image']).is_file()
+            name for name in image_names(missing + no_room)
+            if not (images / name).is_file()
         ]
         if absent:
             raise CommandError(f'Missing images: {", ".join(absent)}')
@@ -361,9 +401,18 @@ class Command(BaseCommand):
                 )
                 artwork = self.create_artwork(entry, artist, images)
                 self.set_state(artwork, entry, collectors)
+            for entry in no_room:
+                artwork = existing[(entry['artist'], entry['title'])]
+                self.add_room_image(artwork, entry, images)
+        # Only what was added is named, e.g. 'added 1 room photo'
+        added = []
+        if missing:
+            added.append(f'{len(missing)} new artworks')
+        if no_room:
+            plural = '' if len(no_room) == 1 else 's'
+            added.append(f'{len(no_room)} room photo{plural}')
         self.stdout.write(self.style.SUCCESS(
-            f'The demo data already exists: added {len(missing)} new '
-            'artworks.'
+            f'The demo data already exists: added {" and ".join(added)}.'
         ))
 
     def create_artists(self, password):
@@ -392,7 +441,19 @@ class Command(BaseCommand):
             artwork.image = File(image, name=entry['image'])
             artwork.full_clean()
             artwork.save()
+        if 'room_image' in entry:
+            self.add_room_image(artwork, entry, images)
         return artwork
+
+    def add_room_image(self, artwork, entry, images):
+        """Attach the artwork's room photo, checked before the upload."""
+        with open(images / entry['room_image'], 'rb') as photo:
+            artwork.room_image = File(photo, name=entry['room_image'])
+            # The main image was checked before its own upload; Cloudinary
+            # then stores it without an extension, so it is not checked
+            # again here
+            artwork.full_clean(exclude=['image'])
+            artwork.save()
 
     def set_state(self, artwork, entry, collectors):
         """Leave the artwork's auction in the state the demo needs."""
