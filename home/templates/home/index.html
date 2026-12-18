@@ -22,13 +22,13 @@
                     {% endif %}
                     <!-- Caption always visible, never only on hover -->
                     <span class="drift-caption">
-                        <span class="drift-title">{{ artwork.title }}</span>
-                        <span class="drift-artist">{{ artwork.artist.display_name }}</span>
+                        <!-- Two lines: the work in the text voice, the data in the mono voice -->
+                        <span class="drift-line"><span class="drift-title">{{ artwork.title }}</span> <span class="drift-artist">by {{ artwork.artist.display_name }}</span></span>
                         {% for auction in artwork.live_auctions %}
-                            <span class="drift-auction">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left }}</span>
+                            <span class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
                         {% endfor %}
                         {% if artwork.sold_price %}
-                            <span class="drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
+                            <span class="drift-data drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
                         {% endif %}
                     </span>
                 </a>

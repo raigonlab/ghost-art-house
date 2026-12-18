@@ -3,6 +3,12 @@
     --background: #f7f7f7;
     --ink: #111111;
     --muted: #555555;
+    /* Two voices, one rule for the whole site: the content (titles,
+       names, descriptions) speaks in Geist; the data (prices, times,
+       statuses, menu, labels, buttons) in Geist Mono, small and upper
+       case. Different voices keep a title and its data from competing */
+    --font-text: 'Geist', Helvetica, Arial, sans-serif;
+    --font-data: 'Geist Mono', ui-monospace, Menlo, monospace;
     /* Bootstrap's blue links (4.2:1) and grey help text (4.4:1) fall
        short of WCAG AA's 4.5:1 on this background, so links use the ink
        colour, underlined, and help text the darker grey (7:1). Variables:
@@ -24,8 +30,36 @@ body {
     margin: 0;
     background-color: var(--background);
     color: var(--ink);
-    font-family: Helvetica, Arial, sans-serif;
+    font-family: var(--font-text);
     line-height: 1.5;
+}
+
+/* The data voice. Upper case has no letters that drop below the line,
+   so it stays legible when small and sits calmly under a title */
+.site-header .nav-link,
+.btn,
+.status,
+.drift-data,
+.auction-data,
+.auction-panel-label,
+.artwork-enlarge-label,
+.artwork-more summary,
+.checkout-step,
+.certificate dt,
+.home-more,
+.site-footer {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Amounts in the data voice too, at their own size, figures aligned */
+.auction-panel-price,
+.confirm-bid-amount,
+.checkout-summary dd {
+    font-family: var(--font-data);
+    font-variant-numeric: tabular-nums;
 }
 
 main {
@@ -80,10 +114,9 @@ button:focus-visible {
 
 .site-name {
     color: var(--ink);
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 600;
+    letter-spacing: 0.01em;
     text-decoration: none;
-    text-transform: uppercase;
 }
 
 /* One type scale for every page, smaller than Bootstrap's defaults, so
@@ -92,6 +125,7 @@ h1 {
     margin: 0 0 1rem;
     font-size: 1.75rem;
     font-weight: 500;
+    letter-spacing: -0.01em;
     line-height: 1.2;
 }
 
@@ -192,7 +226,6 @@ h2 {
     margin: 0;
     padding: 0.125rem 0.5rem;
     border: 1px solid currentColor;
-    font-size: 0.875rem;
 }
 
 .status-approved {
@@ -277,7 +310,6 @@ h2 {
     display: block;
     margin-top: 0.5rem;
     color: #555555;
-    font-size: 0.875rem;
     text-align: left;
 }
 
@@ -442,23 +474,28 @@ h2 {
     border: 1px solid #b0b0b0;
 }
 
+/* Caption in two lines: the title with its artist, then the data */
 .drift-caption {
     display: block;
-    margin-top: 0.5rem;
-    font-size: 0.875rem;
+    margin-top: 0.625rem;
 }
 
-.drift-title,
-.drift-artist,
-.drift-auction,
-.drift-sold {
+.drift-line,
+.drift-data {
     display: block;
 }
 
+.drift-title {
+    font-weight: 500;
+}
+
 .drift-artist,
-.drift-auction,
-.drift-sold {
-    color: #555555;
+.drift-data {
+    color: var(--muted);
+}
+
+.drift-data {
+    margin-top: 0.125rem;
 }
 
 .drift-item a:hover .drift-title,
@@ -591,19 +628,27 @@ h2 {
     object-position: left bottom;
 }
 
+/* Caption in two lines, as on the home page */
 .auction-caption {
     display: block;
-    margin-top: 0.5rem;
-    font-size: 0.875rem;
+    margin-top: 0.625rem;
 }
 
 .auction-caption > span {
     display: block;
 }
 
+.auction-title {
+    font-weight: 500;
+}
+
 .auction-artist,
-.auction-time {
-    color: #555555;
+.auction-data {
+    color: var(--muted);
+}
+
+.auction-data {
+    margin-top: 0.125rem;
 }
 
 .auction-card a:hover .auction-title,
@@ -629,7 +674,6 @@ h2 {
 
 .auction-panel-label {
     display: block;
-    font-size: 0.875rem;
     color: #555555;
 }
 
@@ -769,7 +813,6 @@ h2 {
     padding: 2rem 1.5rem 3rem;
     border-top: 1px solid #dddddd;
     color: var(--muted);
-    font-size: 0.875rem;
 }
 
 .site-footer p {

@@ -33,3 +33,12 @@ def time_left(ends_at, now=None):
     else:
         left = plural(max(remaining.seconds // 60, 1), 'minute')
     return f'{left} left · ends {dateformat.format(end, "H:i")}'
+
+
+@register.filter
+def time_left_short(ends_at, now=None):
+    """
+    Only the count, for captions: '4 days left', '5 hours left'. The
+    artwork page keeps the full text with the end time.
+    """
+    return time_left(ends_at, now).split(' · ')[0]
