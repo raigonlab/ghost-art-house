@@ -503,8 +503,11 @@ h2 {
     text-decoration: underline;
 }
 
-/* Drift on wider screens: eight fixed places on a twelve-column wall,
-   with different sizes and heights, like paintings hung by hand */
+/* Drift on wider screens: a pattern of eight places on a twelve-column
+   wall, with different sizes and heights, like paintings hung by hand.
+   It repeats every eight artworks; each place fixes only its columns,
+   and the rows follow, so the wall grows with the show and never
+   shuffles */
 @media (min-width: 768px) {
     .drift {
         grid-template-columns: repeat(12, 1fr);
@@ -518,50 +521,55 @@ h2 {
         margin: 0;
     }
 
-    .drift-item:nth-child(1) {
+    .drift-item:nth-child(8n + 1) {
         grid-column: 1 / span 3;
-        grid-row: 1;
         margin-top: 5rem;
     }
 
-    .drift-item:nth-child(2) {
+    .drift-item:nth-child(8n + 2) {
         grid-column: 5 / span 4;
-        grid-row: 1 / span 2;
+        grid-row: span 2;
     }
 
-    .drift-item:nth-child(3) {
+    .drift-item:nth-child(8n + 3) {
         grid-column: 10 / span 3;
-        grid-row: 1;
         margin-top: 1rem;
     }
 
-    .drift-item:nth-child(4) {
+    .drift-item:nth-child(8n + 4) {
         grid-column: 2 / span 3;
-        grid-row: 2;
         margin-top: 2rem;
     }
 
-    .drift-item:nth-child(5) {
+    .drift-item:nth-child(8n + 5) {
         grid-column: 10 / span 2;
-        grid-row: 2;
         margin-top: 3rem;
     }
 
-    .drift-item:nth-child(6) {
+    .drift-item:nth-child(8n + 6) {
         grid-column: 1 / span 3;
-        grid-row: 3;
         margin-top: 2rem;
     }
 
-    .drift-item:nth-child(7) {
+    .drift-item:nth-child(8n + 7) {
         grid-column: 6 / span 2;
-        grid-row: 3;
         margin-top: 5rem;
     }
 
-    .drift-item:nth-child(8) {
+    .drift-item:nth-child(8n) {
         grid-column: 9 / span 3;
-        grid-row: 3;
+    }
+
+    /* A landscape artwork takes five columns, so it is wider but no
+       taller than its neighbours; near the right edge it starts earlier */
+    .drift-wide.drift-item {
+        grid-column-end: span 5;
+    }
+
+    .drift-wide.drift-item:nth-child(8n + 3),
+    .drift-wide.drift-item:nth-child(8n + 5),
+    .drift-wide.drift-item:nth-child(8n) {
+        grid-column: 8 / span 5;
     }
 }
 

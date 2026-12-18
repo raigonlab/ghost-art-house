@@ -171,6 +171,10 @@ class Artwork(models.Model):
         """Approve the artwork for auction."""
         self.status = self.Status.APPROVED
 
+    def is_landscape(self):
+        """Wider than tall: the Drift gives it a wider place."""
+        return self.width_cm > self.height_cm
+
     def has_live_auction(self):
         return self.auctions.filter(status='live').exists()
 

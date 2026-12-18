@@ -10,7 +10,7 @@
          fixed in the stylesheet, so the wall never shuffles or moves. -->
     <ul class="drift" aria-label="Artworks">
         {% for artwork in artworks %}
-            <li class="drift-item">
+            <li class="drift-item{% if artwork.is_landscape %} drift-wide{% endif %}">
                 <a href="{% url 'artworks:detail' artwork.pk %}">
                     {% if artwork.sold_price %}
                         <!-- The ghost: a sold artwork leaves only its outline,
