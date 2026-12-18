@@ -182,7 +182,7 @@ On mobile, the bid panel stays fixed at the bottom while scrolling:
 
 ## Data Schema
 
-The project uses Django's built-in `User` model and five custom models. The schema is planned and may be refined during development.
+The project uses Django's built-in `User` model and five custom models. The tables below describe the schema as built.
 
 ```mermaid
 erDiagram
