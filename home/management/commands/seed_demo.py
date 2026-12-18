@@ -449,7 +449,10 @@ class Command(BaseCommand):
         """Attach the artwork's room photo, checked before the upload."""
         with open(images / entry['room_image'], 'rb') as photo:
             artwork.room_image = File(photo, name=entry['room_image'])
-            artwork.full_clean()
+            # The main image was checked before its own upload; Cloudinary
+            # then stores it without an extension, so it is not checked
+            # again here
+            artwork.full_clean(exclude=['image'])
             artwork.save()
 
     def set_state(self, artwork, entry, collectors):
