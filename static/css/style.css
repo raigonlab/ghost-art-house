@@ -761,6 +761,15 @@ h2 {
     font-weight: 600;
 }
 
+/* Test card notice: quiet, in the data voice, right above the card */
+.test-card-notice {
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
 #payment-element {
     margin: 1.5rem 0 1rem;
 }

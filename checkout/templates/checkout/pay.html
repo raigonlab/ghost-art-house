@@ -18,6 +18,10 @@
     <!-- Stripe draws the card fields inside #payment-element, so card
          details never pass through this site -->
     <form id="payment-form" data-public-key="{{ STRIPE_PUBLIC_KEY }}" data-client-secret="{{ client_secret }}" data-return-url="{{ return_url }}">
+        {% if stripe_test_mode %}
+            <!-- Only while Stripe runs in test mode, where real cards are declined -->
+            <p class="test-card-notice">Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC.</p>
+        {% endif %}
         <div id="payment-element"></div>
         <p id="payment-message" class="form-error" role="alert"></p>
         <button id="pay-button" type="submit" class="btn btn-dark" data-processing-text="Processing…">Pay €{{ order.total|floatformat:"-2g" }}</button>
