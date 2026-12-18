@@ -370,7 +370,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_without_a_demo_password_nothing_is_created` | Without `DEMO_PASSWORD` the command stops and creates nothing | Demo data |
 | home | `test_sold_price_is_only_given_for_paid_orders` | `with_sold_price()` gives the winning bid of a paid sale, and nothing for a sale awaiting payment | #44 |
 | home | `test_sold_artwork_shows_sold_and_its_final_price` | A sold artwork's caption reads "Sold · €130" | #44 |
-| home | `test_sold_artwork_shows_an_outline_not_its_image` | A sold artwork shows an outline in its own proportions, not its image | #44 |
+| home | `test_sold_artwork_shows_its_image_blurred_and_decorative` | A sold artwork shows its image inside the ghost frame, with empty alt text, hidden from screen readers (replaced the outline test on 18 Dec) | #44, Design |
 | home | `test_ghost_still_links_to_the_artwork_page` | The ghost still links to the artwork page | #44 |
 | home | `test_artwork_page_still_shows_the_image_once_sold` | The artwork page keeps the image after the sale | #44 |
 | home | `test_artwork_page_says_sold_for_the_final_price` | A sold artwork's page reads "Sold for €130" instead of "Not at auction" | Polish |
@@ -913,6 +913,7 @@ A design review with the type set in two voices (Geist and Geist Mono), two-line
 | A fuller wall | Twenty demo artworks; the home page opens with Heron, Arch and Folded and scrolls to every artwork | Pass on the development server |
 | Landscape works | Blue Piano, Calla Lilies and Heat take a wider place, no taller than their neighbours | Pass on the development server |
 | The same on the live site, desktop and phone | As above; on a phone, one column | Pending |
+| The ghost of a sold artwork | Knot shows as a blurred, veiled trace of itself, with "SOLD · €260" readable under it | Pass on the development server |
 | As `collector-a`, open Hook's checkout and go to step 2 | "Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC." above the card fields | Pending |
 
 ## User Story Testing

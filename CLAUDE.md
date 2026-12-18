@@ -49,7 +49,7 @@ Extremely simple, clean and almost empty: the art is the interface. The home pag
 
 - **Drift** on the home page (up to 24 artworks, a pattern of eight places that repeats as the wall grows; landscape works take a wider place); **Grid** on the full auction list. No switch between them (cut on 10 Dec to protect the core flow).
 - **Grid:** evenly spaced. **Drift:** a still composition in different sizes on an invisible grid, like paintings on a wall; never randomised or moving.
-- **The ghost:** in the gallery, a sold artwork becomes an empty outline with its caption (title, "Sold" and final price). The image stays on the artwork page. Decided 18 Dec, to build: the outline becomes the artwork itself, blurred and veiled, so it reads as a ghost of the work.
+- **The ghost:** in the gallery, a sold artwork becomes a blurred, veiled trace of itself with its caption (title, "Sold" and final price); decided 18 Dec, replacing the empty outline. The clear image stays on the artwork page.
 - Ethereal in the gallery, clean on the artwork page, rigorous in bidding and checkout.
 - Neutral interface: colour comes from the art.
 - **Two type voices, a rule for every page (18 Dec):** the content (titles, names, descriptions) in Geist; the data (prices, times, statuses, menu, labels, buttons) in Geist Mono, small and upper case. Captions keep to two lines: *Title* by Artist, then "€950 · 3 days left".
