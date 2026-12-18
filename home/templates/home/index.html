@@ -13,10 +13,10 @@
             <li class="drift-item{% if artwork.is_landscape %} drift-wide{% endif %}">
                 <a href="{% url 'artworks:detail' artwork.pk %}">
                     {% if artwork.sold_price %}
-                        <!-- The ghost: a sold artwork leaves only its outline,
-                             in its real proportions. Decorative: the caption
-                             says "Sold" in words. -->
-                        <svg class="drift-ghost" viewBox="0 0 {{ artwork.width_cm }} {{ artwork.height_cm }}" aria-hidden="true" focusable="false"></svg>
+                        <!-- The ghost: a sold artwork stays on the wall as a
+                             blurred, veiled trace of itself. Decorative: the
+                             caption says "Sold" in words and names the link. -->
+                        <span class="drift-ghost" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></span>
                     {% else %}
                         <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}"{% if not forloop.first %} loading="lazy"{% endif %}>
                     {% endif %}

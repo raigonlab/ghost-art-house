@@ -39,7 +39,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 
 - **Drift:** the home page opens straight onto the artworks, with no sentence above them, and shows up to 24 in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid: a pattern of eight places that repeats as the wall grows, and never moves. Landscape works take a wider place, so they are no taller than their neighbours.
 - **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
-- **The ghost:** when an artwork is sold, only its empty outline and caption remain in the gallery, like the mark a painting leaves on a wall.
+- **The ghost:** when an artwork is sold, it stays in the gallery as a blurred, veiled trace of itself, like a painting seen through mist, with its caption: title, "Sold" and the final price. The blurred image is decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
 - **Neutral interface:** colour comes from the art.
 - **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, *Title* by Artist, then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
