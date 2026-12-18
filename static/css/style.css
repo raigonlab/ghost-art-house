@@ -1055,8 +1055,10 @@ h2 {
     color: #ffffff;
 }
 
+/* The light button lies over a photo in either theme, so its text stays
+   dark: the theme's ink would turn light in Black and disappear */
 .story-bar .btn-light {
-    color: var(--ink);
+    color: #111111;
 }
 
 .story-bar a:focus-visible {
