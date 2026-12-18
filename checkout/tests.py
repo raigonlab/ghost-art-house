@@ -578,6 +578,23 @@ class PaymentStepTests(TestCase):
         retrieve.assert_called_once_with('pi_test_123')
 
 
+    @patch('checkout.payments.stripe.PaymentIntent.create')
+    def test_test_mode_shows_the_test_card(self, create):
+        create.return_value = FAKE_INTENT
+        self.add_shipping()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Test mode: pay with the card')
+        self.assertContains(response, '4242 4242 4242 4242')
+
+    @override_settings(STRIPE_PUBLIC_KEY='pk_live_dummy')
+    @patch('checkout.payments.stripe.PaymentIntent.create')
+    def test_live_keys_hide_the_test_card(self, create):
+        create.return_value = FAKE_INTENT
+        self.add_shipping()
+        response = self.client.get(self.url)
+        self.assertNotContains(response, '4242 4242 4242 4242')
+
+
 @override_settings(STORAGES=IN_MEMORY_STORAGE, **STRIPE_TEST_KEYS)
 class PaymentReturnTests(TestCase):
     """After Stripe, the buyer hears what happened; only the webhook
