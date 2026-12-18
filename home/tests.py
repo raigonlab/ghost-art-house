@@ -277,9 +277,7 @@ class WayOnTests(TestCase):
             response, '<a href="/auctions/">See all auctions</a>', html=True
         )
 
-    def test_footer_says_payments_are_tests(self):
+    def test_footer_closes_every_page_quietly(self):
         response = self.client.get('/auctions/')
         self.assertContains(response, '<footer class="site-footer">')
-        self.assertContains(
-            response, 'A student project: payments use Stripe test mode.'
-        )
+        self.assertNotContains(response, 'A student project')
