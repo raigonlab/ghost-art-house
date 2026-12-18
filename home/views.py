@@ -6,12 +6,13 @@ from django.shortcuts import render
 from artworks.models import Artwork
 from auctions.models import Auction
 
-# The home page shows a small, calm selection: six to eight artworks
-HOME_ARTWORK_COUNT = 8
+# The home page shows the show as a wall to scroll: three times the
+# Drift's pattern of eight. The full list stays on the auctions page
+HOME_ARTWORK_COUNT = 24
 
 
 def index(request):
-    """Show the public home page: one sentence and the newest artworks."""
+    """Show the public home page: the newest artworks, on the Drift wall."""
     # Sold artworks come with their final price, to show as ghosts. The
     # order is given again: Django drops the model's default ordering
     # from queries that aggregate, such as with_sold_price()
