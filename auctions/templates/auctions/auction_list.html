@@ -16,10 +16,9 @@
                         <img src="{{ auction.artwork.image.url }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
                         <!-- Title, price and time left: always visible, never only on hover -->
                         <span class="auction-caption">
-                            <span class="auction-title">{{ auction.artwork.title }}</span>
-                            <span class="auction-artist">{{ auction.artwork.artist.display_name }}</span>
-                            <span class="auction-price">€{{ auction.current_price|floatformat:"-2g" }}</span>
-                            <span class="auction-time">{{ auction.ends_at|time_left }}</span>
+                            <!-- Two lines: the work in the text voice, the data in the mono voice -->
+                            <span class="auction-line"><span class="auction-title">{{ auction.artwork.title }}</span> <span class="auction-artist">by {{ auction.artwork.artist.display_name }}</span></span>
+                            <span class="auction-data">€{{ auction.current_price|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
                         </span>
                     </a>
                 </li>
