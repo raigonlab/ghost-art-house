@@ -16,6 +16,74 @@ from auctions.tests import make_auction, make_buyer
 from checkout.tests import make_paid_order, make_won_order
 
 
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class HeroWallTests(TestCase):
+    """The hero is a wall in a room: up to eight artworks on sale, hung
+    to scale, taking turns between artists, so no artist fills it."""
+
+    def setUp(self):
+        self.rai = make_artist('rai')
+        self.edna = make_artist('edna')
+
+    def on_sale(self, artist, title, width_cm=42):
+        artwork = make_artwork(
+            artist, title=title, width_cm=width_cm, height_cm=59,
+            status=Artwork.Status.APPROVED,
+        )
+        make_auction(artwork)
+        return artwork
+
+    def test_headline_and_ways_in(self):
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            '<h1 id="hero-heading">From the studio to your wall, without a '
+            'gallery in between.</h1>',
+            html=True,
+        )
+        self.assertContains(response, 'href="#explore"')
+        self.assertContains(response, 'href="#how-it-works"')
+        self.assertContains(response, f'href="{reverse("artworks:submit")}"')
+
+    def test_wall_takes_turns_between_artists(self):
+        # Rai's six are the newest, yet the wall shares its eight places
+        for number in range(4):
+            self.on_sale(self.edna, f'Edna {number}')
+        for number in range(6):
+            self.on_sale(self.rai, f'Rai {number}')
+        wall = self.client.get('/').context['wall']
+        self.assertEqual(len(wall), 8)
+        artists = [artwork.artist.user.username for artwork in wall]
+        self.assertEqual(artists.count('rai'), 4)
+        self.assertEqual(artists.count('edna'), 4)
+
+    def test_wall_shows_only_artworks_on_sale(self):
+        make_artwork(self.rai, title='Not at auction',
+                     status=Artwork.Status.APPROVED)
+        self.on_sale(self.rai, 'On sale')
+        titles = [a.title for a in self.client.get('/').context['wall']]
+        self.assertEqual(titles, ['On sale'])
+
+    def test_wall_artworks_are_not_repeated_on_the_drift(self):
+        self.on_sale(self.rai, 'On sale')
+        make_artwork(self.rai, title='Resting',
+                     status=Artwork.Status.APPROVED)
+        response = self.client.get('/')
+        drift = [a.title for a in response.context['artworks']]
+        self.assertEqual(drift, ['Resting'])
+
+    def test_artworks_hang_to_scale(self):
+        self.on_sale(self.rai, 'Print', width_cm=42)
+        self.on_sale(self.edna, 'Canvas', width_cm=100)
+        response = self.client.get('/')
+        self.assertContains(response, 'class="wall-piece wall-s"')
+        self.assertContains(response, 'class="wall-piece wall-xl"')
+
+    def test_no_wall_without_artworks_on_sale(self):
+        response = self.client.get('/')
+        self.assertNotContains(response, 'class="wall"')
+
+
 class HomePageTests(TestCase):
     """The home page is public and introduces the site."""
 
@@ -24,16 +92,10 @@ class HomePageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'home/index.html')
 
-    def test_home_page_lets_the_artworks_speak(self):
+    def test_home_page_has_one_main_heading(self):
+        # The hero's sentence is the page's only main heading
         response = self.client.get('/')
-        # No sentence on screen: the main heading is kept for screen
-        # readers and search engines, hidden from sight
-        self.assertContains(
-            response,
-            '<h1 class="visually-hidden">Ghost Art House</h1>',
-            html=True,
-        )
-        self.assertNotContains(response, '<h1>Original art')
+        self.assertEqual(response.content.decode().count('<h1'), 1)
 
 
 class NavigationTests(TestCase):
@@ -268,7 +330,7 @@ class HomeAuctionCaptionTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'by Artist')
         self.assertContains(
-            response, '<span class="drift-data">€100 · 7 days left</span>',
+            response, '<span class="wall-data">€100 · 7 days left</span>',
             html=True,
         )
 
