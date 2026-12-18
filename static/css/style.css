@@ -347,6 +347,13 @@ h2 {
     margin: 0 0 0.75rem;
 }
 
+/* The artwork in a room, under the main image */
+.artwork-room {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+}
+
 /* Larger view: the artwork fills the screen on a calm, neutral ground */
 .artwork-modal {
     background-color: var(--background);

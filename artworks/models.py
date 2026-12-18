@@ -93,6 +93,21 @@ class Artwork(models.Model):
         ],
         help_text=f'JPG, PNG or WebP, up to {MAX_IMAGE_MB} MB.',
     )
+    # Optional: the artwork photographed in a room, so buyers see its
+    # scale and presence. Checked like the main image
+    room_image = models.ImageField(
+        'Photo in a room',
+        upload_to='ghost-art-house/rooms/',
+        blank=True,
+        validators=[
+            FileExtensionValidator(IMAGE_FORMATS),
+            validate_image_size,
+        ],
+        help_text=(
+            'Optional: the artwork on a wall, to show its scale. JPG, PNG '
+            f'or WebP, up to {MAX_IMAGE_MB} MB.'
+        ),
+    )
     alt_text = models.CharField(
         'Image description',
         max_length=250,
