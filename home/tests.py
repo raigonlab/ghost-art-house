@@ -62,20 +62,15 @@ class StoryHeroTests(TestCase):
         response = self.client.get('/')
         self.assertContains(
             response,
-            '<h1 id="story-heading">From the studio to your wall, without '
-            'a gallery in between.</h1>',
+            '<h1 id="story-heading">From the artist to your wall.</h1>',
             html=True,
         )
-        self.assertContains(
-            response, 'Finished by hand. Priced by the people who want it.'
-        )
-        self.assertContains(
-            response, 'Bid, win, and it ships from the artist to you.'
-        )
+        self.assertContains(response, 'Finished by hand. Priced by you.')
+        self.assertContains(response, 'Bid. Win. The artist ships it.')
 
     def test_says_plainly_what_the_site_is(self):
         # With or without a story, the first screen says what this is
-        expected = 'Original artworks by independent artists, sold at auction.'
+        expected = 'Original art, sold at auction.'
         self.assertContains(self.client.get('/'), expected)
         self.on_sale('Ring')
         self.assertContains(self.client.get('/'), expected)
