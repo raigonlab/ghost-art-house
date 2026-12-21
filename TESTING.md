@@ -360,7 +360,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
 | home | `test_twenty_two_artworks_with_images_and_alt_text` | Twenty-two artworks, each with an image and alternative text | Demo data |
 | home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
-| home | `test_knot_is_sold_and_paid` | Knot's auction has ended and its order is paid by `collector-b` | Demo data |
+| home | `test_pillar_is_sold_and_paid` | Pillar's auction has ended and its order is paid by `collector-b` | Demo data |
+| home | `test_knot_is_on_sale_without_bids` | Knot is live, with no bids | Demo data |
 | home | `test_heat_awaits_payment_and_offers_a_frame` | Heat awaits payment from `collector-a`, with a frame on offer | Demo data |
 | home | `test_three_live_auctions_have_bids_from_collectors` | Crossing, Green Eye and Violin in Blue are live, led by a collector's bid | Demo data |
 | home | `test_cairn_ends_within_a_day` | Cairn is live and ends within 24 hours | Demo data |
@@ -400,6 +401,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_unpaid_win_past_its_deadline_is_relisted_with_bids` | A win left unpaid past 48 hours lapses, and the artwork is relisted with bids | Demo refresh |
 | home | `test_unpaid_win_within_its_deadline_is_kept` | A payment still within its deadline is left as it is | Demo refresh |
 | home | `test_paid_sale_is_left_as_it_is` | A paid sale is never changed | Demo refresh |
+| home | `test_knot_goes_back_on_sale_with_no_trace_of_the_sale` | On a site seeded with Knot sold, Knot's demo sale is removed and Knot is live again, with no bids | Demo sale move |
+| home | `test_pillar_is_sold_and_paid_by_collector_b` | Pillar becomes the demo sale, paid by `collector-b` | Demo sale move |
+| home | `test_running_twice_moves_the_sale_once` | Running it twice moves the sale only once | Demo sale move |
+| home | `test_knot_bought_by_a_real_user_is_left_as_it_is` | If a real user bought Knot, nothing moves | Demo sale move |
+| home | `test_pillar_with_a_real_bid_is_left_on_sale` | If a real user bid on Pillar, nothing moves | Demo sale move |
+| home | `test_reports_the_sale_moved` | The command says "Sale moved: Knot to Pillar" | Demo sale move |
 | home | `test_pending_artwork_gets_no_auction` | A pending artwork gets no auction | Demo refresh |
 | home | `test_other_artists_auctions_are_left_as_they_are` | Other users' auctions are never changed | Demo refresh |
 | home | `test_running_twice_relists_only_once` | Running it twice relists an artwork only once | Demo refresh |
@@ -469,7 +476,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 423 tests, all passing.
+Result: 430 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -859,6 +866,17 @@ Command run on the development database, after Cairn's auction had ended without
 | Run `refresh_demo` again (Hook was live, with no bids) | "Waiting for payment: Hook"; the other six are extended | Pass |
 | Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pass on the live site: "Hook. Pay by Sun 20 Dec, 06:55 UTC." |
 | As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Not run on purpose: Hook is kept for the assessor; the same payment flow passed with Heat (see "Payment on the live site") |
+
+Moving the demo sale from Knot to Pillar (21 Dec 2026), on the development database, which still had Knot sold: `.venv/bin/python manage.py refresh_demo`, run twice. Logged out for the page check.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Run `refresh_demo` | "Sale moved: Knot to Pillar"; Knot and Pillar listed as relisted | Pass |
+| Run `refresh_demo` again | "Sale moved: none"; Pillar left as it is, Knot extended | Pass |
+| Logged out, open http://127.0.0.1:8001/ | Pillar hangs third as a ghost, "Sold · €208"; Knot hangs as itself | Pass |
+| After the deploy, read Render's build log | "Sale moved: Knot to Pillar" | Pending |
+| Logged out, open https://ghost-art-house.onrender.com/ | Pillar is the ghost; Knot is on sale | Pending |
+| As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pending |
 
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 
