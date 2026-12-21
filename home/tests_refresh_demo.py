@@ -22,6 +22,7 @@ from artworks.models import Artwork
 from artworks.tests import IN_MEMORY_STORAGE
 from auctions.models import Auction
 from checkout.models import Order
+from home.management.commands import seed_demo
 from home.tests_seed_demo import DEMO_ENV, IMAGE_NAMES
 
 User = get_user_model()
@@ -30,6 +31,9 @@ User = get_user_model()
 class DemoTestCase(TestCase):
     """Seeds the demo before each test; the helpers both classes share."""
 
+    # The demo as seed_demo leaves it; a subclass may seed an older one
+    artworks = seed_demo.ARTWORKS
+
     def setUp(self):
         # Small stand-in images, so the tests never need the real photos
         images = Path(tempfile.mkdtemp())
@@ -37,7 +41,8 @@ class DemoTestCase(TestCase):
         for name in IMAGE_NAMES:
             Image.new('RGB', (20, 30), 'white').save(images / name)
         # The class decorator covers only the tests, not setUp
-        with patch.dict(os.environ, DEMO_ENV):
+        with patch.dict(os.environ, DEMO_ENV), \
+                patch.object(seed_demo, 'ARTWORKS', self.artworks):
             call_command(
                 'seed_demo', images=str(images), stdout=StringIO()
             )
@@ -114,8 +119,8 @@ class RefreshDemoTests(DemoTestCase):
 
     def test_paid_sale_is_left_as_it_is(self):
         self.refresh()
-        self.assertEqual(self.auctions_of('Knot').count(), 1)
-        order = Order.objects.get(auction__artwork__title='Knot')
+        self.assertEqual(self.auctions_of('Pillar').count(), 1)
+        order = Order.objects.get(auction__artwork__title='Pillar')
         self.assertEqual(order.status, Order.Status.PAID)
 
     def test_pending_artwork_gets_no_auction(self):
@@ -222,3 +227,66 @@ class RefreshDemoPayNowTests(DemoTestCase):
 
     def test_reports_the_payment_waiting(self):
         self.assertIn('Waiting for payment: Hook', self.refresh())
+
+
+# The demo as first published: Knot sold, Pillar on sale
+OLD_DEMO = [
+    dict(entry, state={'Knot': 'paid', 'Pillar': 'live'}[entry['title']])
+    if entry['title'] in ('Knot', 'Pillar') else entry
+    for entry in seed_demo.ARTWORKS
+]
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+@patch.dict(os.environ, DEMO_ENV)
+class RefreshDemoSaleMoveTests(DemoTestCase):
+    """A site seeded when Knot was the demo sale is brought in line with
+    today's demo: Knot goes back on sale and Pillar is the one sold."""
+
+    artworks = OLD_DEMO
+
+    def test_knot_goes_back_on_sale_with_no_trace_of_the_sale(self):
+        self.refresh()
+        self.assertEqual(self.auctions_of('Knot').count(), 1)
+        auction = self.live_auction_of('Knot')
+        self.assertFalse(auction.bids.exists())
+        self.assertFalse(
+            Order.objects.filter(auction__artwork__title='Knot').exists()
+        )
+
+    def test_pillar_is_sold_and_paid_by_collector_b(self):
+        self.refresh()
+        order = Order.objects.get(
+            auction__artwork__title='Pillar', status=Order.Status.PAID
+        )
+        self.assertEqual(order.buyer.username, 'collector-b')
+
+    def test_running_twice_moves_the_sale_once(self):
+        self.refresh()
+        self.refresh()
+        self.assertEqual(self.auctions_of('Knot').count(), 1)
+        self.assertEqual(
+            Order.objects.filter(auction__artwork__title='Pillar').count(), 1
+        )
+
+    def test_knot_bought_by_a_real_user_is_left_as_it_is(self):
+        buyer = User.objects.create_user(username='assessor', password='x')
+        Order.objects.filter(auction__artwork__title='Knot').update(
+            buyer=buyer
+        )
+        self.refresh()
+        order = Order.objects.get(auction__artwork__title='Knot')
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertTrue(self.live_auction_of('Pillar').is_open())
+
+    def test_pillar_with_a_real_bid_is_left_on_sale(self):
+        bidder = User.objects.create_user(username='assessor', password='x')
+        auction = self.live_auction_of('Pillar')
+        auction.place_bid(bidder, auction.minimum_bid)
+        self.refresh()
+        self.assertTrue(self.live_auction_of('Pillar').bids.exists())
+        order = Order.objects.get(auction__artwork__title='Knot')
+        self.assertEqual(order.status, Order.Status.PAID)
+
+    def test_reports_the_sale_moved(self):
+        self.assertIn('Sale moved: Knot to Pillar', self.refresh())

@@ -106,13 +106,19 @@ class SeedDemoTests(TestCase):
         self.assertEqual(bust.status, Artwork.Status.PENDING)
         self.assertFalse(bust.auctions.exists())
 
-    def test_knot_is_sold_and_paid(self):
+    def test_pillar_is_sold_and_paid(self):
         self.seed()
-        auction = self.auction_of('Knot')
+        auction = self.auction_of('Pillar')
         self.assertEqual(auction.status, Auction.Status.ENDED)
         self.assertEqual(auction.order.status, Order.Status.PAID)
         self.assertEqual(auction.order.buyer.username, 'collector-b')
         self.assertIsNotNone(auction.order.paid_at)
+
+    def test_knot_is_on_sale_without_bids(self):
+        self.seed()
+        auction = self.auction_of('Knot')
+        self.assertEqual(auction.status, Auction.Status.LIVE)
+        self.assertFalse(auction.bids.exists())
 
     def test_heat_awaits_payment_and_offers_a_frame(self):
         self.seed()
