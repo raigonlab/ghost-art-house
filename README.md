@@ -65,6 +65,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Auctions and bidding:** all bids are validated on the server, and artists cannot bid on their own artworks.
 - **Optional framing:** artists can offer framing at a fixed price, with extra production time. Bids are always for the unframed artwork, and the buyer chooses at checkout.
 - **Two layouts:** the home page shows a selection in Drift; the full list of auctions is a Grid.
+- **Search and filters:** the auctions page finds works by words and narrows them by style, colour and mood.
 - **Payment:** the winner pays on the site through the Stripe Payment Element, in test mode.
 - **Purchase page:** after paying, the buyer sees the order and shipping details and a certificate of authenticity section.
 
@@ -77,7 +78,6 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 | PDF certificates | The purchase page already shows the certificate and can be printed from the browser. |
 | Offering an unpaid artwork to the second-highest bidder | The artist can relist the artwork instead. |
 | A "View on a wall" preview, showing the artwork at scale in a room | Would need a drawn room and scale for every size. Possible future improvement, on the artwork page rather than on hover, which phones do not have. |
-| Search and filters ([V6](https://github.com/raigonlab/ghost-art-house/issues/12)) | With a small, curated selection, the list is short enough to browse. Possible future improvement. |
 | Switching between Grid and Drift ([V7](https://github.com/raigonlab/ghost-art-house/issues/13)) | Each layout keeps its own page: Drift on the home page, Grid for the auctions. Set aside to focus on the core flow. |
 | Buy Now ([A9](https://github.com/raigonlab/ghost-art-house/issues/24), [B11](https://github.com/raigonlab/ghost-art-house/issues/35)) | A second way to buy, needing the same locking as bids. Set aside to focus on the core flow. Possible future improvement. |
 | Cancelling an auction in the admin panel ([D2](https://github.com/raigonlab/ghost-art-house/issues/37)) | Deactivating the artist's account already removes their auctions from public view. |
@@ -106,7 +106,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [V3](https://github.com/raigonlab/ghost-art-house/issues/9) | As a visitor, I want to view an artwork's price, bids and time left, so that I can decide whether to bid. | Must have |
 | [V4](https://github.com/raigonlab/ghost-art-house/issues/10) | As a visitor, I want to create an account, so that I can bid or sell. | Must have |
 | [V5](https://github.com/raigonlab/ghost-art-house/issues/11) | As a visitor, I want to view an artist's profile, so that I can learn who made the work. | Should have |
-| [V6](https://github.com/raigonlab/ghost-art-house/issues/12) | As a visitor, I want to search and filter auctions, so that I can find what I like faster. | Should have (out of scope) |
+| [V6](https://github.com/raigonlab/ghost-art-house/issues/12) | As a visitor, I want to search and filter auctions, so that I can find what I like faster. | Should have |
 | [V7](https://github.com/raigonlab/ghost-art-house/issues/13) | As a visitor, I want to switch between two gallery layouts, so that I can explore art my own way. | Must have (out of scope) |
 | [V8](https://github.com/raigonlab/ghost-art-house/issues/14) | As a visitor, I want to view an artwork enlarged, so that I can appreciate its details. | Should have |
 | [V9](https://github.com/raigonlab/ghost-art-house/issues/15) | As a visitor, I want to use the site with a keyboard or screen reader, so that I can take part regardless of ability. | Must have |
@@ -224,6 +224,9 @@ erDiagram
         int year
         image image
         string alt_text
+        string style
+        string colour
+        string mood
         string status
         text rejection_reason
         decimal shipping_price
@@ -289,6 +292,7 @@ erDiagram
 | `image` | Image | Stored on Cloudinary |
 | `room_image` | Image | Optional photo of the artwork in a room, shown on its page and in the home page's story |
 | `alt_text` | CharField | Describes the image for screen readers |
+| `style`, `colour`, `mood` | CharField (choices) | Fixed lists for the auctions' filters; required in the artist's form, blank allowed in the database for older artworks; the curator can correct them |
 | `status` | CharField (choices) | Pending, Approved or Rejected |
 | `rejection_reason` | TextField | Required when rejected |
 | `dispatch_days` | PositiveIntegerField | Days to dispatch the unframed artwork after payment |
@@ -349,6 +353,7 @@ erDiagram
 - **Home page:** one artwork's story from the studio to the wall, then the collection on a dark wall, with How it works on request. Title, artist, price and time left are always visible, never only on hover; the artist's name leads to their portfolio.
 - **The ghost:** a sold artwork stays on the home page as a scatter of particles, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
 - **Auctions in a Grid:** every live auction with its image, current price and calm time left ("4 days left · ends Sun 20:01").
+- **Search and filters:** on the auctions page only, where the results are, so the header stays quiet. Words match the start of a word in the title, artist, medium or description ("rai" finds Rai, never "portrait"). Style, colour and mood come from fixed lists, so every work is described in the same words. The choices stay in the address, so a filtered list can be shared.
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
@@ -365,7 +370,7 @@ erDiagram
 ### For artists
 
 - **Artist profile:** any account can start selling by adding a display name, a bio and a portrait.
-- **Artwork management:** submit, edit and delete artworks, with size, signature, shipping and optional framing. An artwork with bids can no longer change.
+- **Artwork management:** submit, edit and delete artworks, with size, signature, shipping, optional framing, and a style, colour and mood for the filters. An artwork with bids can no longer change.
 - **Auctions:** start an auction for an approved artwork, with a starting price and end time.
 - **Sales:** see the result of each auction and, once paid, the buyer's shipping address.
 
