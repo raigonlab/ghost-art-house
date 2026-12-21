@@ -23,14 +23,17 @@ class ArtworkAdmin(admin.ModelAdmin):
 
     list_display = ('thumbnail', 'title', 'artist', 'status', 'created_at')
     list_display_links = ('thumbnail', 'title')
-    list_filter = ('status',)
+    list_filter = ('status', 'style', 'colour', 'mood')
     search_fields = ('title', 'artist__display_name')
     readonly_fields = ARTIST_FIELDS
     fieldsets = (
         ('Decision', {
-            'fields': ('status', 'rejection_reason'),
+            'fields': (
+                'status', 'rejection_reason', 'style', 'colour', 'mood',
+            ),
             'description': 'A rejection needs a reason, which the artist '
-                           'sees on their list.',
+                           'sees on their list. Correct the style, colour '
+                           'or mood if they do not fit the artwork.',
         }),
         ('Artwork', {'fields': ARTIST_FIELDS}),
     )

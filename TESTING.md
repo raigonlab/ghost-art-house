@@ -461,6 +461,24 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
 | artworks | `test_artwork_page_shows_the_room_image` | The artwork page shows the photo in a room, with alternative text | Room photo |
 | artworks | `test_artwork_page_without_a_room_image_shows_none` | Without a room photo, the page shows no empty picture | Room photo |
+| artworks | `test_artist_chooses_style_colour_and_mood` | The artist's form saves a style, colour and mood | Tags |
+| artworks | `test_each_one_is_required` | A submission without style, colour or mood shows an error | Tags |
+| artworks | `test_a_choice_outside_the_list_is_refused` | A value outside the fixed lists is refused | Tags |
+| artworks | `test_the_lists_read_in_plain_words` | The lists read "Black & white", "Line drawing" and so on | Tags |
+| artworks | `test_curator_can_correct_style_colour_and_mood` | The admin can change the tags and filter by them | Tags |
+| auctions | `test_queryset_searches_title_artist_medium_and_description` | The search looks in the title, artist, medium and description, ignoring case | Search |
+| auctions | `test_search_matches_the_start_of_words` | "rai" finds the artist Rai and not "Blue Portrait"; "port" finds Blue Portrait | Search |
+| auctions | `test_search_by_keyword` | A word from the description finds the work | Search |
+| auctions | `test_empty_search_shows_every_auction` | Spaces alone show every auction | Search |
+| auctions | `test_filter_by_style_colour_or_mood` | Each filter narrows the list on its own | Search |
+| auctions | `test_filters_and_search_combine` | Words and filters combine | Search |
+| auctions | `test_a_value_outside_the_lists_is_ignored` | A made-up filter value in the address shows every auction, not an error | Search |
+| auctions | `test_no_match_says_so_and_offers_to_clear` | No match says so and links to every auction | Search |
+| auctions | `test_filter_form_keeps_the_choices` | The form keeps the words and choices after Show | Search |
+| auctions | `test_search_lives_on_the_auctions_page_only` | The home page has no search; the auctions page has one | Search |
+| home | `test_every_artwork_has_a_style_colour_and_mood` | Every demo artwork has a style, colour and mood; Heron is Line drawing, Black & white, Calm | Demo data |
+| home | `test_existing_artworks_get_their_missing_tags` | Demo artworks created before the tags get them on the next run | Demo data |
+| home | `test_tags_already_chosen_are_kept` | Only blank tags are filled; a changed one is kept | Demo data |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -476,7 +494,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 430 tests, all passing.
+Result: 448 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -1017,6 +1035,22 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | As `collector-a` (site), pay with the test card in Black | Stripe's card fields are dark and readable; the payment goes through | Pending |
 | Tab to the switch with the keyboard | The focus is visible on each word; the screen reader says which is pressed | Pending |
 | Both themes on a phone and on the live site | As above | Pending |
+
+### Search and filters (#12)
+
+Checked on the development server, logged out, after `seed_demo` added the tags to the 22 demo artworks ("added tags to 22 artworks"; run again: "nothing to do").
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ | No search in the header | Pass |
+| Open http://127.0.0.1:8001/auctions/?q=blue | "4 auctions match your search": Tide, Blue Portrait, Violin in Blue, Blue Piano; Clear shown | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/auctions/?mood=calm at 500 px wide | The fields wrap into rows with nothing cut off; "5 auctions match your search" | Pass (headless Chrome) |
+| Choose Style "Line drawing" and select Show | Only Heron | Pending |
+| Search "volcano" | "No live auctions match your search." and a link to every auction | Pending |
+| Use the form with the keyboard only | Each field has a label; focus is visible; Enter submits | Pending |
+| As `rai` (site), edit an artwork without a mood | The form asks for the mood | Pending |
+| As `curator` (admin), filter artworks by colour | The list narrows; the tags can be corrected | Pending |
+| On the live site, after the deploy | The build log reads "added tags to 22 artworks"; the filters find the demo works | Pending |
 
 ## User Story Testing
 

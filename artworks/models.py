@@ -57,6 +57,30 @@ class Artwork(models.Model):
         APPROVED = 'approved', 'Approved'
         REJECTED = 'rejected', 'Rejected'
 
+    # Three fixed lists, so buyers can filter the auctions. Fixed choices,
+    # not free tags: every artwork is described in the same words, and a
+    # filter never misses a work spelt differently
+    class Style(models.TextChoices):
+        ABSTRACT = 'abstract', 'Abstract'
+        FIGURATIVE = 'figurative', 'Figurative'
+        MINIMAL = 'minimal', 'Minimal'
+        EXPRESSIONIST = 'expressionist', 'Expressionist'
+        LINE = 'line', 'Line drawing'
+
+    class Colour(models.TextChoices):
+        MONO = 'mono', 'Black & white'
+        WARM = 'warm', 'Warm'
+        COOL = 'cool', 'Cool'
+        VIVID = 'vivid', 'Vivid'
+        EARTH = 'earth', 'Earth & neutral'
+
+    class Mood(models.TextChoices):
+        CALM = 'calm', 'Calm'
+        JOYFUL = 'joyful', 'Joyful'
+        INTENSE = 'intense', 'Intense'
+        SOMBRE = 'sombre', 'Sombre'
+        CONTEMPLATIVE = 'contemplative', 'Contemplative'
+
     # PROTECT: an artwork always keeps its author
     artist = models.ForeignKey(
         ArtistProfile, on_delete=models.PROTECT, related_name='artworks'
@@ -107,6 +131,17 @@ class Artwork(models.Model):
             'Optional: the artwork on a wall, to show its scale. JPG, PNG '
             f'or WebP, up to {MAX_IMAGE_MB} MB.'
         ),
+    )
+    # Blank in the database, so artworks submitted before these lists
+    # still validate; the artist's form requires all three
+    style = models.CharField(
+        max_length=20, choices=Style.choices, blank=True
+    )
+    colour = models.CharField(
+        max_length=20, choices=Colour.choices, blank=True
+    )
+    mood = models.CharField(
+        max_length=20, choices=Mood.choices, blank=True
     )
     alt_text = models.CharField(
         'Image description',

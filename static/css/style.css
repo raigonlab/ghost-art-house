@@ -1316,3 +1316,50 @@ h2 {
 .page-wall .theme-switch button[aria-pressed="true"] {
     color: var(--wall-ink);
 }
+
+/* Search and filters on the auctions page: one quiet row of fields,
+   labelled in the data voice, that wraps on small screens */
+.auction-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.auction-filter {
+    flex: 1 1 10rem;
+}
+
+.auction-filter-words {
+    flex: 2 1 16rem;
+}
+
+.auction-filter label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.auction-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Clear is a control, so it speaks in the data voice, like Show */
+.auction-filter-actions a {
+    font-family: var(--font-data);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.auction-count {
+    color: var(--muted);
+}
+

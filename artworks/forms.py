@@ -18,6 +18,7 @@ class ArtworkForm(forms.ModelForm):
         fields = (
             'title', 'image', 'alt_text', 'room_image', 'medium', 'year',
             'height_cm', 'width_cm', 'depth_cm', 'signed', 'description',
+            'style', 'colour', 'mood',
             'shipping_price', 'ships_from', 'dispatch_days',
             'framing_price', 'framing_days',
         )
@@ -35,6 +36,13 @@ class ArtworkForm(forms.ModelForm):
         # A checkbox uses Bootstrap's own class:
         # https://getbootstrap.com/docs/5.3/forms/checks-radios/
         self.fields['signed'].widget.attrs['class'] = 'form-check-input'
+        # Optional in the database for older artworks, required for every
+        # new submission or edit, so filters always find the artwork.
+        # A list uses Bootstrap's own class:
+        # https://getbootstrap.com/docs/5.3/forms/select/
+        for name in ('style', 'colour', 'mood'):
+            self.fields[name].required = True
+            self.fields[name].widget.attrs['class'] = 'form-select'
         # Lets the file picker show only the accepted formats
         for name in ('image', 'room_image'):
             self.fields[name].widget.attrs['accept'] = ', '.join(

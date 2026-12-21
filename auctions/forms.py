@@ -6,6 +6,8 @@ from decimal import Decimal
 from django import forms
 from django.utils import timezone
 
+from artworks.models import Artwork
+
 from .models import Auction
 
 # Fixed durations: choosing from a list avoids mistyped or too-short end times
@@ -52,3 +54,49 @@ class BidForm(forms.Form):
     amount = forms.DecimalField(
         max_digits=8, decimal_places=2, min_value=Decimal('1')
     )
+
+
+def any_of(label, choices):
+    """A list of choices that starts with 'Any …', for an optional filter."""
+    return [('', f'Any {label}')] + list(choices)
+
+
+class AuctionFilterForm(forms.Form):
+    """
+    The search and filters on the auctions page. Sent with GET, so a
+    filtered list has its own address that can be shared or bookmarked.
+    The fixed choices refuse any value outside the lists.
+    """
+
+    q = forms.CharField(label='Search', required=False, max_length=100)
+    style = forms.ChoiceField(
+        required=False, choices=any_of('style', Artwork.Style.choices)
+    )
+    colour = forms.ChoiceField(
+        required=False, choices=any_of('colour', Artwork.Colour.choices)
+    )
+    mood = forms.ChoiceField(
+        required=False, choices=any_of('mood', Artwork.Mood.choices)
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['q'].widget.attrs.update({
+            'class': 'form-control', 'type': 'search',
+            'placeholder': 'Title, artist, medium…',
+        })
+        for name in ('style', 'colour', 'mood'):
+            self.fields[name].widget.attrs['class'] = 'form-select'
+
+    def filters(self):
+        """
+        The valid values, with an empty value for anything missing or
+        outside the lists, so a wrong address shows every auction
+        instead of an error.
+        """
+        self.is_valid()
+        values = getattr(self, 'cleaned_data', {})
+        return {
+            name: values.get(name) or ''
+            for name in ('q', 'style', 'colour', 'mood')
+        }

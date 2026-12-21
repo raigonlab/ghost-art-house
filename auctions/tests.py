@@ -303,6 +303,95 @@ class AuctionListTests(TestCase):
         )
 
 
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class AuctionSearchTests(TestCase):
+    """
+    Buyers search the live auctions by keyword and filter them by style,
+    colour and mood. The rule lives in the model's queryset; the view
+    only reads and checks the request.
+    """
+
+    def setUp(self):
+        self.url = reverse('auctions:list')
+        tide = make_artwork(
+            make_artist('marta'), status=Artwork.Status.APPROVED,
+            title='Low Tide', medium='Oil on canvas',
+            style='abstract', colour='cool', mood='calm',
+        )
+        heron = make_artwork(
+            make_artist('rai'), status=Artwork.Status.APPROVED,
+            title='Grey Bird', medium='Ink on paper',
+            description='A heron drawn in quick, broken lines.',
+            style='line', colour='mono', mood='contemplative',
+        )
+        self.tide = make_auction(tide)
+        self.heron = make_auction(heron)
+
+    def titles(self, **query):
+        response = self.client.get(self.url, query)
+        return {a.artwork.title for a in response.context['auctions']}
+
+    def test_queryset_searches_title_artist_medium_and_description(self):
+        live = Auction.objects.live()
+        self.assertEqual(list(live.search('tide')), [self.tide])
+        self.assertEqual(list(live.search('Rai')), [self.heron])
+        self.assertEqual(list(live.search('ink')), [self.heron])
+        self.assertEqual(list(live.search('HERON')), [self.heron])
+
+    def test_search_matches_the_start_of_words(self):
+        # "rai" finds the artist Rai, never the inside of "portrait"
+        make_auction(make_artwork(
+            make_artist('edna'), status=Artwork.Status.APPROVED,
+            title='Blue Portrait',
+        ))
+        self.assertEqual(self.titles(q='rai'), {'Grey Bird'})
+        self.assertEqual(self.titles(q='port'), {'Blue Portrait'})
+
+    def test_search_by_keyword(self):
+        self.assertEqual(self.titles(q='heron'), {'Grey Bird'})
+
+    def test_empty_search_shows_every_auction(self):
+        self.assertEqual(self.titles(q='  '), {'Low Tide', 'Grey Bird'})
+
+    def test_filter_by_style_colour_or_mood(self):
+        self.assertEqual(self.titles(style='line'), {'Grey Bird'})
+        self.assertEqual(self.titles(colour='cool'), {'Low Tide'})
+        self.assertEqual(self.titles(mood='contemplative'), {'Grey Bird'})
+
+    def test_filters_and_search_combine(self):
+        self.assertEqual(self.titles(q='rai', colour='cool'), set())
+        self.assertEqual(
+            self.titles(q='rai', colour='mono', mood='contemplative'),
+            {'Grey Bird'},
+        )
+
+    def test_a_value_outside_the_lists_is_ignored(self):
+        response = self.client.get(self.url, {'style': 'baroque'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['auctions']), 2)
+
+    def test_no_match_says_so_and_offers_to_clear(self):
+        response = self.client.get(self.url, {'q': 'volcano'})
+        self.assertContains(response, 'No live auctions match your search.')
+        self.assertContains(response, f'href="{self.url}"')
+
+    def test_filter_form_keeps_the_choices(self):
+        response = self.client.get(self.url, {'q': 'bird', 'mood': 'calm'})
+        self.assertContains(response, 'value="bird"')
+        self.assertContains(
+            response, '<option value="calm" selected>Calm</option>',
+            html=True,
+        )
+
+    def test_search_lives_on_the_auctions_page_only(self):
+        # The header stays quiet: searching is done where the results are
+        home = self.client.get(reverse('home:index'))
+        self.assertNotContains(home, 'role="search"')
+        auctions = self.client.get(self.url)
+        self.assertContains(auctions, 'role="search"', count=1)
+        self.assertContains(auctions, 'name="q"', count=1)
+
+
 class TimeLeftTests(TestCase):
     """Time left reads as calm text, never a raw date (#8)."""
 

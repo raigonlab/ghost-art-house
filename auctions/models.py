@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -51,6 +51,35 @@ class AuctionQuerySet(models.QuerySet):
             ends_at__gt=timezone.now(),
             artwork__in=Artwork.objects.public(),
         )
+
+    def search(self, words):
+        """
+        Auctions whose artwork matches the words in its title, its
+        artist's name, its medium or its description, ignoring case.
+        Only the start of a word counts, so "rai" finds the artist Rai
+        and never the inside of "portrait". The ORM escapes the words, so
+        a search can never change the query.
+        """
+        words = words.strip()
+        if not words:
+            return self
+        match = Q()
+        for field in ('title', 'artist__display_name', 'medium',
+                      'description'):
+            # At the very start of the text, or after a space
+            match |= Q(**{f'artwork__{field}__istartswith': words})
+            match |= Q(**{f'artwork__{field}__icontains': f' {words}'})
+        return self.filter(match)
+
+    def described_as(self, style='', colour='', mood=''):
+        """
+        Auctions whose artwork has the given style, colour and mood. An
+        empty value means any, so the filters combine freely.
+        """
+        tags = {'style': style, 'colour': colour, 'mood': mood}
+        return self.filter(**{
+            f'artwork__{name}': value for name, value in tags.items() if value
+        })
 
     def with_price_now(self):
         """

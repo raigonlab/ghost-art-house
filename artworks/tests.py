@@ -66,6 +66,9 @@ def valid_details(**changes):
         'dispatch_days': 5,
         'framing_price': '',
         'framing_days': '',
+        'style': 'abstract',
+        'colour': 'cool',
+        'mood': 'calm',
     }
     details.update(changes)
     return details
@@ -532,6 +535,48 @@ class CurationRulesTests(TestCase):
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtworkTagsTests(TestCase):
+    """
+    The artist describes each artwork with a style, a colour and a mood,
+    from fixed lists, so buyers can filter the auctions; the curator can
+    correct them.
+    """
+
+    def setUp(self):
+        make_artist()
+        self.client.login(username='artist', password=PASSWORD)
+
+    def submit(self, **changes):
+        data = valid_details(**changes)
+        data['image'] = make_image()
+        return self.client.post(reverse('artworks:submit'), data)
+
+    def test_artist_chooses_style_colour_and_mood(self):
+        self.submit(style='line', colour='mono', mood='contemplative')
+        artwork = Artwork.objects.get()
+        self.assertEqual(artwork.style, Artwork.Style.LINE)
+        self.assertEqual(artwork.colour, Artwork.Colour.MONO)
+        self.assertEqual(artwork.mood, Artwork.Mood.CONTEMPLATIVE)
+
+    def test_each_one_is_required(self):
+        response = self.submit(style='', colour='', mood='')
+        self.assertFalse(Artwork.objects.exists())
+        for field in ('style', 'colour', 'mood'):
+            self.assertIn(field, response.context['form'].errors)
+
+    def test_a_choice_outside_the_list_is_refused(self):
+        response = self.submit(style='baroque')
+        self.assertFalse(Artwork.objects.exists())
+        self.assertIn('style', response.context['form'].errors)
+
+    def test_the_lists_read_in_plain_words(self):
+        self.assertEqual(Artwork.Style.LINE.label, 'Line drawing')
+        self.assertEqual(Artwork.Colour.MONO.label, 'Black & white')
+        self.assertEqual(Artwork.Colour.EARTH.label, 'Earth & neutral')
+        self.assertEqual(len(Artwork.Mood.choices), 5)
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
 class CurationAdminTests(TestCase):
     """The administrator approves or rejects artworks in the admin panel."""
 
@@ -542,6 +587,11 @@ class CurationAdminTests(TestCase):
         self.change_url = reverse(
             'admin:artworks_artwork_change', args=[self.artwork.pk]
         )
+
+    def test_curator_can_correct_style_colour_and_mood(self):
+        response = self.client.get(self.change_url)
+        for field in ('style', 'colour', 'mood'):
+            self.assertContains(response, f'name="{field}"')
 
     def decide(self, status, reason=''):
         return self.client.post(
