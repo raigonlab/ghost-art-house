@@ -383,11 +383,13 @@ class AuctionSearchTests(TestCase):
             html=True,
         )
 
-    def test_every_page_has_a_search_in_the_header(self):
-        response = self.client.get(reverse('home:index'))
-        self.assertContains(response, 'role="search"')
-        self.assertContains(response, f'action="{self.url}"')
-        self.assertContains(response, 'name="q"')
+    def test_search_lives_on_the_auctions_page_only(self):
+        # The header stays quiet: searching is done where the results are
+        home = self.client.get(reverse('home:index'))
+        self.assertNotContains(home, 'role="search"')
+        auctions = self.client.get(self.url)
+        self.assertContains(auctions, 'role="search"', count=1)
+        self.assertContains(auctions, 'name="q"', count=1)
 
 
 class TimeLeftTests(TestCase):
