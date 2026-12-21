@@ -191,3 +191,31 @@ class SeedDemoTests(TestCase):
         out = self.seed()
         self.assertTrue(Artwork.objects.get(title='Arch').room_image)
         self.assertIn('added 1 room photo', out)
+
+    def test_every_artwork_has_a_style_colour_and_mood(self):
+        self.seed()
+        for artwork in Artwork.objects.all():
+            self.assertTrue(artwork.style, artwork.title)
+            self.assertTrue(artwork.colour, artwork.title)
+            self.assertTrue(artwork.mood, artwork.title)
+        heron = Artwork.objects.get(title='Heron')
+        self.assertEqual(
+            (heron.style, heron.colour, heron.mood), ('line', 'mono', 'calm')
+        )
+
+    def test_existing_artworks_get_their_missing_tags(self):
+        # The live site had its artworks before the tags were in the list
+        self.seed()
+        Artwork.objects.update(style='', colour='', mood='')
+        out = self.seed()
+        self.assertFalse(Artwork.objects.filter(style='').exists())
+        self.assertIn('added tags to 22 artworks', out)
+
+    def test_tags_already_chosen_are_kept(self):
+        self.seed()
+        Artwork.objects.filter(title='Heron').update(style='abstract')
+        Artwork.objects.filter(title='Knot').update(mood='')
+        self.seed()
+        heron = Artwork.objects.get(title='Heron')
+        self.assertEqual(heron.style, 'abstract')
+        self.assertEqual(Artwork.objects.get(title='Knot').mood, 'intense')
