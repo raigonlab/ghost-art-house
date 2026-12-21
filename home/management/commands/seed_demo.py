@@ -277,6 +277,43 @@ ARTWORKS = [
     },
 ]
 
+# Each artwork's style, colour and mood, for the auctions' filters
+TAGS = {
+    'Crossing': ('expressionist', 'mono', 'intense'),
+    'Hook': ('minimal', 'mono', 'calm'),
+    'Cairn': ('abstract', 'mono', 'contemplative'),
+    'Knot': ('abstract', 'mono', 'intense'),
+    'Bust': ('figurative', 'mono', 'sombre'),
+    'Green Eye': ('expressionist', 'vivid', 'sombre'),
+    'Blue Portrait': ('figurative', 'vivid', 'contemplative'),
+    'Violin in Blue': ('figurative', 'cool', 'calm'),
+    'Calla Lilies': ('figurative', 'earth', 'calm'),
+    'Heat': ('abstract', 'warm', 'intense'),
+    'Blue Piano': ('figurative', 'cool', 'joyful'),
+    'Sensation': ('expressionist', 'vivid', 'joyful'),
+    'The Bow': ('expressionist', 'warm', 'intense'),
+    'Tide': ('abstract', 'cool', 'calm'),
+    'Yellow Burst': ('abstract', 'vivid', 'joyful'),
+    'Pillar': ('minimal', 'mono', 'contemplative'),
+    'Standing': ('figurative', 'mono', 'contemplative'),
+    'Ring': ('abstract', 'mono', 'calm'),
+    'Eclipse': ('minimal', 'mono', 'sombre'),
+    'Folded': ('figurative', 'mono', 'sombre'),
+    'Arch': ('figurative', 'mono', 'intense'),
+    'Heron': ('line', 'mono', 'calm'),
+}
+TAG_FIELDS = ('style', 'colour', 'mood')
+
+
+def missing_tags(artwork):
+    """The artwork's blank tags, filled from TAGS; chosen ones are kept."""
+    chosen = dict(zip(TAG_FIELDS, TAGS[artwork.title]))
+    return {
+        field: value for field, value in chosen.items()
+        if not getattr(artwork, field)
+    }
+
+
 # Fields copied as they are from each entry above onto the Artwork
 ARTWORK_FIELDS = [
     'title', 'medium', 'height_cm', 'width_cm', 'depth_cm', 'signed',
@@ -364,7 +401,7 @@ class Command(BaseCommand):
     def add_missing_artworks(self, options):
         """
         The demo already exists: add only what it does not have yet, the
-        artworks and the room photos added to the list later, so they
+        artworks, room photos and tags added to the list later, so they
         reach the live site.
         """
         existing = {
@@ -383,7 +420,11 @@ class Command(BaseCommand):
             and (entry['artist'], entry['title']) in existing
             and not existing[(entry['artist'], entry['title'])].room_image
         ]
-        if not missing and not no_room:
+        untagged = [
+            artwork for artwork in existing.values()
+            if artwork.title in TAGS and missing_tags(artwork)
+        ]
+        if not missing and not no_room and not untagged:
             self.stdout.write('The demo data already exists: nothing to do.')
             return
         images = Path(options['images'])
@@ -404,6 +445,12 @@ class Command(BaseCommand):
             for entry in no_room:
                 artwork = existing[(entry['artist'], entry['title'])]
                 self.add_room_image(artwork, entry, images)
+            for artwork in untagged:
+                # A direct update: save() would send an approved artwork
+                # back to curation, and only blank tags are filled
+                Artwork.objects.filter(pk=artwork.pk).update(
+                    **missing_tags(artwork)
+                )
         # Only what was added is named, e.g. 'added 1 room photo'
         added = []
         if missing:
@@ -411,6 +458,9 @@ class Command(BaseCommand):
         if no_room:
             plural = '' if len(no_room) == 1 else 's'
             added.append(f'{len(no_room)} room photo{plural}')
+        if untagged:
+            plural = '' if len(untagged) == 1 else 's'
+            added.append(f'tags to {len(untagged)} artwork{plural}')
         self.stdout.write(self.style.SUCCESS(
             f'The demo data already exists: added {" and ".join(added)}.'
         ))
@@ -432,6 +482,7 @@ class Command(BaseCommand):
         artwork = Artwork(
             artist=artist,
             **{field: entry[field] for field in ARTWORK_FIELDS},
+            **dict(zip(TAG_FIELDS, TAGS[entry['title']])),
         )
         if entry['state'] != 'pending':
             artwork.approve()
