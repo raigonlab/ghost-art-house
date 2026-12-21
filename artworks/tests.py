@@ -94,16 +94,6 @@ class ArtworkModelTests(TestCase):
         self.assertFalse(self.build(height_cm=100, width_cm=70).is_landscape())
         self.assertFalse(self.build(height_cm=50, width_cm=50).is_landscape())
 
-    def test_wall_size_follows_the_width(self):
-        sizes = {
-            width: self.build(width_cm=width).wall_size()
-            for width in (30, 45, 46, 70, 71, 90, 91, 150)
-        }
-        self.assertEqual(sizes, {
-            30: 's', 45: 's', 46: 'm', 70: 'm',
-            71: 'l', 90: 'l', 91: 'xl', 150: 'xl',
-        })
-
     def test_new_artwork_waits_for_review(self):
         artwork = self.build()
         artwork.save()

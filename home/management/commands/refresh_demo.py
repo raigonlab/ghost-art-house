@@ -12,6 +12,9 @@ Only the demo artworks change, and only through the models' own rules:
 4. Hook is always left waiting for collector-a's payment, with a fresh
    48 hours, so the assessor can try the "Pay now" notice and checkout.
    If a real user has bid on it, its auction is only extended.
+5. A site seeded when Knot was the demo sale moves the sale to Pillar
+   once: Knot's demo sale is removed and both are put in their demo
+   state. Never if a real user bought Knot or bid on Pillar.
 Paid sales, payments still within their deadline, pending artworks and
 other users' auctions are left as they are.
 
@@ -24,7 +27,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from artworks.models import Artwork
-from auctions.models import Auction
+from auctions.models import Auction, Bid
 from checkout.models import Order
 from home.management.commands.seed_demo import (
     ARTISTS, ARTWORKS, COLLECTORS, MARKER_USERNAME,
@@ -35,6 +38,11 @@ User = get_user_model()
 
 # The demo artwork kept waiting for collector-a's payment
 PAY_NOW_TITLE = 'Hook'
+
+# The demo sale was Knot until 21 Dec 2026, then Pillar, so Knot, a
+# favourite, hangs as itself and not as a ghost
+OLD_SALE_TITLE = 'Knot'
+SALE_TITLE = 'Pillar'
 
 
 class Command(BaseCommand):
@@ -50,8 +58,8 @@ class Command(BaseCommand):
             artist__user__username__in=ARTISTS
         )
         report = {
-            'Extended': [], 'Relisted': [], 'Waiting for payment': [],
-            'Left as they are': [],
+            'Sale moved': [], 'Extended': [], 'Relisted': [],
+            'Waiting for payment': [], 'Left as they are': [],
         }
 
         # All or nothing: an error halfway leaves the database untouched
@@ -62,6 +70,12 @@ class Command(BaseCommand):
             Order.objects.filter(
                 auction__artwork__in=demo
             ).expire_overdue()
+
+            # 5. Done before the loop, which then relists both artworks
+            if self.move_old_sale(demo, collectors):
+                report['Sale moved'].append(
+                    f'{OLD_SALE_TITLE} to {SALE_TITLE}'
+                )
 
             for entry in ARTWORKS:
                 artwork = demo.get(
@@ -127,3 +141,37 @@ class Command(BaseCommand):
             seed.set_state(artwork, pay_now, collectors)
             return 'Waiting for payment'
         return 'Left as they are'
+
+    def move_old_sale(self, demo, collectors):
+        """
+        Remove Knot's demo sale and stop Pillar's demo auction, so the
+        loop puts Knot back on sale and sells Pillar. Only demo data is
+        removed: nothing happens if a real user bought Knot or bid on
+        Pillar, or if the sale has already moved. Says whether it moved.
+        """
+        old_order = Order.objects.filter(
+            auction__artwork__in=demo,
+            auction__artwork__title=OLD_SALE_TITLE,
+            status=Order.Status.PAID,
+            buyer=collectors[1],
+        ).first()
+        if old_order is None:
+            return False
+        pillar = demo.get(title=SALE_TITLE)
+        if pillar.auctions.filter(order__isnull=False).exists():
+            return False
+        if Bid.objects.filter(auction__artwork=pillar).exclude(
+            bidder__in=collectors
+        ).exists():
+            return False
+        old_auction = old_order.auction
+        if old_auction.bids.exclude(bidder__in=collectors).exists():
+            return False
+        # Order, then bids, then auction: each protects the next one
+        old_order.delete()
+        old_auction.bids.all().delete()
+        old_auction.delete()
+        pillar.auctions.filter(status=Auction.Status.LIVE).update(
+            status=Auction.Status.CANCELLED
+        )
+        return True

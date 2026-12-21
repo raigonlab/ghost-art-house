@@ -45,16 +45,17 @@ Buyers bid; when the auction ends, the winner pays with Stripe and unlocks the p
 
 ### Design concept
 
-Extremely simple, clean and almost empty: the art is the interface. The home page opens on a hero wall (decided 18 Dec): up to eight artworks on sale hung to scale on a plaster wall, one sentence as the `<h1>`, then How it works and the Drift.
+Extremely simple, clean and almost empty: the art is the interface. The home page opens on a story (option C, decided 18 Dec): made, finished, on your wall, in three full-screen steps with fixed photos made with ChatGPT (the artist at work, the hand with the brush, a large work in a bright room), the first sentence as the `<h1>`, and the bar naming the real work that ends first; then the collection on a dark wall (decided 18 Dec): a title and a count, How it works folded in a `<details>`, and the Drift, lit by one shaft of light that crosses the room with the scroll, under a fine grain.
 
-- **Drift** on the home page (up to 24 artworks, a pattern of eight places that repeats as the wall grows; landscape works take a wider place); **Grid** on the full auction list. No switch between them (cut on 10 Dec to protect the core flow).
+- **Drift** on the home page (up to 24 artworks in thin half-transparent frames, four places that alternate left and right, never three in a row; the newest sold work hangs third; landscape works take a wider place); **Grid** on the full auction list. No switch between them (cut on 10 Dec to protect the core flow).
 - **Grid:** evenly spaced. **Drift:** a still composition in different sizes on an invisible grid, like paintings on a wall; never randomised or moving.
-- **The ghost:** in the gallery, a sold artwork becomes a blurred, veiled trace of itself with its caption (title, "Sold" and final price); decided 18 Dec, replacing the empty outline. The clear image stays on the artwork page.
+- **The ghost:** in the gallery, a sold artwork becomes a scatter of particles drawn from its image by an SVG filter, with its caption (title, "Sold" and final price); decided 18 Dec, replacing the blur, which had replaced the empty outline. Written from scratch, not taken from RaigonOS.
+- **One left edge:** the logo, the story's words and the collection's title share one left edge; only the artworks gather towards the centre. The clear image stays on the artwork page.
 - Ethereal in the gallery, clean on the artwork page, rigorous in bidding and checkout.
-- Neutral interface: colour comes from the art.
+- Neutral interface: colour comes from the art. Two themes, Black (default) and White, for the whole site (decided 18 Dec): chosen in the footer for now, kept in a cookie, drawn by the server; in White, frames are dark grey, never white. A dynamic theme (the work's colour at the edges) is kept for the artwork page only, later.
 - **Two type voices, a rule for every page (18 Dec):** the content (titles, names, descriptions) in Geist; the data (prices, times, statuses, menu, labels, buttons) in Geist Mono, small and upper case. Captions keep to two lines: *Title* by Artist, then "€950 · 3 days left".
 - The footer is quiet ("Ghost Art House · year"); the Stripe test card is shown only on the payment page, and only while the keys are test keys.
-- How it works (18 Dec): made, finished, on your wall, told with the live artwork with a room photo that ends first. Scroll-linked fade only with JavaScript and without reduced motion; otherwise a still triptych.
+- The story uses the live artwork with a room photo that ends first. The steps dissolve with the scroll only with JavaScript and without reduced motion; otherwise they stand one under the other. Refine from here.
 - On mobile, Drift becomes one column with slight offsets.
 - Title, current price and time left are always visible, never only on hover.
 - Time left reads as calm text ("4 days left · ends Sun 20:01") on the artwork page; captions show only "4 days left". No live countdown (cut on 10 Dec): the artwork page states the end time.

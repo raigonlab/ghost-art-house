@@ -8,4 +8,5 @@ app_name = 'home'
 
 urlpatterns = [
     path('', views.index, name='index'),
+    path('theme/', views.set_theme, name='theme'),
 ]

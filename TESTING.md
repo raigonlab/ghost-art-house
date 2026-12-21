@@ -360,7 +360,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
 | home | `test_twenty_two_artworks_with_images_and_alt_text` | Twenty-two artworks, each with an image and alternative text | Demo data |
 | home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
-| home | `test_knot_is_sold_and_paid` | Knot's auction has ended and its order is paid by `collector-b` | Demo data |
+| home | `test_pillar_is_sold_and_paid` | Pillar's auction has ended and its order is paid by `collector-b` | Demo data |
+| home | `test_knot_is_on_sale_without_bids` | Knot is live, with no bids | Demo data |
 | home | `test_heat_awaits_payment_and_offers_a_frame` | Heat awaits payment from `collector-a`, with a frame on offer | Demo data |
 | home | `test_three_live_auctions_have_bids_from_collectors` | Crossing, Green Eye and Violin in Blue are live, led by a collector's bid | Demo data |
 | home | `test_cairn_ends_within_a_day` | Cairn is live and ends within 24 hours | Demo data |
@@ -400,6 +401,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_unpaid_win_past_its_deadline_is_relisted_with_bids` | A win left unpaid past 48 hours lapses, and the artwork is relisted with bids | Demo refresh |
 | home | `test_unpaid_win_within_its_deadline_is_kept` | A payment still within its deadline is left as it is | Demo refresh |
 | home | `test_paid_sale_is_left_as_it_is` | A paid sale is never changed | Demo refresh |
+| home | `test_knot_goes_back_on_sale_with_no_trace_of_the_sale` | On a site seeded with Knot sold, Knot's demo sale is removed and Knot is live again, with no bids | Demo sale move |
+| home | `test_pillar_is_sold_and_paid_by_collector_b` | Pillar becomes the demo sale, paid by `collector-b` | Demo sale move |
+| home | `test_running_twice_moves_the_sale_once` | Running it twice moves the sale only once | Demo sale move |
+| home | `test_knot_bought_by_a_real_user_is_left_as_it_is` | If a real user bought Knot, nothing moves | Demo sale move |
+| home | `test_pillar_with_a_real_bid_is_left_on_sale` | If a real user bid on Pillar, nothing moves | Demo sale move |
+| home | `test_reports_the_sale_moved` | The command says "Sale moved: Knot to Pillar" | Demo sale move |
 | home | `test_pending_artwork_gets_no_auction` | A pending artwork gets no auction | Demo refresh |
 | home | `test_other_artists_auctions_are_left_as_they_are` | Other users' auctions are never changed | Demo refresh |
 | home | `test_running_twice_relists_only_once` | Running it twice relists an artwork only once | Demo refresh |
@@ -421,21 +428,39 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_landscape_artwork_takes_a_wider_place` | Only the landscape artwork gets the wider place on the wall | Design |
 | home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
 | home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
-| artworks | `test_wall_size_follows_the_width` | The width gives the size on the hero wall: up to 45 cm small, 70 medium, 90 large, then extra large | Hero |
+| home | `test_bar_names_the_work_that_ends_first` | The story's bar names the work on sale that ends first, as "Ending first:" | Story |
+| home | `test_three_steps_each_with_its_picture` | Three steps, each with its fixed photo: the artist in the studio, the hand with the brush, and a large work in a bright room | Story |
+| home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
+| home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original art, sold at auction." | Story |
+| home | `test_ways_in_are_always_there` | "Explore the works", "How it works" and the artists' link are always there | Story |
+| home | `test_story_is_told_even_with_nothing_on_sale` | With nothing on sale, the three steps still show, without "Ending first:" | Story |
+| home | `test_header_lies_over_the_story_only_on_the_home_page` | The menu lies over the story on the home page only | Story |
+| home | `test_header_lies_over_the_story_with_nothing_on_sale` | The menu lies over the story even with nothing on sale | Story |
+| home | `test_how_it_works_gives_the_facts` | How it works gives the 48 hours to pay and "No buyer's fee" | Story |
+| home | `test_artworks_on_sale_stay_on_the_drift` | Artworks on sale also stay on the Drift | Story |
+| home | `test_only_the_home_page_hangs_the_dark_wall` | The dark wall is on the home page only | Dark wall |
+| home | `test_collection_has_a_title_and_counts_the_works_on_auction` | "The collection", with the number of works on auction now (sold works not counted) | Dark wall |
+| home | `test_one_work_on_auction_reads_in_the_singular` | One work reads "1 work on auction now" | Dark wall |
+| home | `test_how_it_works_opens_on_request` | How it works is folded in a `details` element under the title | Dark wall |
+| home | `test_a_sold_work_shows_as_particles` | With a sold work, the page carries the particles filter | Dark wall |
+| home | `test_without_a_sale_there_are_no_particles` | Without a sale, the filter is left out | Dark wall |
+| home | `test_the_newest_sold_work_hangs_third` | The newest sold work hangs third on the wall | Dark wall |
+| home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
+| home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |
+| home | `test_story_links_the_artist_to_their_portfolio` | The story's caption links the artist too | Artist link |
+| home | `test_site_opens_in_black` | Every page opens in Black, with Bootstrap's dark mode | Theme |
+| home | `test_chosen_theme_is_remembered` | A visitor who chose White sees White | Theme |
+| home | `test_unknown_theme_in_the_cookie_falls_back_to_black` | An unknown value in the cookie gives Black | Theme |
+| home | `test_choosing_a_theme_keeps_it_and_returns_to_the_page` | Choosing a theme keeps it in a cookie and returns to the same page | Theme |
+| home | `test_theme_changes_only_by_post` | The theme cannot be changed by a link (GET is refused) | Theme |
+| home | `test_unknown_choice_changes_nothing` | An unknown theme sets no cookie | Theme |
+| home | `test_never_returns_to_another_site` | A way back to another site is not followed | Theme |
+| home | `test_switch_marks_the_theme_in_use` | The switch marks the theme in use as pressed | Theme |
 | artworks | `test_room_image_is_optional` | An artwork is valid without a photo in a room | Room photo |
 | artworks | `test_room_image_is_saved_with_the_artwork` | The artist can add a photo in a room | Room photo |
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
 | artworks | `test_artwork_page_shows_the_room_image` | The artwork page shows the photo in a room, with alternative text | Room photo |
 | artworks | `test_artwork_page_without_a_room_image_shows_none` | Without a room photo, the page shows no empty picture | Room photo |
-| home | `test_headline_and_ways_in` | The hero has its sentence, "Explore the works", "How it works" and the artists' link | Hero |
-| home | `test_wall_takes_turns_between_artists` | The wall takes turns between artists, so no artist fills it | Hero |
-| home | `test_wall_shows_only_artworks_on_sale` | Only artworks on sale hang on the wall | Hero |
-| home | `test_wall_artworks_are_not_repeated_on_the_drift` | An artwork on the wall is not repeated on the Drift below | Hero |
-| home | `test_artworks_hang_to_scale` | Each artwork hangs at its size class, so a large canvas hangs larger than a small print | Hero |
-| home | `test_no_wall_without_artworks_on_sale` | With nothing on sale, there is no empty wall | Hero |
-| home | `test_three_steps_are_always_told` | How it works always tells its three steps and says there is no buyer's fee | Hero |
-| home | `test_story_uses_the_first_to_end_with_a_room_photo` | The story uses the artwork on sale with a room photo whose auction ends first | Hero |
-| home | `test_without_a_room_photo_the_steps_have_no_pictures` | Without such an artwork, the steps are told in words only | Hero |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -451,7 +476,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 405 tests, all passing.
+Result: 430 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -842,6 +867,17 @@ Command run on the development database, after Cairn's auction had ended without
 | Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pass on the live site: "Hook. Pay by Sun 20 Dec, 06:55 UTC." |
 | As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Not run on purpose: Hook is kept for the assessor; the same payment flow passed with Heat (see "Payment on the live site") |
 
+Moving the demo sale from Knot to Pillar (21 Dec 2026), on the development database, which still had Knot sold: `.venv/bin/python manage.py refresh_demo`, run twice. Logged out for the page check.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Run `refresh_demo` | "Sale moved: Knot to Pillar"; Knot and Pillar listed as relisted | Pass |
+| Run `refresh_demo` again | "Sale moved: none"; Pillar left as it is, Knot extended | Pass |
+| Logged out, open http://127.0.0.1:8001/ | Pillar hangs third as a ghost, "Sold · €208"; Knot hangs as itself | Pass |
+| After the deploy, read Render's build log | "Sale moved: Knot to Pillar" | Pending |
+| Logged out, open https://ghost-art-house.onrender.com/ | Pillar is the ghost; Knot is on sale | Pass: the ghosts are Pillar "Sold · €208" and Heat "Sold · €780"; Knot hangs as itself |
+| As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pending |
+
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 
 ### Payment on the live site
@@ -933,20 +969,54 @@ A design review with the type set in two voices (Geist and Geist Mono), two-line
 | The ghost of a sold artwork | Knot shows as a blurred, veiled trace of itself, with "SOLD · €260" readable under it | Pass on the development server |
 | As `collector-a`, open Hook's checkout and go to step 2 | "Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC." above the card fields | Pending |
 
-### Hero wall, room photos and How it works
+### The story that opens the home page
 
-Checked on the development server in a 1440 px wide browser (headless Chrome screenshots).
+The home page opens on one artwork's story in three full-screen steps, replacing the hero wall. Checked on the development server in a 1440 px wide browser (headless Chrome screenshots of the opening, and of the page without JavaScript).
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open http://127.0.0.1:8001/ as a visitor | A plaster wall with up to eight artworks on sale, hung to scale on one centre line, taking turns between Rai and Edna, each with a museum label | Pass on the development server |
-| Click "Explore the works" | The page moves to the rest of the artworks | Pending |
-| Click "How it works" | The page moves to the three steps | Pending |
-| Scroll to How it works without JavaScript | Three pictures side by side: Ring up close, Ring whole, Ring in a room, with the three steps and "Shown: Ring by Rai" | Pass on the development server |
-| Scroll through How it works with JavaScript, on a wide screen | One picture beside the steps, which fades from close-up to whole to the room as each step reaches the middle | Pending |
-| The same with reduced motion turned on in the system | The three pictures stay side by side; nothing fades | Pending |
+| Open http://127.0.0.1:8001/ as a visitor | Ring's grain fills the screen, with "01 · Made", the sentence and the menu in white, and a dark band with "Explore the works", "How it works", "Ring by Rai · €260 · 3 days left" and "Artists: sell your work" | Pass on the development server |
+| Scroll slowly through the story | The close-up dissolves into the whole work on a plaster wall, then into the room; it stops when the scrolling stops | Pass on the development server, after the fix below |
+| Sentences while the pictures dissolve | One sentence at a time: the old one fades out before the new one fades in | Pass on the development server (it failed first: two sentences overlapped mid-fade) |
+| The same with reduced motion turned on in the system | The three steps stand one under the other; nothing fades | Pending |
+| The page without JavaScript | The three steps stand one under the other | Pass on the development server |
+| The first screen at a glance | A smaller sentence, a plain line saying what the site is, and the logo, sentence and links on one left edge | Pass on the development server (it failed first: the sentence was too large to read at once and started left of the logo) |
+| Click "Explore the works" and "How it works" | The page moves to the artworks, and to the three facts | Pending |
+| As `collector-a` (site), open the home page | The payment notice shows at the top and the menu is not laid over it | Pending |
 | As `rai` (site), open Arch's page | "Photo in a room" shows Arch on a wall, under the main image | Pending |
-| The same on the live site and a phone | As above; on a phone the steps stack in one column | Pending |
+| The same on the live site and a phone | As above, full screen on the phone | Pending |
+
+### The collection on a dark wall
+
+After the story, the home page hangs the collection on a dark wall with a moving light. Checked on the development server in a 1440 px wide browser (headless Chrome screenshot of the page with the story's steps made short).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ as a visitor and scroll past the story | A dark graphite wall; "The collection", "18 works on auction now" and a folded "How it works"; the works in thin pale frames, never three in a row | Pass on the development server |
+| Look at the third work | The newest sold work, as a scatter of light particles, with "Sold · €260" | Pass on the development server |
+| Scroll slowly to the end | A broad shaft of light crosses the wall from left to right, eases behind the scroll and stops when the scrolling stops; no bands in the light | Pending |
+| The same with reduced motion turned on in the system | The light stays still | Pending |
+| Click "How it works" in the story's bar | The page moves to the collection and the facts open | Pending |
+| Click an artist's name under a work | The artist's portfolio opens | Pending |
+| Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
+| Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
+| The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room, each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
+| The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
+
+### Black and White themes
+
+Checked on the development server in a 1440 px wide browser (headless Chrome screenshots in Black of the artwork page and the log-in page).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/accounts/login/ as a visitor | Black: dark ground, light text, a light "Log in" button, dark fields; "Black / White" in the footer with Black underlined | Pass on the development server |
+| Open Ring's page, http://127.0.0.1:8001/artworks/25/ | Black: the details, lines and "Log in to bid" button readable on the dark ground | Pass on the development server |
+| Click "White" in the footer | The same page returns in White, with White underlined | Pending |
+| Close the browser, open the site again | It opens in the theme last chosen | Pending |
+| As a visitor, open the home page in White and scroll past the story | A pale wall, dark grey frames, dark particles for the sold work, a warm light | Pending |
+| As `collector-a` (site), pay with the test card in Black | Stripe's card fields are dark and readable; the payment goes through | Pending |
+| Tab to the switch with the keyboard | The focus is visible on each word; the screen reader says which is pressed | Pending |
+| Both themes on a phone and on the live site | As above | Pending |
 
 ## User Story Testing
 
@@ -1001,3 +1071,5 @@ Bugs found while testing are recorded here, with their cause and fix.
 | `seed_demo` stopped at the first artwork with "File extension is not allowed" | The image was uploaded first and checked afterwards, and Cloudinary stores the file under a name without its extension. The tests keep files in memory, where the name keeps its extension, so only the real service showed it | The artwork is now checked while the image still has its local name, and uploaded only when it passes |
 | After the ghost was added, the home page showed the oldest artworks first | Django drops the model's default ordering from queries that aggregate, and `with_sold_price()` uses `Max` | The home view gives the order again with `order_by('-created_at')`; caught by the existing test for the eight newest artworks |
 | `seed_demo` stopped with "File extension is not allowed" when adding a room photo to an existing artwork | Saving the room photo checked the whole artwork again, and the main image, already on Cloudinary, has no extension in its stored name | The check leaves out the stored image (`full_clean(exclude=['image'])`); the room photo itself is still checked before upload |
+| Two sentences overlapped while the story's pictures dissolved | Each sentence sat inside its picture's panel, so it faded with the picture and showed through the next one | The script fades the sentences on their own: one fades out before the next fades in, while the pictures still cross-fade |
+| In Black, "Explore the works" in the story was light text on a light button | The button took its text colour from the theme's ink, which turns light in Black | The button over the story keeps dark text in both themes; found on a screenshot of the development server |

@@ -3,6 +3,14 @@
     --background: #f7f7f7;
     --ink: #111111;
     --muted: #555555;
+    /* Lines, quiet surfaces and the two status colours, so that every
+       colour changes with the theme */
+    --line: #dddddd;
+    --line-strong: #cccccc;
+    --surface: #ffffff;
+    --surface-soft: #f0f0f0;
+    --danger: #a4161a;
+    --success: #1b5e20;
     /* Two voices, one rule for the whole site: the content (titles,
        names, descriptions) speaks in Geist; the data (prices, times,
        statuses, menu, labels, buttons) in Geist Mono, small and upper
@@ -25,9 +33,49 @@
     --bs-border-radius-lg: 0;
 }
 
+/* Black, the default theme: the same roles on a near-black ground. Ink
+   on the background is 16:1 and the muted grey 7:1 (WCAG AA asks 4.5:1).
+   Bootstrap's own dark mode (data-bs-theme="dark") colours its fields,
+   tables and menus to match:
+   https://getbootstrap.com/docs/5.3/customize/color-modes/ */
+[data-theme="black"] {
+    --background: #0b0c0d;
+    --ink: #e8e8e6;
+    --muted: #9a9a96;
+    --line: #2c2d2e;
+    --line-strong: #3a3b3c;
+    --surface: #151617;
+    --surface-soft: #1a1b1c;
+    --danger: #ff8a80;
+    --success: #81c784;
+    --bs-body-bg: var(--background);
+    --bs-body-color: var(--ink);
+    --bs-link-color-rgb: 232, 232, 230;
+    --bs-link-hover-color-rgb: 232, 232, 230;
+}
+
+/* The main button keeps the ink colour, so on the dark ground it turns
+   light: the strongest contrast on the page, whatever the theme */
+[data-theme="black"] .btn-dark {
+    --bs-btn-color: var(--background);
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-color: var(--background);
+    --bs-btn-hover-bg: #ffffff;
+    --bs-btn-hover-border-color: #ffffff;
+    --bs-btn-active-color: var(--background);
+    --bs-btn-active-bg: #ffffff;
+    --bs-btn-disabled-color: var(--background);
+    --bs-btn-disabled-bg: var(--muted);
+    --bs-btn-disabled-border-color: var(--muted);
+}
+
 /* Page */
 body {
     margin: 0;
+    /* The home page's story reaches the window's edges: clip the
+       scrollbar's few pixels. clip, not hidden, so sticky still works */
+    overflow-x: clip;
     background-color: var(--background);
     color: var(--ink);
     font-family: var(--font-text);
@@ -165,7 +213,7 @@ h2 {
 
 .form-error {
     margin: 0.25rem 0 0;
-    color: #a4161a;
+    color: var(--danger);
 }
 
 /* Space between menu links */
@@ -207,7 +255,7 @@ h2 {
     width: 100%;
     aspect-ratio: 1;
     object-fit: contain;
-    background-color: #ececec;
+    background-color: var(--surface-soft);
 }
 
 .my-artwork-title {
@@ -217,7 +265,7 @@ h2 {
 
 .my-artwork-meta {
     margin: 0 0 0.5rem;
-    color: #555555;
+    color: var(--muted);
 }
 
 /* Status label: a word in a thin outline; colour only reinforces it */
@@ -229,11 +277,11 @@ h2 {
 }
 
 .status-approved {
-    color: #1b5e20;
+    color: var(--success);
 }
 
 .status-rejected {
-    color: #a4161a;
+    color: var(--danger);
 }
 
 .rejection-reason {
@@ -261,7 +309,7 @@ h2 {
 }
 
 .current-image figcaption {
-    color: #555555;
+    color: var(--muted);
     font-size: 0.875rem;
 }
 
@@ -309,7 +357,7 @@ h2 {
 .artwork-enlarge-label {
     display: block;
     margin-top: 0.5rem;
-    color: #555555;
+    color: var(--muted);
     text-align: left;
 }
 
@@ -320,7 +368,7 @@ h2 {
 
 .artwork-artist {
     margin: 0.25rem 0 1.5rem;
-    color: #555555;
+    color: var(--muted);
 }
 
 .artwork-facts {
@@ -331,11 +379,11 @@ h2 {
 
 .artwork-facts li {
     padding: 0.5rem 0;
-    border-bottom: 1px solid #dddddd;
+    border-bottom: 1px solid var(--line);
 }
 
 .artwork-more {
-    border-bottom: 1px solid #dddddd;
+    border-bottom: 1px solid var(--line);
 }
 
 .artwork-more summary {
@@ -439,135 +487,6 @@ h2 {
     text-decoration: underline;
 }
 
-/* Hero: a wall in a room. A soft light from above and a fine plaster
-   grain (an SVG noise, drawn by the browser, no image to download), so
-   the page is calm but not clinical. SVG noise:
-   https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feTurbulence */
-.hero {
-    --unit: 1.1rem;
-    margin: -1rem 0 4rem;
-    padding: 3.5rem 1.25rem 4rem;
-    background-color: #ebe9e4;
-    background-image:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 65%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    text-align: center;
-}
-
-.hero-label,
-.hero-artists {
-    color: var(--muted);
-    font-family: var(--font-data);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.hero h1 {
-    max-width: 30ch;
-    margin: 0.75rem auto 1.5rem;
-    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-}
-
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 0.75rem;
-}
-
-.hero-link {
-    font-family: var(--font-data);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-/* The wall: every artwork on one centre line, as in a gallery, at its
-   size class, so a 100 cm canvas hangs larger than a 42 cm print */
-.wall {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 3rem 2.5rem;
-    margin: 3.5rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.wall-piece {
-    display: flex;
-    justify-content: center;
-    min-width: 8.5rem;
-}
-
-.wall-piece a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    color: var(--ink);
-    text-decoration: none;
-}
-
-.wall-piece img {
-    display: block;
-    height: auto;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 10px 22px rgba(0, 0, 0, 0.14);
-}
-
-.wall-s img { width: calc(var(--unit) * 4.5); }
-.wall-m img { width: calc(var(--unit) * 7); }
-.wall-l img { width: calc(var(--unit) * 9); }
-.wall-xl img { width: calc(var(--unit) * 11); }
-
-/* The museum label under each artwork */
-.wall-label {
-    display: block;
-    margin-top: 0.875rem;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-}
-
-.wall-line,
-.wall-data {
-    display: block;
-}
-
-.wall-line {
-    color: var(--muted);
-}
-
-.wall-title {
-    color: var(--ink);
-    font-weight: 500;
-}
-
-.wall-data {
-    margin-top: 0.125rem;
-    color: var(--muted);
-    font-family: var(--font-data);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-}
-
-.wall-piece a:hover .wall-title,
-.wall-piece a:focus-visible .wall-title {
-    text-decoration: underline;
-}
-
-@media (min-width: 768px) {
-    .hero {
-        --unit: 1.4rem;
-        padding: 5rem 2.5rem 5.5rem;
-    }
-}
-
 /* Drift on small screens: one column, gently offset left and right */
 .drift {
     display: grid;
@@ -585,13 +504,26 @@ h2 {
     margin-left: 15%;
 }
 
-.drift-item a {
+.drift-picture {
     display: block;
+}
+
+.drift-item a {
     color: var(--ink);
     text-decoration: none;
 }
 
-/* Each artwork keeps its own proportions, never cropped */
+/* The artist's name is a link inside a sentence: a thin underline tells
+   it apart without relying on colour (WCAG 1.4.1) */
+.drift-artist a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+/* Each artwork keeps its own proportions, never cropped, in a thin
+   frame: a pale, half-transparent border and a soft shadow on the wall */
 .drift-item img {
     display: block;
     width: 100%;
@@ -599,39 +531,44 @@ h2 {
     max-height: 75vh;
     object-fit: contain;
     object-position: left top;
+    padding: 1.5%;
+    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
-/* The ghost: a sold artwork stays as a blurred, veiled trace of itself,
-   like a painting seen through mist. The frame clips the blur's edges,
-   and the veil keeps the caption, not the image, as what is read */
+/* The ghost: a sold artwork stays on the wall as a scatter of light
+   particles, denser where the work is dark. The filter is drawn in the
+   home page's template; with no frame, the dots float on the wall */
 .drift-ghost {
     display: block;
-    position: relative;
-    overflow: hidden;
 }
 
-.drift-ghost img {
-    filter: blur(14px) grayscale(0.4);
-    opacity: 0.6;
-    transform: scale(1.1);
-}
-
-.drift-ghost::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: rgba(247, 247, 247, 0.45);
+.drift .drift-ghost img {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    filter: url("#particles");
 }
 
 /* Caption in two lines: the title with its artist, then the data */
 .drift-caption {
     display: block;
-    margin-top: 0.625rem;
+    margin-top: 0.75rem;
 }
 
 .drift-line,
 .drift-data {
     display: block;
+    white-space: nowrap;
+}
+
+.drift-title,
+.drift-line {
+    font-size: 0.875rem;
+}
+
+.drift .drift-data {
+    font-size: 0.6875rem;
 }
 
 .drift-title {
@@ -647,78 +584,59 @@ h2 {
     margin-top: 0.125rem;
 }
 
-.drift-item a:hover .drift-title,
-.drift-item a:focus-visible .drift-title {
+.drift-title:hover,
+.drift-title:focus-visible,
+.drift-picture:hover + .drift-caption .drift-title {
     text-decoration: underline;
 }
 
-/* Drift on wider screens: a pattern of eight places on a twelve-column
-   wall, with different sizes and heights, like paintings hung by hand.
-   It repeats every eight artworks; each place fixes only its columns,
-   and the rows follow, so the wall grows with the show and never
-   shuffles */
+/* The wall on wider screens: a pattern of four places on a twelve-column
+   wall, gathered towards the centre with wide air between the works,
+   like paintings hung by hand. The places alternate left and right, so
+   a row never holds three works: each smaller starting column forces a
+   new row. The rows follow the works, so the wall grows with the show
+   and never shuffles */
 @media (min-width: 768px) {
     .drift {
         grid-template-columns: repeat(12, 1fr);
-        column-gap: 1.5rem;
-        row-gap: 3rem;
+        column-gap: 3rem;
+        row-gap: 8rem;
         align-items: start;
+        padding: 5rem 7vw 0;
     }
 
     .drift-item:nth-child(odd),
     .drift-item:nth-child(even) {
+        width: 80%;
+        max-width: 10.5rem;
         margin: 0;
     }
 
-    .drift-item:nth-child(8n + 1) {
-        grid-column: 1 / span 3;
-        margin-top: 5rem;
+    .drift-item:nth-child(4n + 1) {
+        grid-column: 2 / span 2;
     }
 
-    .drift-item:nth-child(8n + 2) {
-        grid-column: 5 / span 4;
-        grid-row: span 2;
+    .drift-item:nth-child(4n + 2) {
+        grid-column: 8 / span 2;
+        margin-top: 6rem;
     }
 
-    .drift-item:nth-child(8n + 3) {
-        grid-column: 10 / span 3;
+    .drift-item:nth-child(4n + 3) {
+        grid-column: 4 / span 2;
         margin-top: 1rem;
     }
 
-    .drift-item:nth-child(8n + 4) {
-        grid-column: 2 / span 3;
-        margin-top: 2rem;
-    }
-
-    .drift-item:nth-child(8n + 5) {
+    .drift-item:nth-child(4n) {
         grid-column: 10 / span 2;
-        margin-top: 3rem;
+        margin-top: 7rem;
     }
 
-    .drift-item:nth-child(8n + 6) {
-        grid-column: 1 / span 3;
-        margin-top: 2rem;
-    }
-
-    .drift-item:nth-child(8n + 7) {
-        grid-column: 6 / span 2;
-        margin-top: 5rem;
-    }
-
-    .drift-item:nth-child(8n) {
-        grid-column: 9 / span 3;
-    }
-
-    /* A landscape artwork takes five columns, so it is wider but no
-       taller than its neighbours; near the right edge it starts earlier */
-    .drift-wide.drift-item {
-        grid-column-end: span 5;
-    }
-
-    .drift-wide.drift-item:nth-child(8n + 3),
-    .drift-wide.drift-item:nth-child(8n + 5),
-    .drift-wide.drift-item:nth-child(8n) {
-        grid-column: 8 / span 5;
+    /* A landscape artwork is given more width, so it is no smaller than
+       its neighbours */
+    .drift-wide.drift-item:nth-child(odd),
+    .drift-wide.drift-item:nth-child(even) {
+        max-width: 15rem;
+        width: 100%;
     }
 }
 
@@ -817,8 +735,8 @@ h2 {
 .auction-panel {
     margin: 1.5rem 0;
     padding: 1rem 0;
-    border-top: 1px solid #dddddd;
-    border-bottom: 1px solid #dddddd;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .auction-panel p {
@@ -831,7 +749,7 @@ h2 {
 
 .auction-panel-label {
     display: block;
-    color: #555555;
+    color: var(--muted);
 }
 
 /* Bidding: a short form under the price, and a plain confirmation page */
@@ -857,7 +775,7 @@ h2 {
 .payment-notice {
     padding: 0.75rem 1.5rem;
     background-color: var(--ink);
-    color: #ffffff;
+    color: var(--background);
     font-size: 0.875rem;
 }
 
@@ -865,7 +783,7 @@ h2 {
 .auction-warning {
     padding: 0.75rem 1rem;
     border-left: 3px solid var(--ink);
-    background-color: #f4f4f4;
+    background-color: var(--surface-soft);
 }
 
 /* Account sections: Bids, Selling and Sales, well apart */
@@ -879,7 +797,7 @@ h2 {
 
 .payment-notice-link {
     margin-left: 0.5rem;
-    color: #ffffff;
+    color: var(--background);
     font-weight: 600;
 }
 
@@ -889,7 +807,7 @@ h2 {
 }
 
 .checkout-step {
-    color: #555555;
+    color: var(--muted);
 }
 
 .checkout-summary {
@@ -897,8 +815,8 @@ h2 {
     grid-template-columns: 1fr auto;
     gap: 0.5rem 1.5rem;
     padding: 1rem 0;
-    border-top: 1px solid #dddddd;
-    border-bottom: 1px solid #dddddd;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
 }
 
 .checkout-summary dd {
@@ -937,8 +855,8 @@ h2 {
 
 .certificate {
     padding: 1.5rem;
-    border: 1px solid #cccccc;
-    background-color: #ffffff;
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface);
 }
 
 .certificate dl {
@@ -949,7 +867,7 @@ h2 {
 }
 
 .certificate dt {
-    color: #555555;
+    color: var(--muted);
     font-weight: 400;
 }
 
@@ -977,7 +895,7 @@ h2 {
     max-width: 80rem;
     margin-inline: auto;
     padding: 2rem 1.5rem 3rem;
-    border-top: 1px solid #dddddd;
+    border-top: 1px solid var(--line);
     color: var(--muted);
 }
 
@@ -985,116 +903,418 @@ h2 {
     margin: 0;
 }
 
-/* How it works: three steps, made, finished and on your wall */
-.how {
-    max-width: 72rem;
-    margin: 6rem auto 3rem;
+/* The story at the top of the home page: three full-screen steps, made,
+   finished and on your wall. It reaches the edges of the window, outside
+   the page's reading width; the body clips the scrollbar's few pixels */
+.story {
+    --bar: 5.5rem;
+    /* The same left edge as the header's logo: the page's reading width
+       (80rem) centred in the window, plus the header's 1.5rem */
+    --edge: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem));
+    margin: -3rem calc(50% - 50vw) 0;
 }
 
-.how h2 {
-    margin-bottom: 2.5rem;
-    font-family: var(--font-data);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-align: center;
-}
-
-.how-steps {
-    display: grid;
-    gap: 3rem 2rem;
+.story-panels {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-@media (min-width: 768px) {
-    .how-steps {
-        grid-template-columns: repeat(3, 1fr);
-    }
-}
-
-.how-figure {
-    aspect-ratio: 4 / 5;
-    margin: 0 0 1.25rem;
+.story-panel {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 100vh;
+    min-height: 100svh;
     overflow: hidden;
-    background-color: #ebe9e4;
+    background-color: #2b2a28;
 }
 
-.how-figure img {
+.story-picture {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* Made: the same image, enlarged, to show the surface up close */
-.how-made img {
-    transform: scale(2.5);
+/* Made and Finished: the studio's photos fill the screen, the artist
+   and then the hand, centred a little above the middle */
+.story-made .story-picture,
+.story-finished .story-picture {
+    object-position: 50% 40%;
 }
 
-.how-number,
-.how-data {
-    color: var(--muted);
+/* A dark veil at the bottom and top, so the white words and menu keep a
+   contrast of at least 4.5:1 over any photo (WCAG 1.4.3) */
+.story-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(20, 20, 20, 0.78) 0%, rgba(20, 20, 20, 0.3) 40%, rgba(20, 20, 20, 0) 60%),
+        linear-gradient(to bottom, rgba(20, 20, 20, 0.4), rgba(20, 20, 20, 0) 18%);
+}
+
+.story-words {
+    position: relative;
+    z-index: 1;
+    max-width: 64rem;
+    padding: 0 var(--edge) calc(var(--bar) + 2.5rem);
+    color: #ffffff;
+}
+
+.story-step,
+.story-shown,
+.story-artists,
+.story-link {
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
 
-.how-step h3 {
-    font-size: 1.25rem;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
+.story-what {
+    max-width: 36rem;
+    margin: 1rem 0 0;
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    line-height: 1.4;
 }
 
-.how-shown {
-    margin-top: 2.5rem;
-    color: var(--muted);
-    text-align: center;
+.story-step {
+    margin-bottom: 1rem;
+    opacity: 0.85;
 }
 
-/* With how-it-works.js: one sticky picture beside the steps, which fades
-   to the picture of the step in the middle of the screen */
-.how-scroll {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 4rem;
+.story h1,
+.story-headline {
+    max-width: 20ch;
+    margin: 0;
+    font-size: clamp(1.875rem, 4vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
 }
 
-.how-scroll h2,
-.how-scroll .how-shown {
-    grid-column: 1 / -1;
-}
-
-.how-scroll .how-steps {
-    grid-template-columns: 1fr;
-    gap: 0;
-}
-
-.how-scroll .how-step {
+/* The ways in, under a thin line, at the foot of the story. Without
+   JavaScript they close the three steps on the dark ground; with it they
+   stay on screen over the dark veil of every step */
+.story-bar {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 80vh;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1.5rem var(--edge) 2rem;
+    background-color: #2b2a28;
+    color: #ffffff;
 }
 
-.how-stage {
+.story-bar::before {
+    content: "";
+    flex-basis: 100%;
+    height: 1px;
+    margin-bottom: 0.75rem;
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+.story-bar p {
+    margin: 0;
+}
+
+.story-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+
+.story-bar a,
+.story-bar .story-link {
+    color: #ffffff;
+}
+
+/* The light button lies over a photo in either theme, so its text stays
+   dark: the theme's ink would turn light in Black and disappear */
+.story-bar .btn-light {
+    color: #111111;
+}
+
+.story-bar a:focus-visible {
+    outline-color: #ffffff;
+}
+
+/* With how-it-works.js: one frame that stays on screen while the page
+   scrolls past it, the steps laid over each other */
+.story-scroll {
+    height: 320vh;
+    height: 320svh;
+}
+
+.story-scroll .story-frame {
     position: sticky;
-    top: 10vh;
-    height: 80vh;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
 }
 
-.how-stage .how-figure {
+.story-scroll .story-panel {
     position: absolute;
     inset: 0;
-    aspect-ratio: auto;
-    margin: 0;
-    opacity: 0;
-    transition: opacity 0.8s ease;
+    min-height: 0;
 }
 
-.how-stage .how-figure.is-shown {
-    opacity: 1;
+.story-scroll .story-panel + .story-panel {
+    opacity: 0;
+}
+
+.story-scroll .story-bar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    background-color: transparent;
+}
+
+/* The header lies over the story on the home page: white on the veil */
+.site-header-over {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 20;
+}
+
+.site-header-over .site-name,
+.site-header-over .nav-link {
+    color: #ffffff;
+}
+
+.site-header-over a:focus-visible,
+.site-header-over button:focus-visible {
+    outline-color: #ffffff;
+}
+
+.site-header-over .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.site-header-over .navbar-toggler-icon {
+    filter: invert(1);
+}
+
+/* On a small screen the open menu gets its own dark ground */
+@media (max-width: 767.98px) {
+    .site-header-over .navbar-collapse {
+        padding: 0.5rem 1rem;
+        background-color: rgba(20, 20, 20, 0.85);
+    }
+}
+
+/* The home page hangs on a dark wall, lit by one moving light. The
+   colours are the wall's own: light text at more than 7:1 on the dark */
+.page-wall {
+    --page-edge: 2rem;
+    --wall: #0b0c0d;
+    --wall-ink: #e8e8e6;
+    --wall-muted: #9a9a96;
+    --frame: rgba(217, 216, 212, 0.5);
+    --light: 236, 238, 242;
+    --light-peak: 0.07;
+    background-color: var(--wall);
+    color: var(--wall-ink);
+}
+
+/* White: the same room by day. A pale wall, dark text, a warm sunbeam,
+   and frames in dark grey, never white, so each work keeps its edge */
+[data-theme="white"] .page-wall {
+    --wall: #efeee9;
+    --wall-ink: #111111;
+    --wall-muted: #555555;
+    --frame: rgba(42, 42, 40, 0.75);
+    --light: 255, 246, 226;
+    --light-peak: 0.4;
+}
+
+[data-theme="white"] .wall-grain {
+    filter: invert(1);
+    opacity: 0.6;
+}
+
+[data-theme="white"] .particles-colour {
+    flood-color: #2a2a28;
+}
+
+[data-theme="white"] .drift-item img {
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
+}
+
+/* One left edge for all the text: the logo, the story's words and bar,
+   and the collection's title. Only the works gather towards the centre */
+.page-wall .site-header,
+.page-wall main,
+.page-wall .site-footer {
+    max-width: none;
+    padding-inline: var(--page-edge);
+}
+
+.page-wall .story {
+    --edge: var(--page-edge);
+    margin-inline: calc(-1 * var(--page-edge));
+}
+
+.page-wall .site-name,
+.page-wall .site-header .nav-link,
+.page-wall .drift-title,
+.page-wall .home-more a {
+    color: var(--wall-ink);
+}
+
+.page-wall .drift-artist,
+.page-wall .drift-data,
+.page-wall .site-footer {
+    color: var(--wall-muted);
+}
+
+.page-wall .site-footer {
+    border-top-color: #2a2b2c;
+}
+
+.page-wall a:focus-visible,
+.page-wall button:focus-visible,
+.page-wall summary:focus-visible {
+    outline-color: var(--wall-ink);
+}
+
+/* The light and the grain stay behind everything. The grain lies over
+   the light: it breaks the smooth gradient into fine noise, so the eye
+   sees an even fall of light with no bands */
+.wall-light > div {
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.wall-glow {
+    inset: 0;
+    background: radial-gradient(120% 90% at var(--glow-x, 35%) 0%, rgba(236, 238, 242, 0.05), rgba(236, 238, 242, 0.02) 40%, rgba(236, 238, 242, 0) 75%);
+}
+
+/* One broad shaft, slanted like sun through a window, in many soft
+   steps, fading out at its top and bottom */
+.wall-shaft {
+    top: -40vh;
+    left: 0;
+    width: 75vw;
+    height: 180vh;
+    transform: translateX(var(--shaft-x, 7.5vw)) rotate(-20deg);
+    background: linear-gradient(90deg,
+        rgba(var(--light), 0) 0%,
+        rgba(var(--light), calc(var(--light-peak) * 0.11)) 10%,
+        rgba(var(--light), calc(var(--light-peak) * 0.29)) 20%,
+        rgba(var(--light), calc(var(--light-peak) * 0.54)) 30%,
+        rgba(var(--light), calc(var(--light-peak) * 0.83)) 40%,
+        rgba(var(--light), var(--light-peak)) 50%,
+        rgba(var(--light), calc(var(--light-peak) * 0.83)) 60%,
+        rgba(var(--light), calc(var(--light-peak) * 0.54)) 70%,
+        rgba(var(--light), calc(var(--light-peak) * 0.29)) 80%,
+        rgba(var(--light), calc(var(--light-peak) * 0.11)) 90%,
+        rgba(var(--light), 0) 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000000 30%, #000000 70%, transparent 100%);
+}
+
+.wall-grain {
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The collection: a title and a count, How it works folded away */
+.collection-head {
+    padding: 6rem 0 1rem;
+}
+
+.collection-head h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.collection-count,
+.collection-how summary {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.collection-count {
+    margin: 0.4rem 0 0;
+    color: var(--wall-muted);
+}
+
+.collection-how {
+    max-width: 60rem;
+    margin-top: 1rem;
+}
+
+.collection-how summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+.how-facts {
+    display: grid;
+    gap: 1rem 2.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: #c9c9c5;
+    font-size: 0.9rem;
+}
+
+@media (min-width: 768px) {
+    .how-facts {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* The theme switch in the footer: two words, the one in use underlined
+   and announced as pressed */
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.theme-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.theme-switch button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+
+.theme-switch button[aria-pressed="true"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.page-wall .theme-switch button[aria-pressed="true"] {
+    color: var(--wall-ink);
 }
 
 /* Search and filters on the auctions page: one quiet row of fields,

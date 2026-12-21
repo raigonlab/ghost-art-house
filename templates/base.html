@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ theme }}" data-bs-theme="{% if theme == 'white' %}light{% else %}dark{% endif %}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,14 +17,14 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
 </head>
-<body>
+<body{% block body_class %}{% endblock %}>
     <!-- Lets keyboard users jump past the menu (WCAG 2.4.1) -->
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
     <!-- Main navigation: shared by every page through this template.
          Collapsible navbar structure adapted from Bootstrap's documentation:
          https://getbootstrap.com/docs/5.3/components/navbar/ -->
-    <header class="site-header">
+    <header class="site-header{% block header_class %}{% endblock %}">
         <nav aria-label="Main" class="navbar navbar-expand-md">
             <div class="container-fluid px-0">
                 <a class="site-name" href="{% url 'home:index' %}"{% if request.resolver_match.view_name == 'home:index' %} aria-current="page"{% endif %}>Ghost Art House</a>
@@ -104,9 +104,17 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Closes every page quietly -->
+    <!-- Closes every page quietly, with the choice of theme. A form, so
+         it works without JavaScript; the server keeps the choice -->
     <footer class="site-footer">
         <p>Ghost Art House · {% now "Y" %}</p>
+        <form class="theme-switch" method="post" action="{% url 'home:theme' %}" aria-label="Theme">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="theme" value="black" aria-pressed="{% if theme == 'black' %}true{% else %}false{% endif %}">Black</button>
+            <span aria-hidden="true">/</span>
+            <button type="submit" name="theme" value="white" aria-pressed="{% if theme == 'white' %}true{% else %}false{% endif %}">White</button>
+        </form>
     </footer>
 
     <!-- Bootstrap's JavaScript (collapsing menu, closing alerts), from its official CDN:

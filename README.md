@@ -37,12 +37,14 @@ Curated auctions are not new. What sets Ghost Art House apart is the combination
 
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
 
-- **The hero wall:** the home page opens on a plaster wall, not a white screen: up to eight artworks on sale, hung to scale on one centre line, as in a gallery, so a 100 cm canvas hangs larger than a 42 cm print. The wall takes turns between artists, so no artist fills it, and each work has a museum label. One sentence states the promise: "From the studio to your wall, without a gallery in between."
-- **How it works:** three steps, made, finished and on your wall, told with one artwork on sale: a close-up of its surface, the whole work, and the artist's photo of it in a room. With JavaScript, on a wide screen, the three pictures become one that changes as the steps scroll past; nothing moves unless the visitor scrolls, and with reduced motion the pictures stay side by side.
-- **Drift:** below the wall, up to 24 more artworks in different sizes, like paintings on a wall. The arrangement looks free but follows an invisible grid: a pattern of eight places that repeats as the wall grows, and never moves. Landscape works take a wider place, so they are no taller than their neighbours.
+- **The story:** the home page opens like a short film in three full-screen steps, each with one sentence: made (the artist at work in the studio), finished (the hand finishing with a brush) and on your wall (a large work in a bright room). The first screen also says plainly what the site is: "Original art, sold at auction." As the visitor scrolls, each step cuts cleanly to the next; nothing moves unless they scroll, and with reduced motion or without JavaScript the steps simply stand one under the other. The ways in ("Explore the works", "How it works", "Artists: sell your work") stay at the bottom of the screen throughout, with the real work on sale whose auction ends first ("Ending first: Cairn by Rai · €180 · 10 hours left"), labelled so it is not taken for the work in the photos.
+- **The collection on a dark wall:** after the story, the home page becomes a dark graphite room. One broad shaft of light crosses it from left to right as the visitor scrolls, under a fine grain that keeps the light free of bands; it moves only with the scroll, and stays still with reduced motion. The collection opens with a title and a count ("18 works on auction now"); How it works (approved by a curator, 48 hours to pay, no buyer's fee) folds away under it and opens on request, so the wall is not crowded with words.
+- **Drift:** up to 24 artworks in thin, half-transparent frames, like paintings hung by hand. The arrangement looks free but follows an invisible grid: four places that alternate left and right, gathered towards the centre with wide air between them, so a row never holds three works. It never moves. The newest sold work hangs third, so visitors meet a ghost on the first rows.
+- **One left edge:** the logo, the story's words and the collection's title all start at the same distance from the window's edge; only the artworks gather towards the centre.
 - **Grid:** the full list of auctions is evenly spaced, so that artworks are easy to compare.
-- **The ghost:** when an artwork is sold, it stays in the gallery as a blurred, veiled trace of itself, like a painting seen through mist, with its caption: title, "Sold" and the final price. The blurred image is decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
+- **The ghost:** when an artwork is sold, it stays in the gallery as a scatter of light particles, denser where the work is dark, with its caption: title, "Sold" and the final price. The browser draws the particles from the image with an SVG filter, with no extra file. They are decorative for screen readers, since the caption says it in words. The artwork page keeps the clear image.
 - **Neutral interface:** colour comes from the art.
+- **Black or White:** the visitor chooses the theme in the footer, for the whole site; Black is the default, so the art glows on a dark ground. In White, the home page becomes the same room by day, and the frames turn dark grey so each work keeps its edge. The choice is kept in a cookie and the server draws every page in it, so the page never flashes the wrong colours, and the switch works without JavaScript. Every colour is a variable that changes with the theme, and both themes keep text at WCAG AA contrast or better.
 - **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, *Title* by Artist, then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
 - **The full cost before bidding:** the artwork page shows the size, whether it is signed, the shipping price and where it ships from, and states that there is no buyer's fee.
@@ -86,6 +88,10 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 ### Known Limitations
 
 - **Changing the frame while a payment is being confirmed.** Stripe takes a few seconds to confirm a payment. If, in those seconds, the buyer goes back and changes the framing choice, the order's total no longer matches what Stripe charged, so the order is not marked as paid. The amount check is deliberate: it stops an order from being marked paid for the wrong amount. The case is rare, and the administrator can see both the order and the payment. A future improvement would lock the choice as soon as the payment starts.
+
+### Future Ideas
+
+- **Live Art ([#46](https://github.com/raigonlab/ghost-art-house/issues/46)):** collectors watch an artist paint a work live and bid on it while it takes shape; the auction closes when the artist finishes. It would need live video, a server that stays on and real-time bids, so it waits until after this project.
 
 ## User Stories
 
@@ -281,7 +287,7 @@ erDiagram
 | `description` | TextField | |
 | `year` | PositiveIntegerField | Validated range |
 | `image` | Image | Stored on Cloudinary |
-| `room_image` | Image | Optional photo of the artwork in a room, shown on its page and in How it works |
+| `room_image` | Image | Optional photo of the artwork in a room, shown on its page and in the home page's story |
 | `alt_text` | CharField | Describes the image for screen readers |
 | `status` | CharField (choices) | Pending, Approved or Rejected |
 | `rejection_reason` | TextField | Required when rejected |
@@ -340,12 +346,13 @@ erDiagram
 
 ### For everyone
 
-- **Home page:** a wall of artworks on sale hung to scale, a short How it works, then more artworks in Drift. Title, artist, price and time left are always visible, never only on hover.
-- **The ghost:** a sold artwork stays on the home page as a blurred trace of itself, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
+- **Home page:** one artwork's story from the studio to the wall, then the collection on a dark wall, with How it works on request. Title, artist, price and time left are always visible, never only on hover; the artist's name leads to their portfolio.
+- **The ghost:** a sold artwork stays on the home page as a scatter of particles, with "Sold" and the final price. Visitors see that the art here finds buyers, and what is still available.
 - **Auctions in a Grid:** every live auction with its image, current price and calm time left ("4 days left · ends Sun 20:01").
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
+- **Black or White:** a theme switch in the footer of every page, remembered on the next visit. Stripe's card fields follow it.
 
 ### For buyers
 
@@ -456,21 +463,23 @@ The live site is filled with demo data by `python manage.py seed_demo`: two arti
 | `rai` | Artist (Rai) | My artworks: a sold artwork, one waiting for curation, live auctions; the shipping details of the paid sale |
 | `edna-lima` | Artist (Edna Lima) | Live auctions with and without bids; the paid sale of Heat and its shipping details |
 | `collector-a` | Buyer | Won Hook and has 48 hours to pay: the "Pay now" notice, the framing choice and payment with the Stripe test card. Also bought Heat: its purchase page |
-| `collector-b` | Buyer | Bought Knot: the purchase page and certificate |
+| `collector-b` | Buyer | Bought Pillar: the purchase page and certificate |
 
 The `curator` admin account approves artworks in the admin panel. Its password is not published here, because the repository is public; it is sent to the assessor with the submission.
 
 | Artwork | Artist | State |
 | --- | --- | --- |
-| Knot | Rai | Sold and paid: shown as a ghost in the gallery |
+| Pillar | Rai | Sold and paid: shown as a ghost in the gallery |
 | Heat | Edna Lima | Seeded as waiting for payment from `collector-a`, then paid in the live payment test: shown as a ghost |
 | Crossing, Green Eye, Violin in Blue | Rai, Edna Lima | Live, with bids |
 | Cairn | Rai | Live, ending within a day |
 | Hook | Rai | Auction ended, waiting for payment from `collector-a` |
 | Blue Portrait, Calla Lilies | Edna Lima | Live, no bids yet |
 | Standing, Arch, Blue Piano, Tide | Rai, Edna Lima | Live, with bids |
-| Pillar, Heron, Folded, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
+| Knot, Heron, Folded, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
 | Bust | Rai | Waiting for curation |
+
+Until 21 December 2026 the demo sale was Knot. It moved to Pillar so that Knot, one of my favourite works, hangs as itself and not as a ghost. `refresh_demo` made the move once on the live site, removing only the demo sale, never a real one.
 
 To pay, use Stripe's test card `4242 4242 4242 4242`, any future date and any CVC.
 
@@ -543,6 +552,8 @@ Python 3.12 and a Neon database are required.
 - Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
 - Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 
+- The three photos of the home page's story (the artist at a long table, the hand with the brush, and the large portrait in a bright room): images I made with ChatGPT, under my direction. See AI Usage.
+
 Demo images are small copies, without location or camera data.
 
 ## AI Usage
@@ -550,4 +561,5 @@ Demo images are small copies, without location or camera data.
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and visual direction, the architecture and business decisions, the review of every block of code and the manual testing.
+- **AI images:** the three photos of the home page's story were made with ChatGPT, directed by me; they show the idea of an artist at work and of a work at home, not a real person or place.
 - **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories, the data schema and the wireframes, and generating the code under my direction.
