@@ -96,7 +96,7 @@ ARTWORKS = [
     },
     {
         'artist': 'rai', 'image': 'rai-04.jpg', 'title': 'Knot',
-        'price': 200, 'state': 'paid',
+        'price': 200, 'state': 'live',
         'description': 'A thick loop folds back on itself and closes.',
         'alt_text': 'A heavy black charcoal loop folded into a knot on '
                     'white paper.',
@@ -210,7 +210,7 @@ ARTWORKS = [
     },
     {
         'artist': 'rai', 'image': 'rai-07.jpg', 'title': 'Pillar',
-        'price': 160, 'state': 'live',
+        'price': 160, 'state': 'paid',
         'description': 'One vertical stroke, pressed hard and let go.',
         'alt_text': 'A single vertical band of black charcoal down the '
                     'centre of white paper.',

@@ -463,21 +463,23 @@ The live site is filled with demo data by `python manage.py seed_demo`: two arti
 | `rai` | Artist (Rai) | My artworks: a sold artwork, one waiting for curation, live auctions; the shipping details of the paid sale |
 | `edna-lima` | Artist (Edna Lima) | Live auctions with and without bids; the paid sale of Heat and its shipping details |
 | `collector-a` | Buyer | Won Hook and has 48 hours to pay: the "Pay now" notice, the framing choice and payment with the Stripe test card. Also bought Heat: its purchase page |
-| `collector-b` | Buyer | Bought Knot: the purchase page and certificate |
+| `collector-b` | Buyer | Bought Pillar: the purchase page and certificate |
 
 The `curator` admin account approves artworks in the admin panel. Its password is not published here, because the repository is public; it is sent to the assessor with the submission.
 
 | Artwork | Artist | State |
 | --- | --- | --- |
-| Knot | Rai | Sold and paid: shown as a ghost in the gallery |
+| Pillar | Rai | Sold and paid: shown as a ghost in the gallery |
 | Heat | Edna Lima | Seeded as waiting for payment from `collector-a`, then paid in the live payment test: shown as a ghost |
 | Crossing, Green Eye, Violin in Blue | Rai, Edna Lima | Live, with bids |
 | Cairn | Rai | Live, ending within a day |
 | Hook | Rai | Auction ended, waiting for payment from `collector-a` |
 | Blue Portrait, Calla Lilies | Edna Lima | Live, no bids yet |
 | Standing, Arch, Blue Piano, Tide | Rai, Edna Lima | Live, with bids |
-| Pillar, Heron, Folded, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
+| Knot, Heron, Folded, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
 | Bust | Rai | Waiting for curation |
+
+Until 21 December 2026 the demo sale was Knot. It moved to Pillar so that Knot, one of my favourite works, hangs as itself and not as a ghost. `refresh_demo` made the move once on the live site, removing only the demo sale, never a real one.
 
 To pay, use Stripe's test card `4242 4242 4242 4242`, any future date and any CVC.
 
