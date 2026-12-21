@@ -55,18 +55,21 @@ class AuctionQuerySet(models.QuerySet):
     def search(self, words):
         """
         Auctions whose artwork matches the words in its title, its
-        artist's name, its medium or its description, ignoring case. The
-        ORM escapes the words, so a search can never change the query.
+        artist's name, its medium or its description, ignoring case.
+        Only the start of a word counts, so "rai" finds the artist Rai
+        and never the inside of "portrait". The ORM escapes the words, so
+        a search can never change the query.
         """
         words = words.strip()
         if not words:
             return self
-        return self.filter(
-            Q(artwork__title__icontains=words)
-            | Q(artwork__artist__display_name__icontains=words)
-            | Q(artwork__medium__icontains=words)
-            | Q(artwork__description__icontains=words)
-        )
+        match = Q()
+        for field in ('title', 'artist__display_name', 'medium',
+                      'description'):
+            # At the very start of the text, or after a space
+            match |= Q(**{f'artwork__{field}__istartswith': words})
+            match |= Q(**{f'artwork__{field}__icontains': f' {words}'})
+        return self.filter(match)
 
     def described_as(self, style='', colour='', mood=''):
         """
