@@ -212,3 +212,31 @@ Target: Distinction.
 1. By hand: the UX polish walk on the live site, then keyboard and screen reader, Lighthouse, W3C, Jigsaw and the CI Python Linter.
 2. README AI Usage: details of ChatGPT, Gemini and Figma.
 3. Deploy on submission day.
+
+## 2026-12-18 (later) to 2026-12-23
+
+### Done
+- The collection on a dark wall: a moving shaft of light, a fine grain, a title and count, How it works in a `<details>`.
+- The ghost became particles drawn from the image by an SVG filter. Each artist's name links to their portfolio.
+- Black and White themes for the whole site, chosen in the footer and kept in a cookie. Black is the default.
+- The story opens with three fixed photos made with ChatGPT and names the work that ends first. Declared in Credits and AI Usage.
+- Fix: the story's light button was unreadable in Black.
+- Live Art went into the backlog as issue #46.
+- The demo sale moved from Knot to Pillar. `refresh_demo` made the move once on the live site, removing only the demo sale.
+- Search and filters (#12): search from the start of words, only on the auctions page. Style, colour and mood come from fixed lists, and the 22 demo artworks were tagged.
+- Every change above was checked on the live site. 448 tests, all passing.
+
+### Decisions
+34. Black and White themes for the whole site, Black by default. A dynamic theme comes later, on the artwork page only.
+35. The demo sale is Pillar, so Knot hangs as itself.
+36. Search lives only on the auctions page, where the results are; the header stays quiet.
+
+### Open
+- Rai's manual checks marked Pending in TESTING.md: the themes, the filters with keyboard and phone, the build log lines, and `collector-b`'s purchase of Pillar.
+- Final place of the theme switch.
+- Upscaled (about 3000 px) versions of the three story photos.
+
+### Next step
+1. Validators: W3C, Jigsaw, JSHint and the CI Python Linter. Then Lighthouse.
+2. The pending manual checks.
+3. README AI Usage: details of Gemini and Figma.
