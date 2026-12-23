@@ -1087,6 +1087,31 @@ The menu grows with the site: each later feature adds its own link and test, so 
 
 HTML (W3C), CSS (Jigsaw), JavaScript (JSHint) and Python (CI Python Linter) are checked for every page and file during milestone 6, Testing, and recorded here.
 
+### Python
+
+Checked on 23 December 2026 with `pycodestyle` 2.15, the PEP8 checker behind the CI Python Linter, on every Python file except migrations, which Django writes: `.venv/bin/pycodestyle --exclude=.venv,migrations,env.py .`
+
+| Result | Fix |
+| --- | --- |
+| Five warnings: too many blank lines in `home/tests.py` and `checkout/tests.py`, a missing one in `home/tests.py`, and a blank last line in `accounts/tests.py` and `accounts/views.py` | Blank lines corrected. A second run reports nothing: Pass |
+
+Pending: paste each custom Python file into the CI Python Linter (https://pep8ci.herokuapp.com/) for the screenshots.
+
+### JavaScript
+
+Checked on 23 December 2026 with JSHint 2 on the four scripts: `checkout.js`, `how-it-works.js`, `processing.js` and `wall-light.js`.
+
+| Result | Fix |
+| --- | --- |
+| With the default settings, JSHint read `const` and `let` as errors, because it assumes old JavaScript | Each script now starts with `/* jshint esversion: 11 */`, and `checkout.js` also declares Stripe's global with `/* global Stripe */`. No warnings with the default settings: Pass |
+| Stricter settings (undeclared and unused variables, browser globals) | No warnings: Pass |
+
+Pending: paste each script into https://jshint.com/ for the screenshots.
+
+### HTML and CSS
+
+Pending, by hand: the W3C validator refuses automated requests. Each page's source goes into https://validator.w3.org/#validate_by_input and `style.css` into https://jigsaw.w3.org/css-validator/#validate_by_input.
+
 ## Lighthouse
 
 Performance, accessibility, best practices and SEO are measured on the deployed site for each main page, on mobile and desktop, during milestone 6.
