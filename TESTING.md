@@ -1050,7 +1050,10 @@ Checked on the development server, logged out, after `seed_demo` added the tags 
 | Use the form with the keyboard only | Each field has a label; focus is visible; Enter submits | Pending |
 | As `rai` (site), edit an artwork without a mood | The form asks for the mood | Pending |
 | As `curator` (admin), filter artworks by colour | The list narrows; the tags can be corrected | Pending |
-| On the live site, after the deploy | The build log reads "added tags to 22 artworks"; the filters find the demo works | Pending |
+| Logged out, open https://ghost-art-house.onrender.com/auctions/?style=line | Only Heron: "1 auction matches your search" | Pass |
+| Logged out, open https://ghost-art-house.onrender.com/auctions/?mood=calm | The calm works on sale: Violin in Blue, Calla Lilies, Heron, Tide, Ring (Hook is calm but waits for payment) | Pass |
+| Logged out, open https://ghost-art-house.onrender.com/ | No search in the header | Pass |
+| Read Render's build log for the deploy | "added tags to 22 artworks" | Pending |
 
 ## User Story Testing
 
