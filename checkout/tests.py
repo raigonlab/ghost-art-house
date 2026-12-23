@@ -577,7 +577,6 @@ class PaymentStepTests(TestCase):
         create.assert_not_called()
         retrieve.assert_called_once_with('pi_test_123')
 
-
     @patch('checkout.payments.stripe.PaymentIntent.create')
     def test_test_mode_shows_the_test_card(self, create):
         create.return_value = FAKE_INTENT

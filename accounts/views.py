@@ -145,4 +145,3 @@ class ArtistDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context['artworks'] = self.object.artworks.public()
         return context
-

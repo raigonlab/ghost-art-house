@@ -221,7 +221,6 @@ class HomeGalleryTests(TestCase):
         self.assertNotContains(response, 'class="drift"')
 
 
-
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
 class GhostTests(TestCase):
     """A sold artwork becomes a ghost on the home page: an empty outline
@@ -403,6 +402,7 @@ class WayOnTests(TestCase):
         response = self.client.get('/auctions/')
         self.assertContains(response, '<footer class="site-footer">')
         self.assertNotContains(response, 'A student project')
+
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
 class GalleryWallTests(TestCase):
