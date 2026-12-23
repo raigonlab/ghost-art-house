@@ -1,3 +1,4 @@
+/* jshint esversion: 11 */
 /*
  * The light on the home page's dark wall.
  *

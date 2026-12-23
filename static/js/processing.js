@@ -1,3 +1,4 @@
+/* jshint esversion: 11 */
 /*
  * Progress feedback for slow forms (image upload, and later payment).
  * While the form is sent, its button is disabled and shows the text in

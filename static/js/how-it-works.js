@@ -1,3 +1,4 @@
+/* jshint esversion: 11 */
 /*
  * The story at the top of the home page: made, finished, on your wall.
  *

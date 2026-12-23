@@ -1,3 +1,5 @@
+/* jshint esversion: 11 */
+/* global Stripe */
 /*
  * Checkout, step two: shows Stripe's Payment Element and confirms the
  * payment. The amount was fixed on the server when the PaymentIntent was
