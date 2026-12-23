@@ -602,4 +602,3 @@ class ArtistPortraitTests(TestCase):
         self.profile.refresh_from_db()
         self.assertNotEqual(self.profile.portrait.name, old_name)
         self.assertFalse(default_storage.exists(old_name))
-
