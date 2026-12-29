@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{% if object %}Edit artwork{% else %}Submit an artwork{% endif %} | Ghost Art House{% endblock %}
+
 
 {% block content %}
 <section class="artwork-form" aria-labelledby="artwork-heading">
@@ -23,7 +25,91 @@
     <!-- enctype is required to send an image file -->
     <form method="post" enctype="multipart/form-data" novalidate data-processing-form>
         {% csrf_token %}
-        {% include 'accounts/includes/form_fields.html' %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {% for error in form.non_field_errors %}
+                    <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- The work: first the image, dropped in a folder of light paper.
+             The real file input covers the folder, so a file dropped on it
+             or chosen with the keyboard arrives the same way; drop-zone.js
+             only adds the preview -->
+        <fieldset class="form-block">
+            <legend>The work</legend>
+            <div class="mb-3">
+                <label class="drop-zone{% if form.image.errors %} has-error{% endif %}" for="{{ form.image.id_for_label }}">
+                    <span class="drop-zone-preview" data-drop-preview hidden><img src="data:," alt=""></span>
+                    <span class="drop-zone-words">
+                        <span class="drop-zone-title">{% if object %}Drag a new image here to replace it, or choose a file{% else %}Drag your work here, or choose a file{% endif %}</span>
+                        <span class="drop-zone-name" data-drop-name aria-live="polite"></span>
+                    </span>
+                    {{ form.image }}
+                </label>
+                {% if form.image.help_text %}
+                    <div class="form-text" id="{{ form.image.auto_id }}_helptext">{{ form.image.help_text }}</div>
+                {% endif %}
+                {% for error in form.image.errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% include 'accounts/includes/form_field.html' with field=form.alt_text %}
+            {% include 'accounts/includes/form_field.html' with field=form.title %}
+            {% include 'accounts/includes/form_field.html' with field=form.medium %}
+            {% include 'accounts/includes/form_field.html' with field=form.year %}
+            <!-- The size, side by side on wider screens -->
+            <div class="form-row-3">
+                {% include 'accounts/includes/form_field.html' with field=form.height_cm %}
+                {% include 'accounts/includes/form_field.html' with field=form.width_cm %}
+                {% include 'accounts/includes/form_field.html' with field=form.depth_cm %}
+            </div>
+            {% include 'accounts/includes/form_field.html' with field=form.signed %}
+            {% include 'accounts/includes/form_field.html' with field=form.description %}
+            <!-- The three words for the filters, side by side -->
+            <div class="form-row-3">
+                {% include 'accounts/includes/form_field.html' with field=form.style %}
+                {% include 'accounts/includes/form_field.html' with field=form.colour %}
+                {% include 'accounts/includes/form_field.html' with field=form.mood %}
+            </div>
+        </fieldset>
+
+        <fieldset class="form-block">
+            <legend>Shipping</legend>
+            {% include 'accounts/includes/form_field.html' with field=form.shipping_price %}
+            {% include 'accounts/includes/form_field.html' with field=form.ships_from %}
+            {% include 'accounts/includes/form_field.html' with field=form.dispatch_days %}
+        </fieldset>
+
+        <!-- Optional details fold away, and open by themselves when one of
+             their fields needs correcting -->
+        <details class="form-more"{% if form.framing_price.errors or form.framing_days.errors %} open{% endif %}>
+            <summary>Framing, optional</summary>
+            {% include 'accounts/includes/form_field.html' with field=form.framing_price %}
+            {% include 'accounts/includes/form_field.html' with field=form.framing_days %}
+        </details>
+        <details class="form-more"{% if form.room_image.errors %} open{% endif %}>
+            <summary>A photo in a room, optional</summary>
+            {% include 'accounts/includes/form_field.html' with field=form.room_image %}
+        </details>
+
+        {% if form.confirm_cancel_auction %}
+            {% include 'accounts/includes/form_field.html' with field=form.confirm_cancel_auction %}
+        {% endif %}
+
+        {% if not object %}
+            <!-- What happens after Submit, so the artist knows the way ahead -->
+            <section class="next-steps" aria-labelledby="next-steps-heading">
+                <h2 id="next-steps-heading">What happens next</h2>
+                <ol>
+                    <li>A curator looks at your work, and approves it or tells you why not.</li>
+                    <li>You see the decision on your account page.</li>
+                    <li>Once approved, you start its auction: you choose the starting price and how long it runs.</li>
+                </ol>
+            </section>
+        {% endif %}
+
         {% if object %}
             <button type="submit" class="btn btn-dark" data-processing-text="Saving…">Save changes</button>
             <a class="btn btn-link" href="{% url 'artworks:mine' %}">Cancel</a>
@@ -32,4 +118,8 @@
         {% endif %}
     </form>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/drop-zone.js' %}"></script>
 {% endblock %}
