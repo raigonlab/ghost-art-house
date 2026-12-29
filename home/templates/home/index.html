@@ -65,18 +65,21 @@
 
 <!-- Where "Explore the works" leads: the rest of the show -->
 <div id="explore">
-<!-- The collection: a title, a count and nothing more. How it works
-     opens on request, so the wall is not crowded with words -->
+<!-- The collection: a large title over a small count, How it works as
+     a quiet button on the same line, and a fine rule that closes the
+     block. Open, How it works reads as three numbered steps -->
 <section class="collection-head" aria-labelledby="collection-heading">
-    <h2 id="collection-heading">The collection</h2>
-    <p class="collection-count">{{ live_count }} work{{ live_count|pluralize }} on auction now</p>
+    <div class="section-title">
+        <h2 id="collection-heading">The collection</h2>
+        <p class="collection-count">{{ live_count }} work{{ live_count|pluralize }} on auction now</p>
+    </div>
     <details class="collection-how" id="how-it-works">
-        <summary>How it works</summary>
-        <ul class="how-facts">
-            <li>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
-            <li>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
-            <li>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
-        </ul>
+        <summary>How it works <span class="how-toggle" aria-hidden="true">+</span></summary>
+        <ol class="how-facts">
+            <li><span class="how-number">01</span><strong>Curated originals</strong>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
+            <li><span class="how-number">02</span><strong>Highest bid wins</strong>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
+            <li><span class="how-number">03</span><strong>From the studio to you</strong>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
+        </ol>
     </details>
 </section>
 
@@ -90,14 +93,7 @@
                 <!-- The picture repeats the title's link: hidden from the
                      keyboard and screen readers, so each work is one stop -->
                 <a class="drift-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true">
-                    {% if artwork.sold_price %}
-                        <!-- The ghost: a sold artwork stays on the wall as
-                             its own image, faded. Decorative: the caption
-                             says "Sold" in words and names the link. -->
-                        <span class="drift-ghost" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></span>
-                    {% else %}
-                        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
-                    {% endif %}
+                    <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
                 </a>
                 <!-- Caption always visible, never only on hover -->
                 <span class="drift-caption">
@@ -108,9 +104,6 @@
                     {% for auction in artwork.live_auctions %}
                         <span class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
                     {% endfor %}
-                    {% if artwork.sold_price %}
-                        <span class="drift-data drift-sold">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
-                    {% endif %}
                 </span>
             </li>
         {% endfor %}
@@ -119,7 +112,19 @@
     <p>The first artworks arrive soon.</p>
 {% endif %}
 
-<!-- After the Drift, one clear way on to every live auction -->
+<!-- Works already sold, under the wall: proof that works here sell,
+     kept apart so the wall shows only what can still be bought -->
+{% if recently_sold %}
+    <section class="sold-section" aria-labelledby="sold-heading">
+        <div class="section-title">
+            <h2 id="sold-heading">Recently sold</h2>
+            <p class="collection-count">Works that found a home</p>
+        </div>
+        {% include 'home/includes/sold_works.html' with sold=recently_sold %}
+    </section>
+{% endif %}
+
+<!-- After the wall, one clear way on to every live auction -->
 <p class="home-more"><a href="{% url 'auctions:list' %}">See all auctions</a></p>
 </div>
 {% endblock %}

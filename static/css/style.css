@@ -536,20 +536,6 @@ h2 {
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
-/* The ghost: a sold artwork stays on the wall as its own image, faded
-   to grey in its frame, so visitors still recognise it while the works
-   on sale keep their colour and come first */
-.drift-ghost {
-    display: block;
-}
-
-.drift .drift-ghost img,
-.artists-ghost img {
-    filter: grayscale(1);
-    opacity: 0.38;
-    box-shadow: none;
-}
-
 /* Caption in two lines: the title with its artist, then the data */
 .drift-caption {
     display: block;
@@ -1120,6 +1106,8 @@ h2 {
     --wall: #0b0c0d;
     --wall-ink: #e8e8e6;
     --wall-muted: #9a9a96;
+    --wall-line: rgba(232, 232, 230, 0.14);
+    --wall-line-strong: rgba(232, 232, 230, 0.3);
     --frame: rgba(217, 216, 212, 0.5);
     --light: 236, 238, 242;
     --light-peak: 0.07;
@@ -1133,6 +1121,8 @@ h2 {
     --wall: #efeee9;
     --wall-ink: #111111;
     --wall-muted: #555555;
+    --wall-line: rgba(17, 17, 17, 0.14);
+    --wall-line-strong: rgba(17, 17, 17, 0.3);
     --frame: rgba(42, 42, 40, 0.75);
     --light: 255, 246, 226;
     --light-peak: 0.4;
@@ -1226,20 +1216,25 @@ h2 {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The collection: a title and a count, How it works folded away */
+/* The collection: a large title over a small count, How it works as a
+   quiet button on the title's line, and a fine rule closing the block */
 .collection-head {
-    padding: 6rem 0 1rem;
+    position: relative;
+    padding: 7rem 0 0;
 }
 
-.collection-head h2 {
+.section-title h2 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
     font-weight: 500;
-    letter-spacing: -0.01em;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
 }
 
 .collection-count,
-.collection-how summary {
+.collection-how summary,
+.how-number,
+.sold-data {
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
@@ -1247,34 +1242,148 @@ h2 {
 }
 
 .collection-count {
-    margin: 0.4rem 0 0;
-    color: var(--wall-muted);
+    margin: 0.6rem 0 0;
+    color: var(--wall-muted, var(--muted));
 }
 
 .collection-how {
-    max-width: 60rem;
-    margin-top: 1rem;
+    margin-top: 2rem;
+    border-top: 1px solid var(--wall-line);
 }
 
+/* The button: a pill with a plus that turns into a cross when open */
 .collection-how summary {
-    width: fit-content;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--wall-line-strong);
+    border-radius: 999px;
+    list-style: none;
     cursor: pointer;
 }
 
+.collection-how summary::-webkit-details-marker {
+    display: none;
+}
+
+.collection-how summary:hover {
+    border-color: var(--wall-ink);
+}
+
+.how-toggle {
+    display: inline-block;
+    font-size: 1rem;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.collection-how[open] .how-toggle {
+    transform: rotate(45deg);
+}
+
+/* Open: three numbered steps, side by side from tablets up, parted by
+   fine rules instead of boxes */
 .how-facts {
     display: grid;
-    gap: 1rem 2.5rem;
-    margin: 1rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
-    color: #c9c9c5;
+    color: var(--wall-muted);
     font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.how-facts li {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--wall-line);
+}
+
+.how-facts strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--wall-ink);
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+
+.how-number {
+    display: block;
+    margin-bottom: 1rem;
 }
 
 @media (min-width: 768px) {
+    /* The button moves to the right of the title, on its line */
+    .collection-how summary {
+        position: absolute;
+        top: 8.5rem;
+        right: 0;
+        margin-top: 0;
+    }
+
     .how-facts {
         grid-template-columns: repeat(3, 1fr);
     }
+
+    .how-facts li {
+        padding: 1.5rem 2rem 1.5rem 0;
+        border-bottom: 0;
+    }
+
+    .how-facts li + li {
+        padding-left: 2rem;
+        border-left: 1px solid var(--wall-line);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .how-toggle {
+        transition: none;
+    }
+}
+
+/* Recently sold, under the wall, and Already sold here on For artists:
+   each work as its own image, faded to grey, so it is still recognised
+   while the works on sale keep their colour and come first */
+.sold-section {
+    margin: 8rem 0 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--wall-line);
+}
+
+.sold-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sold-list p {
+    margin: 0;
+}
+
+.sold-list a {
+    color: inherit;
+}
+
+.sold-picture img {
+    display: block;
+    width: 10.5rem;
+    height: 13.5rem;
+    margin-bottom: 1rem;
+    padding: 5px;
+    object-fit: cover;
+    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    filter: grayscale(1);
+    opacity: 0.45;
+}
+
+.sold-list .sold-data {
+    margin-top: 0.3rem;
+    color: var(--wall-muted, var(--muted));
 }
 
 /* The theme switch in the footer: two words, the one in use underlined
@@ -1516,7 +1625,6 @@ h2 {
     padding: 2rem 0 4rem;
 }
 
-.artists-sold,
 .artists-list {
     display: flex;
     flex-wrap: wrap;
@@ -1524,21 +1632,6 @@ h2 {
     margin: 0;
     padding: 0;
     list-style: none;
-}
-
-.artists-sold p {
-    margin: 0;
-}
-
-.artists-sold a {
-    color: inherit;
-}
-
-.artists-ghost img {
-    display: block;
-    width: 10.5rem;
-    height: auto;
-    margin-bottom: 1rem;
 }
 
 .artists-list a {
@@ -1605,10 +1698,6 @@ h2 {
     .artists-list img {
         width: 6rem;
         height: 7.5rem;
-    }
-
-    .artists-ghost img {
-        width: 9rem;
     }
 }
 

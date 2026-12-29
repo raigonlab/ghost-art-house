@@ -49,17 +49,7 @@
 {% if sold %}
     <section class="artists-proof" aria-labelledby="sold-heading">
         <h2 id="sold-heading">Already sold here</h2>
-        <ul class="artists-sold">
-            {% for artwork in sold %}
-                <li>
-                    <!-- The ghost, as on the home page: decorative, since
-                         the caption says "Sold" in words -->
-                    <a class="artists-ghost" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></a>
-                    <p><a href="{% url 'artworks:detail' artwork.pk %}"><em>{{ artwork.title }}</em></a> by {{ artwork.artist.display_name }}</p>
-                    <p class="artists-label">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</p>
-                </li>
-            {% endfor %}
-        </ul>
+        {% include 'home/includes/sold_works.html' %}
     </section>
 {% endif %}
 
