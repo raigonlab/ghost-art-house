@@ -240,3 +240,34 @@ Target: Distinction.
 1. Validators: W3C, Jigsaw, JSHint and the CI Python Linter. Then Lighthouse.
 2. The pending manual checks.
 3. README AI Usage: details of Gemini and Figma.
+
+## 2026-12-29
+
+### Done
+- A 5% commission, shown to the artist on their sale page; a For artists page, where Sell leads visitors and buyers.
+- The upload form: the image dropped in a paper folder, the fields in short groups. A drawn icon for each step of a sale. A notice on every page when an artwork is approved.
+- W3C fixes: end times, the search field and file inputs. 474 tests, all passing, before the design work below.
+- Sold works left the wall for a "Recently sold" section under it, whole and in colour; the particles filter was removed. The collection header now has a title, a count and How it works as three numbered steps.
+- Log in and register open on a card with a story photo.
+- The menu stays at the top: dark dissolving glass on the home page, a solid band in the theme's colour on every other page.
+- Light through leaves on the home wall: sun in White (ChatGPT photo), moonlight in Black (Gemini photo), both turned into neutral light maps. The light's colour follows the visitor's time of day.
+- The artwork page: one buy block, an artist card that opens on request, the facts in a short list, and "More by the artist" and "Similar works" under it.
+- The story's third photo is now a work in a living room (Gemini).
+- Issue #47: the curator team, shown on the site (future).
+
+### Decisions
+37. The house keeps 5% of the winning bid, never more; shipping and the frame go to the artist in full. No buyer's fee.
+38. Sold works do not hang among works for sale: they gather under "Recently sold", four at most.
+39. No watchlist (out of scope). No automatic theme by time of day: only the light's colour follows it.
+40. "Verified artist" is not claimed; the artist card says every work is approved by our curators. Verified artists, a track record and Google or Apple sign-in are Future Ideas.
+41. The menu: dark dissolving glass on the home page in both themes; a solid band in the theme's colour elsewhere.
+42. Small grey text on the lit wall keeps AA contrast: White's grey is #444442, Black's is #a8a8a4 under moonlight at 0.11.
+
+### Open
+- Photos for the log in and register cards (Rai has some ready).
+- Pending manual checks in TESTING.md: the menu on the auctions page, phones, keyboard and reduced motion on the new pages.
+
+### Next step
+1. Preview a quiet progress mark for the story ("01 / 03"), moved only by the scroll.
+2. Full test suite, then Jigsaw, Lighthouse and W3C on the new pages.
+3. Rai's manual checks, wireframes in Figma, README review against the Distinction criteria.
