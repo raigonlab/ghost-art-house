@@ -255,6 +255,18 @@ class BecomeArtistTests(TestCase):
         )
         self.assertFalse(ArtistProfile.objects.exists())
 
+    def test_form_is_a_door_card_with_the_studio_photo(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'accounts/door.html')
+        self.assertContains(response, 'story-studio.jpg')
+        self.assertContains(response, 'class="door"')
+
+    def test_bio_box_is_short(self):
+        self.client.login(username=USERNAME, password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'rows="4"')
+
     def test_existing_artist_is_sent_to_edit_page(self):
         ArtistProfile.objects.create(user=self.user, display_name='Rai')
         self.client.login(username=USERNAME, password=PASSWORD)
