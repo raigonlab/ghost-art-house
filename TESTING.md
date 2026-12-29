@@ -401,6 +401,13 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_test_mode_shows_the_test_card` | With test keys, the payment page names the test card | Design |
 | checkout | `test_live_keys_hide_the_test_card` | With live keys, the test card is not shown | Design |
 | home | `test_footer_closes_every_page_quietly` | Every page ends with the footer, without the student note | Design |
+| home | `test_footer_offers_the_ways_in_by_group` | Explore, Account and House, with a link to the privacy page | Footer |
+| home | `test_footer_offers_one_way_to_sell` | One "Sell your work" button, to For artists | Footer |
+| home | `test_footer_offers_account_ways_by_state` | Log in and Create an account for visitors; Your account once logged in | Footer |
+| home | `test_social_links_open_in_a_new_tab_with_a_name` | Instagram and YouTube open in a new tab, each named for screen readers | Footer |
+| home | `test_privacy_page_is_public` | The privacy page opens for everyone | Privacy |
+| home | `test_names_each_cookie_and_why` | It names sessionid, csrftoken and theme, and says there is no tracking | Privacy |
+| home | `test_says_card_details_never_reach_the_house` | It says card details go only to Stripe | Privacy |
 | home | `test_without_the_demo_it_stops_with_an_error` | `refresh_demo` stops with an error when there is no demo | Demo refresh |
 | home | `test_open_auction_gets_a_later_end` | An open demo auction ending soon gets a later end | Demo refresh |
 | home | `test_open_auction_keeps_its_bids` | An extended auction keeps its bids | Demo refresh |
@@ -1199,6 +1206,17 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Open the home, artwork and login pages | The logo 32 px from the window's left edge on all three | Pass (measured in headless Chrome) |
 | Scroll 1500 px on the artwork, auctions and login pages | The menu stays at the top | Pass (measured in headless Chrome) |
 
+### Footer and privacy page
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/auctions/ logged out, in Black and White | The footer: the house, Sell your work, Explore / Account / House, Instagram and YouTube, the theme switch | Pass (headless Chrome, 1440 px) |
+| Select Instagram or YouTube in the footer | The site opens in a new tab | Pending |
+| From http://127.0.0.1:8001/auctions/, select How it works in the footer | The home page opens with How it works already open | Pending |
+| Open http://127.0.0.1:8001/privacy/ | What is kept, payments, the three cookies and how an account is closed | Pass (headless Chrome, 1440 px) |
+| W3C Nu on the auctions and privacy pages | No errors | Pass |
+| The full suite after the footer | 519 tests OK | Pass |
+
 ### The auctions page in the soft room
 
 Rebuilt on 29 December from the shared components, after Rai's review of the old page. Checked on the development server, logged out, with the demo data.
@@ -1235,7 +1253,7 @@ Checked on the development server, logged out, with headless Chrome screenshots 
 | Open http://127.0.0.1:8001/for-artists/ in Black and White (29 Dec, rebuilt from the shared components) | The room's light and leaves behind the page; How a sale works as four numbered steps under a fine rule; Questions on the title's line; sold works in thin frames; artist tiles with a circle | Pass on the development server |
 | Select Questions | Four short answers open on a soft panel, apart from the steps; the plus turns into a cross | Pass on the development server |
 | Check the page and the home page in the W3C Nu checker | No errors | Pass (vnu, run locally) |
-| As `rai-ghost` (site), with a portrait on the profile | Their tile's circle shows the portrait | Pending |
+| As `artist-a` (site), the artist shown as ghost-bw, with a portrait on the profile | Their tile's circle shows the portrait | Pending |
 
 ### Submitting a work in a paper folder
 

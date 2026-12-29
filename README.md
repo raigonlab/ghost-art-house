@@ -373,6 +373,8 @@ erDiagram
 - **For artists:** the page Sell leads visitors and buyers to. It opens on an empty room where a covered work waits on a plinth, like a ghost, with "This place is waiting for your work." It says why to sell here: a 5% commission, never more, the artist's own price, shipping and frame, payment within 48 hours, and curation. It then shows a sale in four numbered steps from the artist's side, with a Questions button that opens the terms as short answers (what it costs, who sets the price, what happens if the winner does not pay, who chooses the works), and proof from the real data: the works already sold, and the artists showing, each in a tile with where they ship from, how many works they have, a few words of their own and a circle with their portrait, or one of their works if they have none. The page lies in the same room as the home page, with its light and leaves. Artists who already have a profile go from Sell straight to submitting a work.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
 - **Black or White:** a theme switch in the footer of every page, remembered on the next visit. Stripe's card fields follow it.
+- **The footer:** every page closes with the house in one line, one way to sell ("Sell your work"), the ways in by group (Explore, Account, House), links to Instagram and YouTube that open in a new tab, and the theme switch.
+- **Privacy and cookies:** a short page that says what the house keeps, who sees a buyer's address (only the artist of that sale), that card details never reach the house, and the three cookies it sets (`sessionid`, `csrftoken`, `theme`). All three are needed for the site to work, so there is no cookie banner.
 
 ### For buyers
 
@@ -566,6 +568,7 @@ Python 3.12 and a Neon database are required.
 ### Code
 
 - [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/): layout, the collapsible navigation menu, alerts and form styling. Each use is marked with a comment linking to the documentation it came from.
+- [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT licence): the Instagram and YouTube icons in the footer, copied as inline SVG, so no icon library is loaded.
 - [Django documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/): the built-in authentication views used for logging in and out.
 - [Stripe documentation](https://docs.stripe.com/payments/accept-a-payment?platform=web&ui=elements): creating the payment on the server and mounting the Payment Element in `checkout/payments.py` and `static/js/checkout.js`, both marked with a comment linking to it. Its [webhook guide](https://docs.stripe.com/webhooks) for checking the signature of Stripe's notices, in `checkout/payments.py` and the tests.
 
