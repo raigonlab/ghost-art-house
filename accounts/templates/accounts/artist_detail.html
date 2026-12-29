@@ -36,7 +36,7 @@
                     <li class="auction-card">
                         <a href="{% url 'artworks:detail' artwork.pk %}">
                             <span class="auction-picture">
-                                <img{% if artwork.is_mono %} class="work-mono"{% endif %} src="{{ artwork.image|picture:1200 }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                                <img{% if artwork.is_mono %} class="work-mono"{% endif %} src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}" loading="lazy">
                             </span>
                             <span class="auction-caption">
                                 <span class="auction-line"><span class="auction-title">{{ artwork.title }}</span></span>
