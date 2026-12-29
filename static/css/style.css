@@ -1668,7 +1668,15 @@ code {
     right: 0;
     left: 0;
     --header-glass: 12, 12, 13;
-    --header-alpha: 0.6;
+    --header-alpha: 0.94;
+}
+
+/* Over the story's photos the band is nearly solid and not blurred: a
+   blur samples the photo beyond the band, so a bright window leaked as a
+   pale halo under it, and the photo seemed to move behind the menu */
+.site-header-over::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .site-header-over .site-name,
