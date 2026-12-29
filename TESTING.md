@@ -1085,7 +1085,7 @@ Checked on the development server, logged out, with headless Chrome screenshots 
 | Use the page with the keyboard and a screen reader | Links in order with visible focus; the ghosts and the stroke are skipped | Pending |
 | On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pending |
 | As `rai` (site), open the sale page of Pillar on the development server | "Final price €208 · Commission, 5% −€10.40 · Shipping €25 · You receive €222.60"; no errors in the W3C Nu checker | Pass |
-| Open the For artists page with the plinth photo in place | The covered work in an empty room, the words light and readable over it | Pending: waiting for the photo |
+| Open http://127.0.0.1:8001/for-artists/ at 1440 px | The covered work in an empty room, the words light and readable over it | Pass |
 
 ## User Story Testing
 

@@ -560,6 +560,7 @@ Python 3.12 and a Neon database are required.
 - Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 
 - The three photos of the home page's story (the artist at a long table, the hand with the brush, and the large portrait in a bright room): images I made with ChatGPT, under my direction. See AI Usage.
+- The photo at the top of the For artists page (a covered work on a plinth in an empty room): an image I made with ChatGPT, under my direction. See AI Usage.
 
 Demo images are small copies, without location or camera data.
 
@@ -568,5 +569,5 @@ Demo images are small copies, without location or camera data.
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and visual direction, the architecture and business decisions, the review of every block of code and the manual testing.
-- **AI images:** the three photos of the home page's story were made with ChatGPT, directed by me; they show the idea of an artist at work and of a work at home, not a real person or place.
+- **AI images:** the three photos of the home page's story and the plinth photo of the For artists page were made with ChatGPT, directed by me; they show the idea of an artist at work, of a work at home and of a place waiting for a work, not a real person or place.
 - **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories, the data schema and the wireframes, and generating the code under my direction.
