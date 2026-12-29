@@ -98,7 +98,9 @@ body {
 .checkout-step,
 .certificate dt,
 .home-more,
-.site-footer {
+.footer-base,
+.footer-links h2,
+.footer-cta {
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
@@ -1329,9 +1331,8 @@ h2 {
 
 /* Footer: quiet, small and aligned with the content */
 .site-footer {
-    max-width: 80rem;
-    margin-inline: auto;
-    padding: 2rem 1.5rem 3rem;
+    margin-top: 4rem;
+    padding: 4rem 2rem 2rem;
     border-top: 1px solid var(--line);
     color: var(--muted);
 }
@@ -1659,7 +1660,7 @@ h2 {
 }
 
 .page-wall .site-footer {
-    border-top-color: #2a2b2c;
+    border-top-color: var(--wall-line);
 }
 
 .page-wall a:focus-visible,
@@ -1965,12 +1966,128 @@ h2 {
 
 /* The theme switch in the footer: two words, the one in use underlined
    and announced as pressed */
-.site-footer {
+/* The footer: the house and its one call to action on the left, the
+   ways in by group on the right, then a quiet line with the theme. On a
+   phone everything stacks, in that order */
+.footer-main {
+    display: grid;
+    gap: 3rem;
+    padding-bottom: 3rem;
+}
+
+@media (min-width: 768px) {
+    .footer-main {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+}
+
+.footer-name {
+    color: var(--wall-ink, var(--ink));
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.site-footer .footer-line {
+    max-width: 24rem;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+/* The one call to action: the shared round button */
+.footer-cta {
+    display: inline-block;
+    margin-top: 1.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--wall-line-strong, var(--line-strong));
+    border-radius: 999px;
+    color: var(--wall-ink, var(--ink));
+    text-decoration: none;
+}
+
+.footer-cta:hover {
+    border-color: var(--wall-ink, var(--ink));
+}
+
+.footer-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 2rem;
+}
+
+.footer-links h2 {
+    margin: 0 0 1rem;
+    color: var(--wall-muted, var(--muted));
+    font-weight: 400;
+}
+
+.footer-links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-links li + li {
+    margin-top: 0.6rem;
+}
+
+.footer-links a {
+    color: var(--wall-ink, var(--ink));
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
+.footer-base {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--wall-line, var(--line));
+}
+
+/* Social links: two quiet icons on the base line, before the theme */
+.footer-social {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-social a {
+    display: block;
+    color: var(--wall-muted, var(--muted));
+}
+
+.footer-social a:hover {
+    color: var(--wall-ink, var(--ink));
+}
+
+.footer-social svg {
+    display: block;
+}
+
+/* The privacy page: the shared head, then short labelled answers */
+.privacy-page {
+    max-width: 48rem;
+}
+
+.privacy-page h2 {
+    margin: 3rem 0 1rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+.privacy-page .artwork-spec div {
+    grid-template-columns: 8rem 1fr;
 }
 
 .theme-switch {
