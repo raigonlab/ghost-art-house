@@ -80,10 +80,6 @@
     </details>
 </section>
 
-{% if has_ghosts %}
-    {% include 'home/includes/particles_filter.html' %}
-{% endif %}
-
 {% if artworks %}
     <!-- The wall: a still composition on an invisible grid, never three
          works in a row. Each place is fixed in the stylesheet, so the
@@ -95,8 +91,8 @@
                      keyboard and screen readers, so each work is one stop -->
                 <a class="drift-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true">
                     {% if artwork.sold_price %}
-                        <!-- The ghost: a sold artwork stays on the wall as a
-                             scatter of particles. Decorative: the caption
+                        <!-- The ghost: a sold artwork stays on the wall as
+                             its own image, faded. Decorative: the caption
                              says "Sold" in words and names the link. -->
                         <span class="drift-ghost" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></span>
                     {% else %}

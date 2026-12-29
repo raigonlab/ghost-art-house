@@ -65,7 +65,6 @@ def index(request):
         'ending_first': ending_first(artworks),
         'artworks': wall,
         'live_count': sum(1 for a in artworks if a.live_auctions),
-        'has_ghosts': any(a.sold_price for a in wall),
     }
     return render(request, 'home/index.html', context)
 

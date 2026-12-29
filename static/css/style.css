@@ -536,18 +536,18 @@ h2 {
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
-/* The ghost: a sold artwork stays on the wall as a scatter of light
-   particles, denser where the work is dark. The filter is drawn in the
-   home page's template; with no frame, the dots float on the wall */
+/* The ghost: a sold artwork stays on the wall as its own image, faded
+   to grey in its frame, so visitors still recognise it while the works
+   on sale keep their colour and come first */
 .drift-ghost {
     display: block;
 }
 
-.drift .drift-ghost img {
-    padding: 0;
-    background: none;
+.drift .drift-ghost img,
+.artists-ghost img {
+    filter: grayscale(1);
+    opacity: 0.38;
     box-shadow: none;
-    filter: url("#particles");
 }
 
 /* Caption in two lines: the title with its artist, then the data */
@@ -1143,10 +1143,6 @@ h2 {
     opacity: 0.6;
 }
 
-[data-theme="white"] .particles-colour {
-    flood-color: #2a2a28;
-}
-
 [data-theme="white"] .drift-item img {
     box-shadow: 0 14px 30px rgba(0, 0, 0, 0.14);
 }
@@ -1543,7 +1539,6 @@ h2 {
     width: 10.5rem;
     height: auto;
     margin-bottom: 1rem;
-    filter: url("#particles");
 }
 
 .artists-list a {
