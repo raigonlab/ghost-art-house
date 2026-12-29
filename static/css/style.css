@@ -2083,10 +2083,16 @@ code {
     list-style: none;
 }
 
+/* From tablets up the works gather in the centre, like the Grid: four
+   at most in a row, and empty places fold away, so two sold works stand
+   in the middle of the wall. The words above keep the left edge */
 @media (min-width: 768px) {
     .sold-list {
-        grid-template-columns: repeat(4, minmax(0, 14rem));
+        grid-template-columns: repeat(auto-fit, 14rem);
+        justify-content: center;
         gap: 2.5rem;
+        max-width: calc(4 * 14rem + 3 * 2.5rem);
+        margin-inline: auto;
     }
 }
 
