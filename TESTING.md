@@ -477,7 +477,10 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_no_notice_once_the_auction_has_started` | The notice goes once the auction exists | Approval notice |
 | artworks | `test_no_notice_for_a_work_still_waiting` | A pending work gives no notice | Approval notice |
 | artworks | `test_nobody_else_sees_it` | Visitors and other artists never see it | Approval notice |
-| home | `test_each_step_has_a_drawn_icon` | Each of the four steps has its drawn icon, hidden from screen readers | For artists |
+| home | `test_a_sale_reads_as_four_numbered_steps` | The four steps of a sale use the shared numbered steps, with no icons | For artists |
+| home | `test_questions_open_on_request` | Questions opens the artist's terms as short answers | For artists |
+| home | `test_the_room_lies_behind_the_page` | The page has the home page's light and leaves, and its script | For artists |
+| home | `test_artist_tile_shows_the_portrait_when_there_is_one` | An artist's tile shows their portrait, or one of their works if they have none | For artists |
 | artworks | `test_artist_chooses_style_colour_and_mood` | The artist's form saves a style, colour and mood | Tags |
 | artworks | `test_each_one_is_required` | A submission without style, colour or mood shows an error | Tags |
 | artworks | `test_a_choice_outside_the_list_is_refused` | A value outside the fixed lists is refused | Tags |
@@ -503,7 +506,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_states_the_terms_honestly` | It states the 5% commission, never more, and payment within 48 hours | For artists |
 | home | `test_shows_works_already_sold_as_ghosts` | A paid sale shows with its title, "Sold · €130" and its image, as on the home page | For artists |
 | home | `test_no_sales_means_no_sold_section` | Without sales, the sold section is left out | For artists |
-| home | `test_lists_artists_with_their_public_works` | An artist shows with a link to their portfolio and "Ships from Portugal · 2 works"; a pending work is not counted, and an artist with only pending works is left out | For artists |
+| home | `test_lists_artists_with_their_public_works` | An artist shows in a tile with a link to their portfolio, "Ships from Portugal", "2 works" and their bio; a pending work is not counted, and an artist with only pending works is left out | For artists |
 | home | `test_start_selling_leads_to_submitting_a_work` | Both Start selling buttons lead to submitting a work | For artists |
 | home | `test_sell_in_the_menu_leads_here_for_visitors_and_buyers` | Sell in the menu leads visitors and buyers to this page | For artists |
 | home | `test_sell_marks_this_page_as_current` | On this page, Sell is marked as the current page | For artists |
@@ -1177,6 +1180,10 @@ Checked on the development server, logged out, with headless Chrome screenshots 
 | On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pending |
 | As `rai` (site), open the sale page of Pillar on the development server | "Final price €208 · Commission, 5% −€10.40 · Shipping €25 · You receive €222.60"; no errors in the W3C Nu checker | Pass |
 | Open http://127.0.0.1:8001/for-artists/ at 1440 px | The covered work in an empty room, the words light and readable over it | Pass |
+| Open http://127.0.0.1:8001/for-artists/ in Black and White (29 Dec, rebuilt from the shared components) | The room's light and leaves behind the page; How a sale works as four numbered steps under a fine rule; Questions on the title's line; sold works in thin frames; artist tiles with a circle | Pass on the development server |
+| Select Questions | Four short answers open on a soft panel, apart from the steps; the plus turns into a cross | Pass on the development server |
+| Check the page and the home page in the W3C Nu checker | No errors | Pass (vnu, run locally) |
+| As `rai-ghost` (site), with a portrait on the profile | Their tile's circle shows the portrait | Pending |
 
 ### Submitting a work in a paper folder
 

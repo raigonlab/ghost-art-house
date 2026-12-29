@@ -24,8 +24,8 @@ class StoryHeroTests(TestCase):
     """
     The page opens on a story in three full-screen steps, the studio's own
     photos: made (the artist at work), finished (the hand with the brush)
-    and on your wall (a large work in a calm, sunlit living room). The bar under it
-    names the work on sale whose auction ends first.
+    and on your wall (a large work in a calm, sunlit living room). The bar
+    under it names the work on sale whose auction ends first.
     """
 
     def setUp(self):
@@ -454,11 +454,11 @@ class GalleryWallTests(TestCase):
     def test_how_it_works_opens_on_request(self):
         response = self.client.get('/')
         self.assertContains(
-            response, '<details class="collection-how" id="how-it-works">'
+            response, '<details class="section-more" id="how-it-works">'
         )
         self.assertContains(
             response,
-            '<summary>How it works <span class="how-toggle" '
+            '<summary>How it works <span class="section-toggle" '
             'aria-hidden="true">+</span></summary>',
             html=True,
         )
@@ -472,7 +472,7 @@ class GalleryWallTests(TestCase):
         ):
             self.assertContains(
                 response,
-                f'<span class="how-number">{number}</span>'
+                f'<span class="step-number">{number}</span>'
                 f'<strong>{title}</strong>',
             )
 
@@ -673,11 +673,28 @@ class ForArtistsTests(TestCase):
         make_artwork(rai, title='Arch', status=Artwork.Status.APPROVED)
         make_artwork(rai, title='Bust')
         make_artwork(make_artist('edna'), title='Heat')
+        rai.artist_profile.bio = 'Charcoal drawings on cotton paper.'
+        rai.artist_profile.save()
         response = self.client.get(self.url)
         portfolio = reverse('accounts:artist', args=[rai.artist_profile.pk])
         self.assertContains(response, f'href="{portfolio}"')
-        self.assertContains(response, 'Ships from Portugal · 2 works')
+        self.assertContains(response, 'class="artist-tile"')
+        self.assertContains(response, 'Ships from Portugal')
+        self.assertContains(response, '2 works')
+        self.assertContains(response, 'Charcoal drawings on cotton paper.')
         self.assertNotContains(response, 'Edna')
+
+    def test_artist_tile_shows_the_portrait_when_there_is_one(self):
+        # The circle stands for the artist: their portrait if they added
+        # one, otherwise one of their works
+        rai = make_artist('rai')
+        work = make_artwork(rai, title='Ring', status=Artwork.Status.APPROVED)
+        response = self.client.get(self.url)
+        self.assertContains(response, work.image.url)
+        rai.artist_profile.portrait = make_image('rai.jpg')
+        rai.artist_profile.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, rai.artist_profile.portrait.url)
 
     def test_the_hero_waits_for_a_work_on_a_plinth(self):
         response = self.client.get(self.url)
@@ -687,15 +704,39 @@ class ForArtistsTests(TestCase):
         )
         self.assertNotContains(response, 'charcoal')
 
-    def test_each_step_has_a_drawn_icon(self):
-        # Decorative: the step's heading already says it in words
+    def test_a_sale_reads_as_four_numbered_steps(self):
+        # The same numbered steps as the home page, with no icons
         response = self.client.get(self.url)
+        for number, title in (
+            ('01', 'Hang it'),
+            ('02', 'The curator looks'),
+            ('03', 'Collectors bid'),
+            ('04', 'It leaves the studio'),
+        ):
+            self.assertContains(
+                response,
+                f'<span class="step-number">{number}</span>'
+                f'<strong>{title}</strong>',
+            )
+        self.assertNotContains(response, 'step-icon')
+
+    def test_questions_open_on_request(self):
+        # The artist's terms, as short answers behind the round button
+        response = self.client.get(self.url)
+        self.assertContains(response, '<details class="section-more">')
         self.assertContains(
             response,
-            '<svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"'
-            ' focusable="false">',
-            count=4,
+            '<summary>Questions <span class="section-toggle" '
+            'aria-hidden="true">+</span></summary>',
+            html=True,
         )
+        self.assertContains(response, '<strong>What does it cost?</strong>')
+
+    def test_the_room_lies_behind_the_page(self):
+        # The same light and leaves as the home page
+        response = self.client.get(self.url)
+        self.assertContains(response, '<div class="wall-light"')
+        self.assertContains(response, 'js/wall-light.js')
 
     def test_start_selling_leads_to_submitting_a_work(self):
         response = self.client.get(self.url)

@@ -881,7 +881,7 @@ h2 {
     max-height: 75vh;
     object-fit: contain;
     object-position: left top;
-    padding: 1.5%;
+    padding: 2.5px;
     background-color: var(--frame, rgba(217, 216, 212, 0.5));
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
@@ -1671,11 +1671,30 @@ h2 {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The collection: a large title over a small count, How it works as a
-   quiet button on the title's line, and a fine rule closing the block */
-.collection-head {
+/* ---------------------------------------------------------------
+   Components shared by every page (decided 29 Dec), so each new page
+   is built from the same parts instead of its own styles:
+   - section head: a large title over a small count in the data voice,
+     closed by a fine rule;
+   - "more" button: a round pill on the title's line that opens a
+     layer of answers, like a short FAQ in place;
+   - numbered steps: 01, 02, 03… side by side, parted by fine rules;
+   - thin frame: 2.5px of the theme's frame colour around a work.
+   Colours come from the room (--wall-*) where the page has one, and
+   from the site's own colours anywhere else.
+   --------------------------------------------------------------- */
+.section-head {
     position: relative;
-    padding: 7rem 0 0;
+    padding-top: 6rem;
+}
+
+.collection-head {
+    padding-top: 7rem;
+}
+
+.section-title {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--wall-line, var(--line));
 }
 
 .section-title h2 {
@@ -1686,9 +1705,9 @@ h2 {
     letter-spacing: -0.025em;
 }
 
-.collection-count,
-.collection-how summary,
-.how-number,
+.section-count,
+.section-more summary,
+.step-number,
 .sold-data {
     font-family: var(--font-data);
     font-size: 0.75rem;
@@ -1696,104 +1715,120 @@ h2 {
     text-transform: uppercase;
 }
 
-.collection-count {
+.section-count {
     margin: 0.6rem 0 0;
     color: var(--wall-muted, var(--muted));
 }
 
-.collection-how {
-    margin-top: 2rem;
-    border-top: 1px solid var(--wall-line);
-}
-
 /* The button: a pill with a plus that turns into a cross when open */
-.collection-how summary {
+.section-more summary {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1rem;
+    margin-top: 1.5rem;
     padding: 0.55rem 1rem;
-    border: 1px solid var(--wall-line-strong);
+    border: 1px solid var(--wall-line-strong, var(--line-strong));
     border-radius: 999px;
     list-style: none;
     cursor: pointer;
 }
 
-.collection-how summary::-webkit-details-marker {
+.section-more summary::-webkit-details-marker {
     display: none;
 }
 
-.collection-how summary:hover {
-    border-color: var(--wall-ink);
+.section-more summary:hover {
+    border-color: var(--wall-ink, var(--ink));
 }
 
-.how-toggle {
+.section-toggle {
     display: inline-block;
     font-size: 1rem;
     line-height: 1;
     transition: transform 0.2s ease;
 }
 
-.collection-how[open] .how-toggle {
+.section-more[open] .section-toggle {
     transform: rotate(45deg);
 }
 
-/* Open: three numbered steps, side by side from tablets up, parted by
-   fine rules instead of boxes */
-.how-facts {
+/* Open, the answers lie on a soft panel, so they never read as the
+   page's own steps beside them */
+.section-more .steps {
+    margin-top: 2rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--wall-line, var(--line));
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="white"] .section-more .steps {
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+/* Numbered steps: one under another on a phone, side by side from
+   tablets up, parted by fine rules instead of boxes */
+.steps {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--wall-muted);
+    color: var(--wall-muted, var(--muted));
     font-size: 0.9rem;
     line-height: 1.55;
 }
 
-.how-facts li {
+.steps li {
     padding: 1.5rem 0;
-    border-bottom: 1px solid var(--wall-line);
+    border-bottom: 1px solid var(--wall-line, var(--line));
 }
 
-.how-facts strong {
+.steps li:last-child {
+    border-bottom: 0;
+}
+
+.steps strong {
     display: block;
     margin-bottom: 0.5rem;
-    color: var(--wall-ink);
+    color: var(--wall-ink, var(--ink));
     font-size: 1.05rem;
     font-weight: 500;
 }
 
-.how-number {
+.step-number {
     display: block;
     margin-bottom: 1rem;
 }
 
 @media (min-width: 768px) {
     /* The button moves to the right of the title, on its line */
-    .collection-how summary {
+    .section-more summary {
         position: absolute;
-        top: 8.5rem;
+        top: 6.5rem;
         right: 0;
         margin-top: 0;
     }
 
-    .how-facts {
-        grid-template-columns: repeat(3, 1fr);
+    .collection-head .section-more summary {
+        top: 7.5rem;
     }
 
-    .how-facts li {
+    .steps {
+        grid-template-columns: repeat(var(--step-count, 3), 1fr);
+    }
+
+    .steps li {
         padding: 1.5rem 2rem 1.5rem 0;
         border-bottom: 0;
     }
 
-    .how-facts li + li {
+    .steps li + li {
         padding-left: 2rem;
-        border-left: 1px solid var(--wall-line);
+        border-left: 1px solid var(--wall-line, var(--line));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .how-toggle {
+    .section-toggle {
         transition: none;
     }
 }
@@ -1802,9 +1837,7 @@ h2 {
    each work as its own image, in full colour, in its own section apart
    from the wall, so "Sold" is said by its place and caption */
 .sold-section {
-    margin: 8rem 0 4rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--wall-line);
+    margin: 2rem 0 4rem;
 }
 
 /* One row of equal places: two on a phone, four from tablets up */
@@ -1951,8 +1984,7 @@ h2 {
 }
 
 /* Small labels and numbers speak in the data voice */
-.artists-label,
-.artists-facts dt {
+.artists-label {
     color: var(--muted);
     font-family: var(--font-data);
     font-size: 0.6875rem;
@@ -2026,112 +2058,98 @@ h2 {
     color: #111111;
 }
 
-/* 2. Four facts side by side, one under another on a phone */
-.artists-facts {
-    padding: 5rem 0;
-    border-bottom: 1px solid var(--line);
+/* 2. The steps of a sale: the shared numbered steps, four in a row,
+   under the section's fine rule */
+.steps-four {
+    --step-count: 4;
 }
 
-.artists-facts dl {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
-    margin: 0;
-}
-
-.artists-facts dd {
-    margin: 0.6rem 0 0;
-    font-size: 1.25rem;
-    line-height: 1.3;
-}
-
-/* 3. The steps, each under a thin rule */
 .artists-steps {
-    padding: 6rem 0;
+    margin-top: 1rem;
 }
 
-.artists-steps h2,
-.artists-proof h2 {
-    margin: 0 0 3rem;
-    font-size: 1.75rem;
-    font-weight: 500;
-}
-
-.artists-steps ol {
+/* 4. The artists: a tile each, its words on the left and one of the
+   artist's works in a circle on the right, standing for the artist as
+   a portrait would. Square corners, like every panel on the site */
+.artist-tiles {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
-    margin: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+    margin: 2.5rem 0 0;
     padding: 0;
     list-style: none;
 }
 
-.artists-steps li {
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--line-strong);
-}
-
-.artists-steps h3 {
-    margin: 1.5rem 0 0.5rem;
-    font-size: 1.25rem;
-    font-weight: 500;
-}
-
-.artists-steps p {
-    margin: 0;
-    color: var(--muted);
-}
-
-/* 4. Proof: the ghosts of sold works, then the artists in frames */
-.artists-proof {
-    padding: 2rem 0 4rem;
-}
-
-.artists-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4rem 6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.artists-list a {
+.artist-tile {
     display: grid;
-    grid-template-columns: 9rem auto;
-    grid-template-rows: auto auto;
-    align-items: end;
-    column-gap: 1.5rem;
-    color: inherit;
-    text-decoration: none;
+    grid-template-columns: 1fr 8rem;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 2rem;
+    border: 1px solid var(--wall-line, var(--line));
+    background-color: rgba(255, 255, 255, 0.04);
 }
 
-.artists-list img {
-    grid-row: 1 / 3;
-    width: 9rem;
-    height: 11rem;
-    padding: 3%;
-    object-fit: cover;
-    background-color: rgba(217, 216, 212, 0.5);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+[data-theme="white"] .artist-tile {
+    background-color: rgba(255, 255, 255, 0.45);
 }
 
-.artists-name {
+.artist-tile-label {
+    margin: 0 0 0.6rem;
+    color: var(--wall-muted, var(--muted));
+    font-family: var(--font-data);
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* The place and the count, each on its own line */
+.artist-tile-label span {
+    display: block;
+}
+
+.artist-tile h3 {
+    margin: 0 0 0.75rem;
     font-size: 1.75rem;
     font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.artist-tile h3 a {
+    color: var(--wall-ink, var(--ink));
     text-decoration: underline;
     text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
+    text-underline-offset: 0.25em;
 }
 
-.artists-list .artists-label {
-    margin-top: 0.5rem;
+/* A few words of the artist's own, three lines at most */
+.artist-tile-bio {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--wall-muted, var(--muted));
+    font-size: 0.9rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.artist-tile img {
+    width: 8rem;
+    height: 8rem;
+    padding: 2.5px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--frame, rgba(217, 216, 212, 0.5));
 }
 
 /* 5. The last word */
 .artists-end {
+    margin-top: 6rem;
     padding: 6rem 0 4rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--wall-line, var(--line));
 }
 
 .artists-end h2 {
@@ -2141,25 +2159,15 @@ h2 {
     letter-spacing: -0.02em;
 }
 
-/* In White, the frames turn dark grey and the shadows soften */
-[data-theme="white"] .artists-list img {
-    background-color: rgba(42, 42, 40, 0.75);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-}
-
 @media (max-width: 767px) {
-    .artists-facts dl,
-    .artists-steps ol {
-        grid-template-columns: 1fr;
+    .artist-tile {
+        grid-template-columns: 1fr 5.5rem;
+        padding: 1.5rem;
     }
 
-    .artists-list a {
-        grid-template-columns: 6rem auto;
-    }
-
-    .artists-list img {
-        width: 6rem;
-        height: 7.5rem;
+    .artist-tile img {
+        width: 5.5rem;
+        height: 5.5rem;
     }
 }
 
@@ -2283,21 +2291,3 @@ h2 {
     }
 }
 
-/* The steps' drawn icons: thin, slightly uneven lines, like a sketch */
-.step-icon {
-    display: block;
-    width: 3.5rem;
-    height: 3.5rem;
-    margin-bottom: 1.25rem;
-    color: var(--ink);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.step-icon .step-icon-fill {
-    fill: currentColor;
-    stroke: none;
-}
