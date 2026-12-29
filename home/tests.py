@@ -479,6 +479,22 @@ class GalleryWallTests(TestCase):
         self.assertNotIn(sold, response.context['artworks'])
         self.assertNotContains(response, 'drift-ghost')
 
+    def test_the_wall_leaves_out_works_with_no_live_auction(self):
+        # An auction that ended with no bids, or a work never auctioned,
+        # has nothing to bid on: it waits off the wall until relisted
+        ring = self.on_sale('Ring')
+        ended = make_artwork(
+            self.artist, title='Bloom', status=Artwork.Status.APPROVED
+        )
+        make_auction(ended, ends_at=timezone.now() - timedelta(days=1))
+        waiting = make_artwork(
+            self.artist, title='Arch', status=Artwork.Status.APPROVED
+        )
+        wall = self.client.get('/').context['artworks']
+        self.assertIn(ring, wall)
+        self.assertNotIn(ended, wall)
+        self.assertNotIn(waiting, wall)
+
     def test_sold_works_gather_under_recently_sold(self):
         sold = make_paid_order(make_buyer()).auction.artwork
         response = self.client.get('/')
