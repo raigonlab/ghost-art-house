@@ -2504,8 +2504,8 @@ code {
     gap: 1.5rem;
     align-items: center;
     padding: 2rem;
-    border: 1px solid var(--wall-line, var(--line));
-    background-color: rgba(255, 255, 255, 0.04);
+    /* No outline: the tile stands apart by its own paper tone */
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 [data-theme="white"] .artist-tile {
