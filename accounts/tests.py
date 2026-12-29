@@ -1,13 +1,18 @@
 """Tests for the accounts app: accounts, login and artist profiles."""
 
+from datetime import timedelta
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.db.models import ProtectedError
 from django.core.files.storage import default_storage
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from artworks.models import Artwork
 from artworks.tests import IN_MEMORY_STORAGE, make_artwork, make_image
+from auctions.models import Auction
 
 from .models import ArtistProfile
 
@@ -533,6 +538,41 @@ class ArtistPageTests(TestCase):
         self.user.is_active = False
         self.user.save()
         self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_page_hangs_in_the_soft_room(self):
+        # The same room and parts as the auctions list
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="page-wall page-soft"')
+        self.assertContains(response, 'class="wall-leaves"')
+
+    def test_works_hang_in_the_shared_grid(self):
+        self.add_artwork('Low Tide', Artwork.Status.APPROVED)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="auction-grid"')
+        self.assertContains(response, 'class="auction-picture"')
+        self.assertContains(
+            response, '<p class="section-count">1 work on show</p>',
+            html=True,
+        )
+
+    def test_each_work_says_where_its_sale_stands(self):
+        on_sale = self.add_artwork('Low Tide', Artwork.Status.APPROVED)
+        Auction.objects.create(
+            artwork=on_sale, starting_price=Decimal('120.00'),
+            ends_at=timezone.now() + timedelta(days=7, hours=1),
+        )
+        self.add_artwork('Resting', Artwork.Status.APPROVED)
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            '<span class="auction-data">€120 · 7 days left</span>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<span class="auction-data">Not at auction</span>',
+            html=True,
+        )
 
     def test_portrait_is_shown_with_a_description(self):
         self.profile.portrait = make_image('portrait.png')

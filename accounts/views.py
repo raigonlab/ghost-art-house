@@ -5,6 +5,7 @@ from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Prefetch
 from django.shortcuts import redirect
 from django.views.generic import (
     CreateView, DetailView, TemplateView, UpdateView,
@@ -143,5 +144,14 @@ class ArtistDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['artworks'] = self.object.artworks.public()
+        # Each work with its live auction and price, or its final price
+        # once sold, so its caption says where its sale stands
+        context['artworks'] = (
+            self.object.artworks.public().with_sold_price()
+            .prefetch_related(Prefetch(
+                'auctions',
+                queryset=Auction.objects.live().with_price_now(),
+                to_attr='live_auctions',
+            ))
+        )
         return context

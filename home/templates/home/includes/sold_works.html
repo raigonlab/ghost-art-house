@@ -6,7 +6,7 @@
 <ul class="sold-list">
     {% for artwork in sold %}
         <li>
-            <a class="sold-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true"><img src="{{ artwork.image|picture:800 }}" alt="" loading="lazy"></a>
+            <a class="sold-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true"><img{% if artwork.is_mono %} class="work-mono"{% endif %} src="{{ artwork.image|picture:800 }}" alt="" loading="lazy"></a>
             <p><a href="{% url 'artworks:detail' artwork.pk %}"><em>{{ artwork.title }}</em></a> by {{ artwork.artist.display_name }}</p>
             <p class="sold-data">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</p>
         </li>

@@ -752,22 +752,38 @@ class ArtworkPageTests(TestCase):
             response, '<summary>About the work</summary>', html=True
         )
         self.assertContains(response, 'A grey morning on the estuary.')
-        self.assertContains(response, 'Oil on canvas')
+        # Medium and year as labelled pairs, like the facts above
+        self.assertContains(
+            response, '<dt>Medium</dt><dd>Oil on canvas</dd>', html=True
+        )
 
     def test_dispatch_time_is_shown(self):
         response = self.client.get(self.url)
-        self.assertContains(response, 'Dispatched within 5 days of payment')
+        self.assertContains(
+            response,
+            '<dt>Dispatch</dt><dd>Within 5 days of payment</dd>',
+            html=True,
+        )
 
     def test_framing_is_shown_when_available(self):
         self.artwork.framing_price = Decimal('60.00')
         self.artwork.framing_days = 7
         self.artwork.save()
         response = self.client.get(self.url)
-        self.assertContains(response, 'Framing available: +€60, +7 days')
+        self.assertContains(
+            response,
+            '<dt>Framing</dt><dd>Optional, €60 · adds 7 days</dd>',
+            html=True,
+        )
+        self.assertContains(
+            response, 'Chosen at checkout. Bids are for the unframed work.'
+        )
 
-    def test_framing_is_not_mentioned_when_unavailable(self):
+    def test_framing_says_when_it_is_not_offered(self):
         response = self.client.get(self.url)
-        self.assertNotContains(response, 'Framing available')
+        self.assertContains(
+            response, '<dt>Framing</dt><dd>Not offered</dd>', html=True
+        )
 
     def test_image_opens_in_a_larger_view(self):
         response = self.client.get(self.url)

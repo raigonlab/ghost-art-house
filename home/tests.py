@@ -434,6 +434,16 @@ class GalleryWallTests(TestCase):
         self.assertContains(self.client.get('/'), 'class="page-wall"')
         self.assertNotContains(self.client.get('/'), 'page-soft')
 
+    def test_black_and_white_works_are_marked_to_soften(self):
+        # Charcoal on white paper glares on the wall; the stylesheet
+        # softens only these, never a work in colour
+        ring = self.on_sale('Ring')
+        ring.colour = Artwork.Colour.MONO
+        ring.save()
+        self.on_sale('Arch')
+        response = self.client.get('/')
+        self.assertContains(response, 'class="work-mono"', count=1)
+
     def test_collection_has_a_title_and_counts_the_works_on_auction(self):
         self.on_sale('Ring')
         self.on_sale('Arch')

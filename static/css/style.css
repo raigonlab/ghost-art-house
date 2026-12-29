@@ -166,7 +166,7 @@ button:focus-visible {
     position: sticky;
     top: 0;
     z-index: 30;
-    padding: 1.25rem max(1.5rem, calc((100% - 77rem) / 2));
+    padding: 0.75rem max(1.5rem, calc((100% - 77rem) / 2));
 }
 
 /* The band itself, behind the menu, lightly frosted. It never catches
@@ -183,23 +183,16 @@ button:focus-visible {
     backdrop-filter: blur(12px);
 }
 
-/* On the home page the glass is dark, densest behind the menu, and
-   dissolves below it with no edge, like a ghost, over the photos and
-   the wall */
+/* On the home page the glass is dark in both themes, so the white menu
+   reads over the photos and the wall, and it ends on the same sharp
+   fine line as every other page */
 .site-header-over::before {
-    bottom: -2.5rem;
-    border-bottom: 0;
-    background: linear-gradient(180deg,
-        rgba(var(--header-glass), var(--header-alpha)) 0%,
-        rgba(var(--header-glass), calc(var(--header-alpha) * 0.8)) 50%,
-        rgba(var(--header-glass), 0) 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
+    border-bottom-color: rgba(255, 255, 255, 0.14);
 }
 
 /* Links that lead down the page stop below the fixed header */
 html {
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 4.5rem;
 }
 
 .site-name {
@@ -741,8 +734,47 @@ h2 {
     cursor: pointer;
 }
 
-.artwork-more p {
+/* Inside each layer, a short spec sheet: the label in the data voice on
+   the left, the value on the right, at the size of the facts above, so
+   the content never outweighs its own heading */
+.artwork-spec {
     margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+}
+
+.artwork-spec div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.artwork-spec dt {
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+    text-transform: uppercase;
+}
+
+.artwork-spec dd {
+    margin: 0;
+}
+
+.artwork-spec-note,
+.artwork-spec-note p {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+}
+
+.artwork-more summary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
 /* The artwork in a room, under the main image */
@@ -769,72 +801,36 @@ h2 {
     object-fit: contain;
 }
 
-/* Artist page: portrait and words first, then the artworks on show */
-.artist-page {
-    margin: 1rem 0 3rem;
-}
-
-.artist-header {
-    display: grid;
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
-}
-
-@media (min-width: 768px) {
-    .artist-header {
-        grid-template-columns: 12rem 1fr;
-        align-items: start;
-    }
+/* Artist page: built from the shared parts. The portrait sits in the
+   circle kept for people, in the thin frame, beside the name; the bio
+   stays short and quiet under the count */
+.artist-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
 }
 
 .artist-portrait {
-    width: 12rem;
+    flex: none;
+    width: 9rem;
     aspect-ratio: 1;
+    padding: 2.5px;
+    border-radius: 50%;
+    background-color: var(--frame, var(--line));
     object-fit: cover;
 }
 
-.artist-header h1 {
-    margin: 0 0 0.75rem;
-    font-size: 1.75rem;
-}
-
 .artist-bio {
-    max-width: 40rem;
+    max-width: 36rem;
+    margin-top: 1rem;
+    color: var(--wall-muted, var(--muted));
+    font-size: 0.95rem;
+    line-height: 1.55;
 }
 
-.artist-artworks-heading {
-    font-size: 1.125rem;
-}
-
-.artist-artworks {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 2rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.artist-artworks a {
-    color: var(--ink);
-    text-decoration: none;
-}
-
-.artist-artworks img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
-}
-
-.artist-artwork-title {
-    display: block;
-    margin-top: 0.5rem;
-}
-
-.artist-artworks a:hover .artist-artwork-title,
-.artist-artworks a:focus-visible .artist-artwork-title {
-    text-decoration: underline;
+.artist-bio p {
+    margin: 0 0 0.5rem;
 }
 
 /* Drift on small screens: one column, gently offset left and right */
@@ -882,7 +878,7 @@ h2 {
     object-fit: contain;
     object-position: left top;
     padding: 2.5px;
-    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    background-color: var(--frame, rgba(217, 216, 212, 0.33));
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
@@ -1015,13 +1011,16 @@ h2 {
     margin-bottom: 1.5rem;
 }
 
-/* Auctions in Grid: equal columns and generous spacing, so artworks
-   compare easily and each keeps some wall around it */
+/* The Grid, shared by every page that lists works: equal columns and
+   wide air, like a catalogue of a collection. Never more than four
+   works in a row, however wide the screen: each column is at least a
+   quarter of the row, less its gaps */
 .auction-grid {
+    --grid-gap: clamp(2.5rem, 4vw, 5rem);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: 4rem 3rem;
-    margin: 3.5rem 0 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, calc((100% - 3 * var(--grid-gap)) / 4))), 1fr));
+    gap: calc(var(--grid-gap) * 1.25) var(--grid-gap);
+    margin: 4rem 0 3rem;
     padding: 0;
     list-style: none;
 }
@@ -1442,10 +1441,11 @@ h2 {
 }
 
 /* With how-it-works.js: one frame that stays on screen while the page
-   scrolls past it, the steps laid over each other */
+   scrolls past it, the steps laid over each other. Each step takes
+   about half a screen of scroll, so the story moves on briskly */
 .story-scroll {
-    height: 320vh;
-    height: 320svh;
+    height: 210vh;
+    height: 210svh;
 }
 
 .story-scroll .story-frame {
@@ -1529,7 +1529,7 @@ h2 {
     --wall-muted: #a8a8a4;
     --wall-line: rgba(232, 232, 230, 0.14);
     --wall-line-strong: rgba(232, 232, 230, 0.3);
-    --frame: rgba(217, 216, 212, 0.5);
+    --frame: rgba(217, 216, 212, 0.33);
     --light: 236, 238, 242;
     --light-peak: 0.07;
     background-color: var(--wall);
@@ -1546,7 +1546,7 @@ h2 {
     --wall-muted: #444442;
     --wall-line: rgba(17, 17, 17, 0.14);
     --wall-line-strong: rgba(17, 17, 17, 0.3);
-    --frame: rgba(42, 42, 40, 0.75);
+    --frame: rgba(42, 42, 40, 0.89);
     --light: 255, 246, 226;
     --light-peak: 0.4;
 }
@@ -1888,7 +1888,7 @@ h2 {
     margin-bottom: 1rem;
     padding: 2.5px;
     object-fit: cover;
-    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    background-color: var(--frame, rgba(217, 216, 212, 0.33));
 }
 
 .sold-list .sold-data {
@@ -1993,6 +1993,13 @@ h2 {
     .auction-head .section-more summary {
         top: 3.5rem;
     }
+}
+
+/* Black and white works, mostly charcoal on white paper, are softened a
+   little on the walls and lists, so the bare white does not glare
+   beside the other works. The artwork page shows the true image */
+.work-mono {
+    filter: brightness(0.85);
 }
 
 /* The auctions list hangs in the same room with its light kept low:
@@ -2190,7 +2197,7 @@ h2 {
     padding: 2.5px;
     border-radius: 50%;
     object-fit: cover;
-    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    background-color: var(--frame, rgba(217, 216, 212, 0.33));
 }
 
 /* 5. The last word */

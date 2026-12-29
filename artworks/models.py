@@ -239,6 +239,10 @@ class Artwork(models.Model):
         """Approve the artwork for auction."""
         self.status = self.Status.APPROVED
 
+    def is_mono(self):
+        """Black and white, like the charcoal drawings on white paper."""
+        return self.colour == self.Colour.MONO
+
     def is_landscape(self):
         """Wider than tall: the Drift gives it a wider place."""
         return self.width_cm > self.height_cm
