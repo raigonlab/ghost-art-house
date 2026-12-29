@@ -573,7 +573,7 @@ Python 3.12 and a Neon database are required.
 - Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
 - Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 
-- The first two photos of the home page's story (the artist at a long table, the hand with the brush): images I made with ChatGPT, under my direction. The third (a large work in a calm, sunlit living room) I made with Gemini, under my direction, replacing a studio photo on 29 December. See AI Usage.
+- The first two photos of the home page's story (the artist at a long table, the hand with the brush): images I made with ChatGPT, under my direction. The third (a large work in a calm, sunlit living room) I also made with ChatGPT, under my direction, replacing an earlier room photo on 29 December. See AI Usage.
 - The photo at the top of the For artists page (a covered work on a plinth in an empty room): an image I made with ChatGPT, under my direction. See AI Usage.
 - The sunlight through leaves on the White wall of the home page (`wall-leaves.jpg`): an image I made with ChatGPT, under my direction, then turned into a soft light map. See AI Usage.
 - The moonlight through leaves on the Black wall (`wall-leaves-night.jpg`): an image I made with Gemini, under my direction, then turned into a neutral light map so its warm brown does not tint the site's graphite. See AI Usage.
@@ -585,5 +585,5 @@ Demo images are small copies, without location or camera data.
 This project is developed with Claude, an AI assistant by Anthropic.
 
 - **My work:** the idea and strategy, the UX and visual direction, the architecture and business decisions, the review of every block of code and the manual testing.
-- **AI images:** the first two photos of the home page's story, the plinth photo of the For artists page and the sunlight through leaves on the White wall were made with ChatGPT, and the story's third photo (a work in a living room) and the moonlight through leaves on the Black wall with Gemini, all directed by me; they show the idea of an artist at work, of a work at home and of a place waiting for a work, not a real person or place.
+- **AI images:** the first two photos of the home page's story, the story's third photo (a work in a living room), the plinth photo of the For artists page and the sunlight through leaves on the White wall were made with ChatGPT, and the moonlight through leaves on the Black wall with Gemini, all directed by me; they show the idea of an artist at work, of a work at home and of a place waiting for a work, not a real person or place.
 - **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories, the data schema and the wireframes, and generating the code under my direction.
