@@ -6,31 +6,19 @@
 {% block body_class %} class="page-artists"{% endblock %}
 
 {% block content %}
-<!-- The charcoal stroke under the headings: a hand-drawn mark, so the
-     page carries a trace of the studio. The filter roughens a plain line
-     and wears holes in it, like charcoal dragged across paper.
-     https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feDisplacementMap -->
-<svg class="visually-hidden" aria-hidden="true" focusable="false">
-    <filter id="charcoal" x="-5%" y="-40%" width="110%" height="180%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="4" result="grain"/>
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="9" result="rough"/>
-        <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9" result="dust"/>
-        <feColorMatrix in="dust" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.7" result="holes"/>
-        <feComposite in="rough" in2="holes" operator="in"/>
-    </filter>
-</svg>
 {% if sold %}
     {% include 'home/includes/particles_filter.html' %}
 {% endif %}
 
-<!-- 1. The promise, over a photo of an artist at work -->
+<!-- 1. The promise, over an empty room where a covered work waits on a
+     plinth: a place kept for the artist's next work, and a ghost, like
+     the house's name -->
 <section class="artists-hero">
-    <img class="artists-hero-photo" src="{% static 'images/story-studio.jpg' %}" alt="">
+    <img class="artists-hero-photo" src="{% static 'images/plinth.jpg' %}" alt="">
     <div class="artists-hero-words">
         <p class="artists-label">For artists</p>
         <h1>Sell your work at auction. No gallery in between.</h1>
-        <svg class="charcoal-stroke" viewBox="0 0 600 40" aria-hidden="true" focusable="false"><path d="M6 26 C 120 10, 260 30, 380 18 S 560 14, 594 20"/></svg>
-        <p class="artists-lede">A small, curated house for emerging artists. You set the starting price, collectors bid, and the work goes from your studio to their wall.</p>
+        <p class="artists-lede">This place is waiting for your work. A small, curated house for emerging artists. You set the starting price, collectors bid, and the work goes from your studio to their wall.</p>
         <p class="artists-actions">
             <a class="btn btn-light" href="{% url 'artworks:submit' %}">Start selling</a>
             <a href="#how-a-sale-works">How a sale works</a>
@@ -42,7 +30,7 @@
 <section class="artists-facts" aria-labelledby="facts-heading">
     <h2 id="facts-heading" class="visually-hidden">What you keep</h2>
     <dl>
-        <div><dt>Commission</dt><dd>None. The full price is yours.</dd></div>
+        <div><dt>Commission</dt><dd>5% of the final price, never more. Shipping and the frame are yours in full.</dd></div>
         <div><dt>Your terms</dt><dd>You set the starting price, the shipping and the frame.</dd></div>
         <div><dt>Payment</dt><dd>The winner pays on the site within 48 hours, or you relist.</dd></div>
         <div><dt>Curated</dt><dd>Every work is seen by a curator, so the wall stays worth visiting.</dd></div>
@@ -100,7 +88,6 @@
 <!-- 5. The last word: one action -->
 <section class="artists-end" aria-labelledby="end-heading">
     <h2 id="end-heading">Your next work could hang here.</h2>
-    <svg class="charcoal-stroke charcoal-stroke-short" viewBox="0 0 600 40" aria-hidden="true" focusable="false"><path d="M6 22 C 160 12, 330 30, 594 16"/></svg>
     <p><a class="btn btn-dark" href="{% url 'artworks:submit' %}">Start selling</a></p>
 </section>
 {% endblock %}
