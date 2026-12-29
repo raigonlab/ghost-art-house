@@ -1182,6 +1182,9 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Action | Expected | Result |
 | --- | --- | --- |
 | Scroll the home page's story | Each step changes after about half a screen of scroll, twice as fast as before | Pending |
+| Open http://127.0.0.1:8001/ | Three fine segments over the story's bar, the first full | Pass (headless Chrome, 1440 px) |
+| Scroll through the story | The second and third segments fill in turn | Pending |
+| With reduced motion, or without JavaScript, open http://127.0.0.1:8001/ | No segments: the steps stand one under the other under one fine line | Pending |
 | Scroll any page, in Black and White | A shorter menu band ending on one sharp fine line, the home page included | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/ and http://127.0.0.1:8001/auctions/ | Frames 30% darker; charcoal works on white paper softened, works in colour unchanged | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/auctions/ at 2560 px wide | Four works a row, never more | Pass (headless Chrome) |

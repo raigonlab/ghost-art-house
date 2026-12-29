@@ -36,6 +36,26 @@
     });
     story.classList.add('story-scroll');
 
+    // Three fine segments over the bar, one for each step, that fill as
+    // the visitor scrolls: they show the story has three pictures and
+    // how far through it they are. Only drawn here, where the steps
+    // share one frame; the step's own words ("01 · Made") already say
+    // where a screen reader is, so the segments are hidden from it
+    const bar = story.querySelector('.story-bar');
+    const meter = document.createElement('ol');
+    meter.className = 'story-progress';
+    meter.setAttribute('aria-hidden', 'true');
+    const fills = panels.map(function () {
+        const segment = document.createElement('li');
+        const fill = document.createElement('span');
+        segment.appendChild(fill);
+        meter.appendChild(segment);
+        return fill;
+    });
+    if (bar) {
+        bar.insertBefore(meter, bar.firstChild);
+    }
+
     function clamp(value) {
         return Math.min(Math.max(value, 0), 1);
     }
@@ -61,6 +81,10 @@
             words[index].style.opacity = clamp(
                 1 - Math.abs(now - index) / 0.45
             );
+            // The first segment is full on arrival; each next one fills
+            // on the way to its step
+            fills[index].style.transform =
+                'scaleX(' + clamp(now - index + 1) + ')';
         });
     }
 
