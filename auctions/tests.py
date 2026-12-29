@@ -302,6 +302,13 @@ class AuctionListTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'class="auction-picture"')
 
+    def test_black_and_white_works_are_marked_to_soften(self):
+        self.artwork.colour = Artwork.Colour.MONO
+        self.artwork.save()
+        make_auction(self.artwork)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="work-mono"', count=1)
+
     def test_empty_list_shows_a_clear_message(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'No live auctions right now.')
