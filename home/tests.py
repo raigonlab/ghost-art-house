@@ -438,6 +438,20 @@ class WayOnTests(TestCase):
         )
 
 
+class FooterSocialTests(TestCase):
+    """The footer links to the house on Instagram and YouTube, each in a
+    new tab and named for screen readers."""
+
+    def test_social_links_open_in_a_new_tab_with_a_name(self):
+        response = self.client.get('/auctions/')
+        for name, url in (('Instagram', 'https://www.instagram.com/'),
+                          ('YouTube', 'https://www.youtube.com/')):
+            self.assertContains(response, f'href="{url}" target="_blank"')
+            self.assertContains(
+                response, f'aria-label="{name} (opens in a new tab)"'
+            )
+
+
 class PrivacyPageTests(TestCase):
     """The privacy page says plainly what the house keeps and which
     cookies it sets: only those the site needs, so no banner."""
