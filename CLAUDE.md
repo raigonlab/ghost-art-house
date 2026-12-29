@@ -103,6 +103,7 @@ Data shared between apps is **referenced through relationships, never duplicated
 - Payment: Stripe Payment Element on our page. The server sets the amount, and only confirmation from Stripe (webhook with verified signature, tolerating repeated notifications) marks the purchase as paid.
 - Framing: optional, with a fixed price and extra production days set by the artist. Bids are always for the unframed artwork; the buyer chooses at checkout. The server recalculates the total, and the order copies the choice. Dispatch time counts from payment. Only framed/unframed for now.
 - Shipping: a fixed price set by the artist (zero for free) and the country it ships from, shown before bidding. The order copies the shipping price and the server adds it to the total. No buyer's fee, and the page says so.
+- Commission (decided 29 Dec): the house keeps 5% of the winning bid, never more; shipping and the frame go to the artist in full. The order computes it, and the artist's sale page shows what they receive. A yearly plan is a future idea.
 - Size in whole centimetres (height, width, optional depth) and whether the work is signed, so buyers know what arrives.
 - No automatic payouts to the artist (out of scope): the artwork is simply shown as `Sold`.
 - Only the winner can access the checkout for that artwork; only whoever paid can access the unlocked page.

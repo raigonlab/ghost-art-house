@@ -91,6 +91,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 
 ### Future Ideas
 
+- **A choice of plans for artists:** a fixed yearly fee as an alternative to the 5% commission. It needs the artist to be charged, a subscription with renewals, so the one simple rule comes first.
 - **Live Art ([#46](https://github.com/raigonlab/ghost-art-house/issues/46)):** collectors watch an artist paint a work live and bid on it while it takes shape; the auction closes when the artist finishes. It would need live video, a server that stays on and real-time bids, so it waits until after this project.
 
 ## User Stories
@@ -356,7 +357,7 @@ erDiagram
 - **Search and filters:** on the auctions page only, where the results are, so the header stays quiet. Words match the start of a word in the title, artist, medium or description ("rai" finds Rai, never "portrait"). Style, colour and mood come from fixed lists, so every work is described in the same words. The choices stay in the address, so a filtered list can be shared.
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.
-- **For artists:** the page Sell leads visitors and buyers to. It says why to sell here, with no commission, the artist's own price, shipping and frame, payment within 48 hours, and curation. It then shows a sale step by step from the artist's side, and proof from the real data: the works already sold, as ghosts, and the artists showing, each with a work, where they ship from and how many works they have. A charcoal stroke under the headings brings a trace of the studio. Artists who already have a profile go from Sell straight to submitting a work.
+- **For artists:** the page Sell leads visitors and buyers to. It opens on an empty room where a covered work waits on a plinth, like a ghost, with "This place is waiting for your work." It says why to sell here: a 5% commission, never more, the artist's own price, shipping and frame, payment within 48 hours, and curation. It then shows a sale step by step from the artist's side, and proof from the real data: the works already sold, as ghosts, and the artists showing, each with a work, where they ship from and how many works they have. Artists who already have a profile go from Sell straight to submitting a work.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
 - **Black or White:** a theme switch in the footer of every page, remembered on the next visit. Stripe's card fields follow it.
 
@@ -373,7 +374,7 @@ erDiagram
 - **Artist profile:** any account can start selling by adding a display name, a bio and a portrait.
 - **Artwork management:** submit, edit and delete artworks, with size, signature, shipping, optional framing, and a style, colour and mood for the filters. An artwork with bids can no longer change.
 - **Auctions:** start an auction for an approved artwork, with a starting price and end time.
-- **Sales:** see the result of each auction and, once paid, the buyer's shipping address.
+- **Sales:** see the result of each auction and, once paid, the buyer's shipping address and the earnings: the final price, the 5% commission, shipping, any frame, and what the artist receives.
 
 ### For the curator
 
