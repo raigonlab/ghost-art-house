@@ -3,9 +3,10 @@
 
 {% block title %}For artists | Ghost Art House{% endblock %}
 
-{% block body_class %} class="page-artists"{% endblock %}
+{% block body_class %} class="page-artists page-wall"{% endblock %}
 
 {% block content %}
+{% include 'includes/room.html' %}
 <!-- 1. The promise, over an empty room where a covered work waits on a
      plinth: a place kept for the artist's next work, and a ghost, like
      the house's name -->
@@ -22,49 +23,63 @@
     </div>
 </section>
 
-<!-- 2. What the artist keeps: four facts, each label in the data voice -->
-<section class="artists-facts" aria-labelledby="facts-heading">
-    <h2 id="facts-heading" class="visually-hidden">What you keep</h2>
-    <dl>
-        <div><dt>Commission</dt><dd>5% of the final price, never more. Shipping and the frame are yours in full.</dd></div>
-        <div><dt>Your terms</dt><dd>You set the starting price, the shipping and the frame.</dd></div>
-        <div><dt>Payment</dt><dd>The winner pays on the site within 48 hours, or you relist.</dd></div>
-        <div><dt>Curated</dt><dd>Every work is seen by a curator, so the wall stays worth visiting.</dd></div>
-    </dl>
-</section>
-
-<!-- 3. A sale step by step, from the artist's side. Each step has a
-     small drawn icon, decorative, since its heading says it in words -->
-<section class="artists-steps" id="how-a-sale-works" aria-labelledby="steps-heading">
-    <h2 id="steps-heading">How a sale works</h2>
-    <ol>
-        <li><svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="7.5" r="1.6"/><path d="M11 21 L24 8.5 L37.2 21"/><path d="M9 21.5 C17 20.8 30 21.3 39.5 21 L39 41 C30 41.6 18 40.8 8.6 41.3 Z"/><path d="M14 35 C18 29.2 22 30 25 33 C28 30 31.2 30.4 34 35"/></svg><span class="artists-label">01</span><h3>Hang it</h3><p>Upload a photo, the size, the price and where it ships from.</p></li>
-        <li><svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M4 24 C12 13 36 12.5 44 24.5 C35 35 13 35.5 4 24 Z"/><circle cx="24" cy="24" r="6.5"/><circle class="step-icon-fill" cx="24.4" cy="23.6" r="2"/></svg><span class="artists-label">02</span><h3>The curator looks</h3><p>Approved works go to auction; if not, you are told why.</p></li>
-        <li><svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M17.5 9 L30.6 22 L25.4 27.2 L12.6 14.1 Z"/><path d="M28.2 24.7 L41 37.6"/><path d="M8 41 C14 40.4 20 40.9 26.2 40.6"/></svg><span class="artists-label">03</span><h3>Collectors bid</h3><p>Each bid must beat the last. You watch the price rise.</p></li>
-        <li><svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M9 18 L39.5 17.6 L39 40.5 L9.4 40.8 Z"/><path d="M9 18 L14 9.5 L34.5 9 L39.5 17.6"/><path d="M24 9.3 C24.3 20 23.8 30 24.2 40.6"/></svg><span class="artists-label">04</span><h3>It leaves the studio</h3><p>The winner pays, you see their address, and you send the work.</p></li>
+<!-- 2. A sale step by step, from the artist's side, in the shared
+     components: the section head with its count, the round Questions
+     button that opens the artist's terms as short answers, and the
+     numbered steps -->
+<section class="section-head" id="how-a-sale-works" aria-labelledby="steps-heading">
+    <div class="section-title">
+        <h2 id="steps-heading">How a sale works</h2>
+        <p class="section-count">Four steps · 5% commission, never more</p>
+    </div>
+    <details class="section-more">
+        <summary>Questions <span class="section-toggle" aria-hidden="true">+</span></summary>
+        <ol class="steps steps-four">
+            <li><span class="step-number">01</span><strong>What does it cost?</strong>5% of the final price, never more. Shipping and the frame are yours in full.</li>
+            <li><span class="step-number">02</span><strong>Who sets the price?</strong>You do: the starting price, the shipping and the frame.</li>
+            <li><span class="step-number">03</span><strong>What if the winner does not pay?</strong>The winner pays within 48 hours. If not, the sale is cancelled and you can relist the work.</li>
+            <li><span class="step-number">04</span><strong>Who chooses the works?</strong>A curator sees every work first. If it is not approved, you are told why.</li>
+        </ol>
+    </details>
+    <ol class="steps steps-four artists-steps">
+        <li><span class="step-number">01</span><strong>Hang it</strong>Upload a photo, the size, the price and where it ships from.</li>
+        <li><span class="step-number">02</span><strong>The curator looks</strong>Approved works go to auction; if not, you are told why.</li>
+        <li><span class="step-number">03</span><strong>Collectors bid</strong>Each bid must beat the last. You watch the price rise.</li>
+        <li><span class="step-number">04</span><strong>It leaves the studio</strong>The winner pays, you see their address, and you send the work.</li>
     </ol>
 </section>
 
-<!-- 4. Proof from the real data: works sold here, and the artists -->
+<!-- 3. Proof from the real data: works sold here -->
 {% if sold %}
-    <section class="artists-proof" aria-labelledby="sold-heading">
-        <h2 id="sold-heading">Already sold here</h2>
+    <section class="section-head sold-section" aria-labelledby="sold-heading">
+        <div class="section-title">
+            <h2 id="sold-heading">Already sold here</h2>
+            <p class="section-count">Works that found a home</p>
+        </div>
         {% include 'home/includes/sold_works.html' %}
     </section>
 {% endif %}
 
+<!-- 4. The artists already showing: where they ship from, how many
+     works, a few words of their own, and one of their works in a
+     circle that stands for them, as a portrait would; a work shown as
+     a work always keeps its rectangle -->
 {% if artists %}
-    <section class="artists-proof" aria-labelledby="who-heading">
-        <h2 id="who-heading">The artists</h2>
-        <ul class="artists-list">
+    <section class="section-head" aria-labelledby="who-heading">
+        <div class="section-title">
+            <h2 id="who-heading">The artists</h2>
+            <p class="section-count">Independent artists showing here</p>
+        </div>
+        <ul class="artist-tiles">
             {% for artist in artists %}
                 {% with work=artist.shown_works.0 %}
-                    <li>
-                        <a href="{% url 'accounts:artist' artist.pk %}">
-                            <img src="{{ work.image|picture:800 }}" alt="" loading="lazy">
-                            <span class="artists-name">{{ artist.display_name }}</span>
-                            <span class="artists-label">Ships from {{ work.ships_from }} · {{ artist.public_works }} work{{ artist.public_works|pluralize }}</span>
-                        </a>
+                    <li class="artist-tile">
+                        <div class="artist-tile-words">
+                            <p class="artist-tile-label"><span>Ships from {{ work.ships_from }}</span> <span>{{ artist.public_works }} work{{ artist.public_works|pluralize }}</span></p>
+                            <h3><a href="{% url 'accounts:artist' artist.pk %}">{{ artist.display_name }}</a></h3>
+                            {% if artist.bio %}<p class="artist-tile-bio">{{ artist.bio|truncatewords:30 }}</p>{% endif %}
+                        </div>
+                        <img src="{{ work.image|picture:400 }}" alt="" loading="lazy">
                     </li>
                 {% endwith %}
             {% endfor %}
@@ -77,4 +92,8 @@
     <h2 id="end-heading">Your next work could hang here.</h2>
     <p><a class="btn btn-dark" href="{% url 'artworks:submit' %}">Start selling</a></p>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/wall-light.js' %}"></script>
 {% endblock %}

@@ -6,13 +6,7 @@
 {% block header_class %}{% if not pending_order and not approved_artwork and not messages %} site-header-over{% endif %}{% endblock %}
 
 {% block content %}
-<!-- The room's light and grain sit behind the whole page; wall-light.js moves the light as the visitor scrolls, and tints it by the visitor's time of day. Light falls through leaves on the wall, sun in White and moonlight in Black -->
-<div class="wall-light" aria-hidden="true">
-    <div class="wall-glow"></div>
-    <div class="wall-shaft"></div>
-    <div class="wall-leaves"></div>
-    <div class="wall-grain"></div>
-</div>
+{% include 'includes/room.html' %}
 <!-- The story in three full-screen steps, like a film, in the studio's
      own photos: made (the artist at work), finished (the hand with the
      brush) and on your wall (a large work in a calm, sunlit living room). Without
