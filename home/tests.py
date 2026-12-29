@@ -429,11 +429,10 @@ class GalleryWallTests(TestCase):
         make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
         return artwork
 
-    def test_only_the_home_page_hangs_the_dark_wall(self):
+    def test_the_home_page_hangs_the_full_wall(self):
+        # The full light here; the auctions list keeps it soft
         self.assertContains(self.client.get('/'), 'class="page-wall"')
-        self.assertNotContains(
-            self.client.get(reverse('auctions:list')), 'page-wall'
-        )
+        self.assertNotContains(self.client.get('/'), 'page-soft')
 
     def test_collection_has_a_title_and_counts_the_works_on_auction(self):
         self.on_sale('Ring')

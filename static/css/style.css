@@ -1015,38 +1015,50 @@ h2 {
     margin-bottom: 1.5rem;
 }
 
-/* Auctions in Grid: equal columns and spacing, so artworks compare easily */
+/* Auctions in Grid: equal columns and generous spacing, so artworks
+   compare easily and each keeps some wall around it */
 .auction-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 2.5rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 4rem 3rem;
+    margin: 3.5rem 0 2rem;
     padding: 0;
     list-style: none;
 }
 
 .auction-card a {
     display: block;
-    color: var(--ink);
+    color: var(--wall-ink, var(--ink));
     text-decoration: none;
 }
 
-/* A square frame for every artwork; the whole image shows inside it */
+/* The shared thin frame around one 4:5 crop for every work, so the
+   Grid reads as one even row; the whole image waits on the artwork page */
+.auction-picture {
+    display: block;
+    padding: 2.5px;
+    background-color: var(--frame, var(--line));
+}
+
 .auction-card img {
     display: block;
     width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
-    object-position: left bottom;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
 }
 
-/* Caption in two lines, as on the home page */
+/* Caption in two lines, as on the home page, smaller than the work
+   and held to its width: a long title wraps, never spills past it */
 .auction-caption {
     display: block;
-    margin-top: 0.625rem;
+    margin-top: 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
 }
 
 .auction-caption > span {
     display: block;
+    overflow-wrap: anywhere;
 }
 
 .auction-title {
@@ -1055,7 +1067,7 @@ h2 {
 
 .auction-artist,
 .auction-data {
-    color: var(--muted);
+    color: var(--wall-muted, var(--muted));
 }
 
 .auction-data {
@@ -1697,6 +1709,7 @@ h2 {
     border-bottom: 1px solid var(--wall-line, var(--line));
 }
 
+.section-title h1,
 .section-title h2 {
     margin: 0;
     font-size: clamp(2.25rem, 4vw, 3.25rem);
@@ -1752,16 +1765,18 @@ h2 {
     transform: rotate(45deg);
 }
 
-/* Open, the answers lie on a soft panel, so they never read as the
-   page's own steps beside them */
-.section-more .steps {
+/* Open, the answers (or the filters) lie on a soft panel, so they
+   never read as the page's own content beside them */
+.section-more .steps,
+.section-more .auction-filters {
     margin-top: 2rem;
     padding: 0 1.5rem;
     border: 1px solid var(--wall-line, var(--line));
     background-color: rgba(255, 255, 255, 0.04);
 }
 
-[data-theme="white"] .section-more .steps {
+[data-theme="white"] .section-more .steps,
+[data-theme="white"] .section-more .auction-filters {
     background-color: rgba(255, 255, 255, 0.45);
 }
 
@@ -1918,13 +1933,14 @@ h2 {
 }
 
 /* Search and filters on the auctions page: one quiet row of fields,
-   labelled in the data voice, that wraps on small screens */
-.auction-filters {
+   labelled in the data voice, that wraps on small screens. They lie on
+   the shared soft panel under the Filter button */
+.section-more .auction-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 1rem;
-    margin: 1.5rem 0 2rem;
+    padding: 1.5rem;
 }
 
 .auction-filter {
@@ -1938,7 +1954,7 @@ h2 {
 .auction-filter label {
     display: block;
     margin-bottom: 0.25rem;
-    color: var(--muted);
+    color: var(--wall-muted, var(--muted));
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
@@ -1959,8 +1975,40 @@ h2 {
     text-transform: uppercase;
 }
 
-.auction-count {
-    color: var(--muted);
+/* The page's own head sits nearer the menu than a section's */
+.auction-head {
+    padding-top: 3rem;
+}
+
+.filter-icon {
+    flex: none;
+}
+
+.auction-empty {
+    margin-top: 3rem;
+    color: var(--wall-muted, var(--muted));
+}
+
+@media (min-width: 768px) {
+    .auction-head .section-more summary {
+        top: 3.5rem;
+    }
+}
+
+/* The auctions list hangs in the same room with its light kept low:
+   half the shaft, the glow and the leaves, so many works side by side
+   stay the brightest thing on the page */
+.page-soft .wall-shaft,
+.page-soft .wall-glow {
+    opacity: 0.5;
+}
+
+.page-soft .wall-leaves {
+    opacity: calc(var(--leaves-opacity, 0.11) * 0.5);
+}
+
+[data-theme="white"] .page-soft .wall-leaves {
+    opacity: calc(var(--leaves-opacity, 0.28) * 0.5);
 }
 
 

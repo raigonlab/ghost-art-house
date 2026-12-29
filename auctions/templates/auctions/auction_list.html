@@ -1,41 +1,66 @@
 {% extends 'base.html' %}
-{% load auction_tags artwork_tags %}
+{% load static auction_tags artwork_tags %}
 
 {% block title %}Auctions | Ghost Art House{% endblock %}
 
-{% block content %}
-<section aria-labelledby="auctions-heading">
-    <h1 id="auctions-heading">Auctions</h1>
+{# The same room as the home page, with its light kept low #}
+{% block body_class %} class="page-wall page-soft"{% endblock %}
 
-    <!-- Search and filters: sent with GET, so a filtered list has its own
-         address. Nothing changes until the visitor presses Show: a list
-         that reloads by itself would move the page under them -->
-    <form class="auction-filters" method="get" action="{% url 'auctions:list' %}" role="search" aria-label="Search and filter auctions">
-        {% for field in form %}
-            <div class="auction-filter{% if field.name == 'q' %} auction-filter-words{% endif %}">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-            </div>
-        {% endfor %}
-        <div class="auction-filter-actions">
-            <button type="submit" class="btn btn-dark">Show</button>
+{% block content %}
+{% include 'includes/room.html' %}
+<section aria-labelledby="auctions-heading">
+    <!-- The shared section head: a large title over a small count, closed
+         by a fine rule, with the round button on the title's line -->
+    <div class="section-head auction-head">
+        <div class="section-title">
+            <h1 id="auctions-heading">Auctions</h1>
             {% if filtered %}
-                <a href="{% url 'auctions:list' %}">Clear</a>
+                <p class="section-count">{{ auctions|length }} match{{ auctions|length|pluralize:"es," }} your search</p>
+            {% else %}
+                <p class="section-count">{{ auctions|length }} live auction{{ auctions|length|pluralize }}</p>
             {% endif %}
         </div>
-    </form>
 
-    {% if filtered and auctions %}
-        <p class="auction-count">{{ auctions|length }} auction{{ auctions|length|pluralize }} match{{ auctions|length|pluralize:"es," }} your search.</p>
-    {% endif %}
+        <!-- Search and filters, folded behind one button so the works come
+             first. They stay open while they narrow the list, so the
+             visitor sees what is applied. Sent with GET, so a filtered
+             list has its own address. Nothing changes until the visitor
+             presses Show: a list that reloads by itself would move the
+             page under them -->
+        <details class="section-more auction-more"{% if filtered %} open{% endif %}>
+            <summary>
+                <svg class="filter-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                    <path d="M1 3h12M3 7h8M5 11h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                </svg>
+                Filter <span class="section-toggle" aria-hidden="true">+</span>
+            </summary>
+            <form class="auction-filters" method="get" action="{% url 'auctions:list' %}" role="search" aria-label="Search and filter auctions">
+                {% for field in form %}
+                    <div class="auction-filter{% if field.name == 'q' %} auction-filter-words{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <div class="auction-filter-actions">
+                    <button type="submit" class="btn btn-dark">Show</button>
+                    {% if filtered %}
+                        <a href="{% url 'auctions:list' %}">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+        </details>
+    </div>
 
     {% if auctions %}
-        <!-- Grid: evenly spaced, so artworks are easy to compare -->
+        <!-- Grid: one 4:5 frame for every work, evenly spaced, so works
+             compare easily. The whole image waits on the artwork page -->
         <ul class="auction-grid">
             {% for auction in auctions %}
                 <li class="auction-card">
                     <a href="{% url 'artworks:detail' auction.artwork.pk %}">
-                        <img src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                        <span class="auction-picture">
+                            <img src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                        </span>
                         <!-- Title, price and time left: always visible, never only on hover -->
                         <span class="auction-caption">
                             <!-- Two lines: the work in the text voice, the data in the mono voice -->
@@ -47,9 +72,13 @@
             {% endfor %}
         </ul>
     {% elif filtered %}
-        <p>No live auctions match your search. <a href="{% url 'auctions:list' %}">See every auction</a></p>
+        <p class="auction-empty">No live auctions match your search. <a href="{% url 'auctions:list' %}">See every auction</a></p>
     {% else %}
-        <p>No live auctions right now. New artworks arrive soon.</p>
+        <p class="auction-empty">No live auctions right now. New artworks arrive soon.</p>
     {% endif %}
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/wall-light.js' %}"></script>
 {% endblock %}

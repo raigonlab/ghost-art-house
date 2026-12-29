@@ -198,6 +198,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_auction_past_its_end_is_not_listed` | An auction past its end leaves the list at once | #8 |
 | auctions | `test_deactivated_artists_auction_is_not_listed` | A deactivated artist's auctions are not listed | #8 |
 | auctions | `test_empty_list_shows_a_clear_message` | An empty list shows a clear message | #8 |
+| auctions | `test_list_hangs_in_the_soft_room` | The auctions list has the room behind it, with its light kept low | Auctions page |
+| auctions | `test_every_work_shows_in_the_same_frame` | Every work in the Grid sits in the same thin frame | Auctions page |
 | auctions | `test_menu_links_to_auctions_and_marks_it` | The menu links to Auctions and marks it as the current page | #8 |
 | auctions | `test_days_left_with_the_end` | Time left reads in days, with the end date | #8 |
 | auctions | `test_one_day_is_singular` | "1 day" is singular | #8 |
@@ -438,7 +440,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_header_lies_over_the_story_with_nothing_on_sale` | The menu lies over the story even with nothing on sale | Story |
 | home | `test_how_it_works_gives_the_facts` | How it works gives the 48 hours to pay and "No buyer's fee" | Story |
 | home | `test_artworks_on_sale_stay_on_the_drift` | Artworks on sale also stay on the Drift | Story |
-| home | `test_only_the_home_page_hangs_the_dark_wall` | The dark wall is on the home page only | Dark wall |
+| home | `test_the_home_page_hangs_the_full_wall` | The home page has the room at full light; only the auctions list keeps it soft | Dark wall |
 | home | `test_collection_has_a_title_and_counts_the_works_on_auction` | "The collection", with the number of works on auction now (sold works not counted) | Dark wall |
 | home | `test_one_work_on_auction_reads_in_the_singular` | One work reads "1 work on auction now" | Dark wall |
 | home | `test_how_it_works_opens_on_request` | How it works is folded in a `details` element, its button marked with a plus | Dark wall |
@@ -498,6 +500,11 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_a_value_outside_the_lists_is_ignored` | A made-up filter value in the address shows every auction, not an error | Search |
 | auctions | `test_no_match_says_so_and_offers_to_clear` | No match says so and links to every auction | Search |
 | auctions | `test_filter_form_keeps_the_choices` | The form keeps the words and choices after Show | Search |
+| auctions | `test_queryset_filters_by_shape` | The queryset finds vertical, horizontal and square works from their height and width | Shape filter |
+| auctions | `test_filter_by_shape` | The Shape filter narrows the list | Shape filter |
+| auctions | `test_filters_fold_behind_one_button` | The filters are closed behind one Filter button | Auctions page |
+| auctions | `test_filters_stay_open_while_they_narrow_the_list` | With a filter applied, the panel loads open | Auctions page |
+| auctions | `test_count_says_how_many_are_live_or_match` | The count reads "2 live auctions", or "1 matches your search" | Auctions page |
 | auctions | `test_search_lives_on_the_auctions_page_only` | The home page has no search; the auctions page has one | Search |
 | home | `test_every_artwork_has_a_style_colour_and_mood` | Every demo artwork has a style, colour and mood; Heron is Line drawing, Black & white, Calm | Demo data |
 | home | `test_existing_artworks_get_their_missing_tags` | Demo artworks created before the tags get them on the next run | Demo data |
@@ -1162,6 +1169,22 @@ Checked on the development server, logged out, after `seed_demo` added the tags 
 | Logged out, open https://ghost-art-house.onrender.com/auctions/?mood=calm | The calm works on sale: Violin in Blue, Calla Lilies, Heron, Tide, Ring (Hook is calm but waits for payment) | Pass |
 | Logged out, open https://ghost-art-house.onrender.com/ | No search in the header | Pass |
 | Read Render's build log for the deploy | "added tags to 22 artworks" | Pending |
+
+### The auctions page in the soft room
+
+Rebuilt on 29 December from the shared components, after Rai's review of the old page. Checked on the development server, logged out, with the demo data.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/auctions/ in Black | "Auctions" over "15 live auctions" and a fine rule; a round Filter button on the title's line; every work in the same thin 4:5 frame; the room's light softer than on the home page | Pass (headless Chrome, 1440 px) |
+| Same page in White | A pale wall with soft leaves; frames in dark grey | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/auctions/?shape=vertical | The filter panel loads open with Shape "Vertical" chosen and Clear shown; "13 match your search" | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/auctions/?shape=horizontal | Only the horizontal works: Calla Lilies, Blue Piano; "2 match your search" | Pass |
+| Open http://127.0.0.1:8001/auctions/ at 390 px wide | One column; the Filter button under the title; nothing cut off | Pass (headless Chrome, 390 px frame) |
+| Open and close Filter with the keyboard only | Enter or Space opens the panel; focus is visible on each field | Pending |
+| A long title in the Grid | The caption wraps inside the work's width, never past it | Pending |
+| Logged out, open https://ghost-art-house.onrender.com/auctions/ after the deploy | The same page as on the development server | Pending |
+| W3C Nu on the page, filtered and with no match | No errors | Pass |
 
 ### For artists page
 

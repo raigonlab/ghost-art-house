@@ -82,6 +82,9 @@ class AuctionFilterForm(forms.Form):
     mood = forms.ChoiceField(
         required=False, choices=any_of('mood', Artwork.Mood.choices)
     )
+    shape = forms.ChoiceField(
+        required=False, choices=any_of('shape', Artwork.Shape.choices)
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -89,7 +92,7 @@ class AuctionFilterForm(forms.Form):
             'class': 'form-control',
             'placeholder': 'Title, artist, medium…',
         })
-        for name in ('style', 'colour', 'mood'):
+        for name in ('style', 'colour', 'mood', 'shape'):
             self.fields[name].widget.attrs['class'] = 'form-select'
 
     def filters(self):
@@ -102,5 +105,5 @@ class AuctionFilterForm(forms.Form):
         values = getattr(self, 'cleaned_data', {})
         return {
             name: values.get(name) or ''
-            for name in ('q', 'style', 'colour', 'mood')
+            for name in ('q', 'style', 'colour', 'mood', 'shape')
         }

@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
-from django.db.models import Max, Q
+from django.db.models import F, Max, Q
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -83,6 +83,22 @@ class AuctionQuerySet(models.QuerySet):
         return self.filter(**{
             f'artwork__{name}': value for name, value in tags.items() if value
         })
+
+    def shaped(self, shape=''):
+        """
+        Auctions whose artwork is vertical (taller than wide), horizontal
+        (wider than tall) or square, worked out from its height and width
+        by the database. An empty value means any shape.
+        """
+        height, width = 'artwork__height_cm', 'artwork__width_cm'
+        rules = {
+            Artwork.Shape.VERTICAL: {f'{height}__gt': F(width)},
+            Artwork.Shape.HORIZONTAL: {f'{width}__gt': F(height)},
+            Artwork.Shape.SQUARE: {height: F(width)},
+        }
+        if shape not in rules:
+            return self
+        return self.filter(**rules[shape])
 
     def with_price_now(self):
         """

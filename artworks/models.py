@@ -92,6 +92,13 @@ class Artwork(models.Model):
         SOMBRE = 'sombre', 'Sombre'
         CONTEMPLATIVE = 'contemplative', 'Contemplative'
 
+    # Not a stored field: the shape follows from the height and width,
+    # so it can never disagree with them. Buyers filter by it
+    class Shape(models.TextChoices):
+        VERTICAL = 'vertical', 'Vertical'
+        HORIZONTAL = 'horizontal', 'Horizontal'
+        SQUARE = 'square', 'Square'
+
     # PROTECT: an artwork always keeps its author
     artist = models.ForeignKey(
         ArtistProfile, on_delete=models.PROTECT, related_name='artworks'
