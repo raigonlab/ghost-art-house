@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static auction_tags %}
+{% load static auction_tags artwork_tags %}
 
 {% block body_class %} class="page-wall"{% endblock %}
 
@@ -94,7 +94,7 @@
                 <!-- The picture repeats the title's link: hidden from the
                      keyboard and screen readers, so each work is one stop -->
                 <a class="drift-picture" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true">
-                    <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                    <img src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}" loading="lazy">
                 </a>
                 <!-- Caption always visible, never only on hover -->
                 <span class="drift-caption">

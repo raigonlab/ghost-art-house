@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static artwork_tags %}
 
 {% block title %}For artists | Ghost Art House{% endblock %}
 
@@ -61,7 +61,7 @@
                 {% with work=artist.shown_works.0 %}
                     <li>
                         <a href="{% url 'accounts:artist' artist.pk %}">
-                            <img src="{{ work.image.url }}" alt="" loading="lazy">
+                            <img src="{{ work.image|picture:800 }}" alt="" loading="lazy">
                             <span class="artists-name">{{ artist.display_name }}</span>
                             <span class="artists-label">Ships from {{ work.ships_from }} · {{ artist.public_works }} work{{ artist.public_works|pluralize }}</span>
                         </a>

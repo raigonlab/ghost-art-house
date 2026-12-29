@@ -5,6 +5,7 @@ from django.db.models import Case, IntegerField, Value, When
 from django.utils.html import format_html
 
 from .models import Artwork
+from .templatetags.artwork_tags import picture
 
 # The artist's own details: the curator reads them but never changes them
 ARTIST_FIELDS = (
@@ -57,7 +58,7 @@ class ArtworkAdmin(admin.ModelAdmin):
         return format_html(
             '<img src="{}" alt="{}" style="width:4rem;height:4rem;'
             'object-fit:contain;">',
-            artwork.image.url, artwork.alt_text,
+            picture(artwork.image, 200), artwork.alt_text,
         )
 
     @admin.display(description='Image')
@@ -65,7 +66,7 @@ class ArtworkAdmin(admin.ModelAdmin):
         return format_html(
             '<img src="{}" alt="{}" '
             'style="max-width:24rem;max-height:24rem;">',
-            artwork.image.url, artwork.alt_text,
+            picture(artwork.image, 1200), artwork.alt_text,
         )
 
     @admin.display(description='Size')

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static artwork_tags %}
 
 {% block title %}{% if object %}Edit artwork{% else %}Submit an artwork{% endif %} | Ghost Art House{% endblock %}
 
@@ -14,7 +14,7 @@
             <p class="auction-warning"><strong>This artwork is at auction.</strong> Saving your changes cancels the auction, because the artwork goes back to review.</p>
         {% endif %}
         <figure class="current-image">
-            <img src="{{ object.image.url }}" alt="{{ object.alt_text }}">
+            <img src="{{ object.image|picture:600 }}" alt="{{ object.alt_text }}">
             <figcaption>Current image. Choose a new file below only to replace it.</figcaption>
         </figure>
     {% else %}

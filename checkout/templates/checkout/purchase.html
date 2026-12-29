@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load artwork_tags %}
 
 {% block title %}{{ artwork.title }}, purchase | Ghost Art House{% endblock %}
 
@@ -7,7 +8,7 @@
     <h1 id="purchase-heading">Your purchase</h1>
     <p class="checkout-step">Paid on {{ order.paid_at|date:"j F Y" }}. Thank you.</p>
 
-    <img class="purchase-image" src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+    <img class="purchase-image" src="{{ artwork.image|picture:1200 }}" alt="{{ artwork.alt_text }}">
 
     <!-- The order: what was paid, set by the server and copied at the sale -->
     <section aria-labelledby="purchase-order-heading">

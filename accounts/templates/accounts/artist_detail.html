@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load artwork_tags %}
 
 {% block title %}{{ artist.display_name }} | Ghost Art House{% endblock %}
 
@@ -24,7 +25,7 @@
                 {% for artwork in artworks %}
                     <li>
                         <a href="{% url 'artworks:detail' artwork.pk %}">
-                            <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                            <img src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}" loading="lazy">
                             <span class="artist-artwork-title">{{ artwork.title }}</span>
                         </a>
                     </li>

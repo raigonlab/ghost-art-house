@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load artwork_tags %}
 
 {% block title %}Delete artwork | Ghost Art House{% endblock %}
 
@@ -6,7 +7,7 @@
 <!-- A separate confirmation page: nothing is deleted by a single click -->
 <section class="artwork-form" aria-labelledby="delete-heading">
     <h1 id="delete-heading">Delete “{{ object.title }}”?</h1>
-    <img class="delete-preview" src="{{ object.image.url }}" alt="{{ object.alt_text }}">
+    <img class="delete-preview" src="{{ object.image|picture:600 }}" alt="{{ object.alt_text }}">
     <p>The artwork and its image will be removed. This cannot be undone.</p>
     {% if object.has_live_auction %}
         <p class="auction-warning"><strong>Its live auction will end too.</strong></p>
