@@ -31,6 +31,8 @@
     --bs-border-radius: 0;
     --bs-border-radius-sm: 0;
     --bs-border-radius-lg: 0;
+    /* The header's glass: the background colour, as numbers for rgba() */
+    --header-glass: 247, 247, 247;
 }
 
 /* Black, the default theme: the same roles on a near-black ground. Ink
@@ -50,6 +52,7 @@
     --success: #81c784;
     --bs-body-bg: var(--background);
     --bs-body-color: var(--ink);
+    --header-glass: 11, 12, 13;
     --bs-link-color-rgb: 232, 232, 230;
     --bs-link-hover-color-rgb: 232, 232, 230;
 }
@@ -116,7 +119,6 @@ main {
 
 /* One readable width for the whole page: on wide screens the header,
    messages and content stay together instead of drifting to the edges */
-.site-header,
 .messages,
 main {
     max-width: 80rem;
@@ -155,9 +157,23 @@ button:focus-visible {
     top: 1rem;
 }
 
-/* Header and main navigation */
+/* Header and main navigation: it stays at the top while the page
+   scrolls, on a band of frosted glass in the theme's colour, so the menu
+   reads over any photo or wall. The band spans the window; the menu
+   inside keeps the page's readable width */
 .site-header {
-    padding: 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 1.25rem max(1.5rem, calc((100% - 77rem) / 2));
+    background-color: rgba(var(--header-glass), 0.78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+}
+
+/* Links that lead down the page stop below the fixed header */
+html {
+    scroll-padding-top: 6rem;
 }
 
 .site-name {
@@ -1204,18 +1220,28 @@ h2 {
     background-color: transparent;
 }
 
-/* The header lies over the story on the home page: white on the veil */
+/* On the home page the header lies over the story and stays fixed as
+   the visitor scrolls on: white and a little bolder, on dark glass in
+   both themes, so it reads over the bright room photo and the pale wall
+   alike (white on the glass is more than 4.5:1 over white) */
 .site-header-over {
-    position: absolute;
+    position: fixed;
     top: 0;
     right: 0;
     left: 0;
-    z-index: 20;
+    --header-glass: 12, 12, 13;
+    background-color: rgba(var(--header-glass), 0.62);
 }
 
 .site-header-over .site-name,
-.site-header-over .nav-link {
+.site-header-over .nav-link,
+.page-wall .site-header.site-header-over .site-name,
+.page-wall .site-header.site-header-over .nav-link {
     color: #ffffff;
+}
+
+.site-header-over .nav-link {
+    font-weight: 500;
 }
 
 .site-header-over a:focus-visible,
@@ -1492,13 +1518,21 @@ h2 {
     border-top: 1px solid var(--wall-line);
 }
 
+/* One row of equal places: two on a phone, four from tablets up */
 .sold-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem 1.5rem;
     margin: 2.5rem 0 0;
     padding: 0;
     list-style: none;
+}
+
+@media (min-width: 768px) {
+    .sold-list {
+        grid-template-columns: repeat(4, minmax(0, 14rem));
+        gap: 2.5rem;
+    }
 }
 
 .sold-list p {
@@ -1511,8 +1545,9 @@ h2 {
 
 .sold-picture img {
     display: block;
-    width: 10.5rem;
-    height: 13.5rem;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
     margin-bottom: 1rem;
     padding: 5px;
     object-fit: cover;
