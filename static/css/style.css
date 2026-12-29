@@ -1042,15 +1042,6 @@ h2 {
     margin-top: 0.5rem;
 }
 
-/* Start an auction: a narrow column, the artwork above the form */
-.start-auction {
-    max-width: 36rem;
-}
-
-.start-auction .my-artwork {
-    margin-bottom: 1.5rem;
-}
-
 /* The Grid, shared by every page that lists works: equal columns and
    wide air, like a catalogue of a collection. Never more than four
    works in a row, however wide the screen: each column is at least a
@@ -1201,10 +1192,6 @@ h2 {
     object-fit: cover;
 }
 
-.confirm-bid {
-    max-width: 36rem;
-}
-
 .confirm-bid-amount {
     font-size: 2rem;
     margin-bottom: 0;
@@ -1259,7 +1246,7 @@ h2 {
 }
 
 /* Checkout: one narrow column, the total always above the form */
-.checkout {
+.checkout:not(.door) {
     max-width: 32rem;
 }
 
@@ -1353,6 +1340,18 @@ h2 {
 
 .receipt-paper address {
     margin-bottom: 0.75rem;
+}
+
+/* Cancel or Keep it: a plain link beside the one dark action */
+.receipt-cancel {
+    display: inline-block;
+    margin-top: 1rem;
+}
+
+.receipt-paper .btn-danger {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.85rem;
 }
 
 .receipt-back {

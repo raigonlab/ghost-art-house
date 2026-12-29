@@ -3,24 +3,28 @@
 {% block title %}Confirm your bid | Ghost Art House{% endblock %}
 
 {% block content %}
-<!-- Step two of two: nothing is saved until the buyer confirms -->
-<section class="confirm-bid" aria-labelledby="confirm-bid-heading">
-    <h1 id="confirm-bid-heading">Confirm your bid</h1>
+<!-- Step two of two: nothing is saved until the buyer confirms. The
+     same card as the purchase: the work beside the paper -->
+<section class="door receipt" aria-labelledby="confirm-bid-heading">
+    {% include 'includes/receipt_picture.html' with work=artwork %}
+    <div class="door-form receipt-paper confirm-bid">
+        <h1 id="confirm-bid-heading">Confirm your bid</h1>
+        <p class="door-other">on <em>{{ artwork.title }}</em> by {{ artwork.artist.display_name }}</p>
 
-    <p class="confirm-bid-amount">€{{ amount|floatformat:"-2g" }}</p>
-    <p>on <strong>{{ artwork.title }}</strong> by {{ artwork.artist.display_name }}</p>
-    <p>
-        {% if artwork.shipping_price %}Plus €{{ artwork.shipping_price|floatformat:"-2g" }} shipping{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}.
-        No buyer's fee.
-    </p>
-    <p>A bid cannot be withdrawn. If you win, you have 48 hours to pay.</p>
+        <p class="confirm-bid-amount">€{{ amount|floatformat:"-2g" }}</p>
+        <p>
+            {% if artwork.shipping_price %}Plus €{{ artwork.shipping_price|floatformat:"-2g" }} shipping{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}.
+            No buyer's fee.
+        </p>
+        <p>A bid cannot be withdrawn. If you win, you have 48 hours to pay.</p>
 
-    <form method="post" action="{% url 'auctions:bid' auction.pk %}" data-processing-form>
-        {% csrf_token %}
-        <input type="hidden" name="amount" value="{{ amount }}">
-        <input type="hidden" name="confirm" value="yes">
-        <button type="submit" class="btn btn-dark" data-processing-text="Placing bid…">Confirm bid</button>
-        <a class="btn btn-link" href="{% url 'artworks:detail' artwork.pk %}">Cancel</a>
-    </form>
+        <form method="post" action="{% url 'auctions:bid' auction.pk %}" data-processing-form>
+            {% csrf_token %}
+            <input type="hidden" name="amount" value="{{ amount }}">
+            <input type="hidden" name="confirm" value="yes">
+            <button type="submit" class="btn btn-dark" data-processing-text="Placing bid…">Confirm bid</button>
+            <a class="receipt-cancel" href="{% url 'artworks:detail' artwork.pk %}">Cancel</a>
+        </form>
+    </div>
 </section>
 {% endblock %}

@@ -11,12 +11,11 @@ const paymentForm = document.getElementById('payment-form');
 
 if (paymentForm) {
     const stripe = Stripe(paymentForm.dataset.publicKey);
-    // Stripe's fields follow the site's theme: its dark "night" look on
-    // Black, its plain one on White
-    const theme = document.documentElement.dataset.theme;
+    // Stripe's fields sit on the card's light paper in both themes, so
+    // they always take Stripe's plain light look
     const elements = stripe.elements({
         clientSecret: paymentForm.dataset.clientSecret,
-        appearance: {theme: theme === 'white' ? 'stripe' : 'night'},
+        appearance: {theme: 'stripe'},
     });
     elements.create('payment').mount('#payment-element');
 
