@@ -160,13 +160,14 @@ button:focus-visible {
 /* Header and main navigation: it stays at the top while the page
    scrolls. On most pages it sits on a near-solid band in the theme's
    own colour, closed by one fine line, so it reads like part of the
-   page. The band spans the window; the menu keeps the page's width */
+   page. The band and the menu span the window, the logo on the same
+   left edge as on the home page, whatever the page */
 .site-header {
     --header-alpha: 0.9;
     position: sticky;
     top: 0;
     z-index: 30;
-    padding: 0.5rem max(1.5rem, calc((100% - 77rem) / 2));
+    padding: 0.5rem 2rem;
 }
 
 /* A slim band: Bootstrap's own space around the menu, trimmed */
@@ -529,9 +530,17 @@ h2 {
 
 .artwork-enlarge img {
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
+    height: auto;
     max-height: 80vh;
-    object-fit: contain;
+}
+
+/* In the room, the work hangs in the shared thin frame, sized to the
+   image itself so the frame never fills the space beside it */
+.page-artwork .artwork-enlarge img {
+    padding: 2.5px;
+    background-color: var(--frame);
 }
 
 .artwork-enlarge-label {
@@ -2036,6 +2045,19 @@ h2 {
 /* The auctions list hangs in the same room with its light kept low:
    half the shaft, the glow and the leaves, so many works side by side
    stay the brightest thing on the page */
+/* The artwork page keeps its own readable width inside the room */
+.page-artwork main {
+    max-width: 80rem;
+    padding-inline: 1.5rem;
+}
+
+/* The buy block on the wall: clear, like the answer panels, set apart
+   by its outline only, so the light shows through */
+.page-artwork .buy-block {
+    border-color: var(--wall-line-strong);
+    background-color: transparent;
+}
+
 .page-soft .wall-shaft,
 .page-soft .wall-glow {
     opacity: 0.5;
