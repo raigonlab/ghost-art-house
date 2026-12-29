@@ -509,6 +509,10 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_sale_page_shows_the_artist_what_they_receive` | The sale page shows "Commission, 5%", "−€6.50" and "You receive €148.50" | Commission |
 | accounts | `test_file_input_has_no_autocomplete` | File inputs carry no `autocomplete` attribute, which HTML does not allow on them | Valid HTML |
 | accounts | `test_search_field_has_one_type` | The search field is written `type="search"` once, not twice | Valid HTML |
+| accounts | `test_login_is_a_card_with_the_studio_photo` | Log in opens on the card, with the studio photo and "Every work here was made by hand." | The door |
+| accounts | `test_register_is_the_same_card_with_the_hand_photo` | Create an account uses the same card, with the photo of the hand | The door |
+| accounts | `test_the_photo_is_decorative` | The photo has empty alt text, since the sentence says it in words | The door |
+| accounts | `test_the_other_door_is_offered_before_the_form` | "New here?" and "Already have an account?" come before the form | The door |
 | auctions | `test_end_time_is_a_valid_html_date_time` | The end time's `datetime` has no microseconds, so HTML accepts it | Valid HTML |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
@@ -1053,6 +1057,19 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
 | The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room, each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
+
+### The door: Log in and Create an account
+
+Checked on the development server in headless Chrome screenshots at 1440 px (Black and White) and 520 px.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/accounts/login/ as a visitor | One large card over the dark wall: the studio photo with "Every work here was made by hand.", and beside it "Log in", "New here? Create an account", the fields and a dark Log in button across the form | Pass on the development server (29 Dec) |
+| Open http://127.0.0.1:8001/accounts/register/ | The same card with the photo of the hand and "Start a collection, or sell your own work." | Pass on the development server (29 Dec) |
+| The same in White | The card on the pale page with a lighter shadow; fields and button unchanged | Pass on the development server (29 Dec) |
+| The same at 520 px wide | The photo becomes a band above the form | Pass on the development server (29 Dec) |
+| Log in with a wrong password | The error shows in the card, in red on the paper | Pending |
+| Tab through the card with the keyboard | Each field, the link and the button show a visible focus on the paper | Pending |
 
 ### Black and White themes
 
