@@ -1,6 +1,7 @@
 """Tests for the artworks app: submission, artist pages and curation."""
 
 import io
+from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -15,6 +16,7 @@ from django.utils import timezone
 from PIL import Image
 
 from accounts.models import ArtistProfile
+from auctions.models import Auction
 
 from .models import Artwork
 
@@ -858,3 +860,103 @@ class RoomImageTests(TestCase):
             reverse('artworks:detail', args=[artwork.pk])
         )
         self.assertNotContains(response, 'Shown in a room.')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class UploadFolderTests(TestCase):
+    """
+    Submitting a work is as simple as dropping a file in a folder: a
+    light paper area for the image, with a preview, and the rest of the
+    form in short groups, the optional ones folded away.
+    """
+
+    def setUp(self):
+        self.url = reverse('artworks:submit')
+        self.client.force_login(make_artist())
+
+    def test_image_is_dropped_in_a_paper_folder(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="drop-zone"')
+        self.assertContains(response, 'Drag your work here, or choose a file')
+        self.assertContains(response, 'data-drop-preview')
+        self.assertContains(response, 'js/drop-zone.js')
+
+    def test_the_file_input_stays_a_real_input(self):
+        # Keyboard and screen readers keep the browser's own file picker
+        response = self.client.get(self.url)
+        self.assertContains(response, 'type="file" name="image"')
+        self.assertContains(response, 'for="id_image"')
+
+    def test_details_come_in_short_groups(self):
+        response = self.client.get(self.url)
+        for legend in ('The work', 'Shipping'):
+            self.assertContains(response, f'<legend>{legend}</legend>')
+        for summary in ('Framing, optional', 'A photo in a room, optional'):
+            self.assertContains(response, f'<summary>{summary}</summary>')
+
+    def test_says_what_happens_next(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'What happens next')
+        self.assertContains(response, 'A curator looks at your work')
+
+    def test_a_submission_still_works(self):
+        data = valid_details()
+        data['image'] = make_image()
+        self.client.post(self.url, data)
+        self.assertEqual(Artwork.objects.count(), 1)
+
+    def test_errors_open_the_group_they_belong_to(self):
+        data = valid_details(framing_price='-5')
+        data['image'] = make_image()
+        response = self.client.post(self.url, data)
+        self.assertContains(
+            response, '<details class="form-more" open>', count=1
+        )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ApprovalNoticeTests(TestCase):
+    """
+    Once the curator approves a work, its artist sees it at the top of
+    every page, with a way to start its auction, until they do.
+    """
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, title='Knot', status=Artwork.Status.APPROVED
+        )
+        self.start = reverse('auctions:start', args=[self.artwork.pk])
+
+    def test_queryset_finds_approved_works_never_auctioned(self):
+        make_artwork(self.artist, title='Bust')
+        self.assertEqual(
+            list(Artwork.objects.awaiting_first_auction()), [self.artwork]
+        )
+
+    def test_artist_is_told_and_can_start_the_auction(self):
+        self.client.force_login(self.artist)
+        response = self.client.get('/')
+        self.assertContains(response, 'Knot was approved.')
+        self.assertContains(response, f'href="{self.start}"')
+
+    def test_no_notice_once_the_auction_has_started(self):
+        Auction.objects.create(
+            artwork=self.artwork, starting_price=100,
+            starts_at=timezone.now(),
+            ends_at=timezone.now() + timedelta(days=7),
+        )
+        self.client.force_login(self.artist)
+        self.assertNotContains(self.client.get('/'), 'was approved.')
+
+    def test_no_notice_for_a_work_still_waiting(self):
+        Artwork.objects.filter(pk=self.artwork.pk).update(
+            status=Artwork.Status.PENDING
+        )
+        self.client.force_login(self.artist)
+        self.assertNotContains(self.client.get('/'), 'was approved.')
+
+    def test_nobody_else_sees_it(self):
+        self.assertNotContains(self.client.get('/'), 'was approved.')
+        self.client.force_login(make_artist('other'))
+        self.assertNotContains(self.client.get('/'), 'was approved.')

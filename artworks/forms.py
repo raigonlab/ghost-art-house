@@ -23,6 +23,9 @@ class ArtworkForm(forms.ModelForm):
             'framing_price', 'framing_days',
         )
         widgets = {
+            # A plain file input: the page already shows the current image,
+            # and the input sits inside the drop zone
+            'image': forms.FileInput,
             'description': forms.Textarea(attrs={'rows': 5}),
             'alt_text': forms.Textarea(attrs={'rows': 2}),
         }
@@ -36,6 +39,8 @@ class ArtworkForm(forms.ModelForm):
         # A checkbox uses Bootstrap's own class:
         # https://getbootstrap.com/docs/5.3/forms/checks-radios/
         self.fields['signed'].widget.attrs['class'] = 'form-check-input'
+        # The image input covers the drop zone, invisible but still real
+        self.fields['image'].widget.attrs['class'] = 'drop-zone-input'
         # Optional in the database for older artworks, required for every
         # new submission or edit, so filters always find the artwork.
         # A list uses Bootstrap's own class:

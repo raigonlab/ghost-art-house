@@ -357,7 +357,7 @@ erDiagram
 - **Search and filters:** on the auctions page only, where the results are, so the header stays quiet. Words match the start of a word in the title, artist, medium or description ("rai" finds Rai, never "portrait"). Style, colour and mood come from fixed lists, so every work is described in the same words. The choices stay in the address, so a filtered list can be shared.
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.
-- **For artists:** the page Sell leads visitors and buyers to. It opens on an empty room where a covered work waits on a plinth, like a ghost, with "This place is waiting for your work." It says why to sell here: a 5% commission, never more, the artist's own price, shipping and frame, payment within 48 hours, and curation. It then shows a sale step by step from the artist's side, and proof from the real data: the works already sold, as ghosts, and the artists showing, each with a work, where they ship from and how many works they have. Artists who already have a profile go from Sell straight to submitting a work.
+- **For artists:** the page Sell leads visitors and buyers to. It opens on an empty room where a covered work waits on a plinth, like a ghost, with "This place is waiting for your work." It says why to sell here: a 5% commission, never more, the artist's own price, shipping and frame, payment within 48 hours, and curation. It then shows a sale step by step from the artist's side, each step with a small drawn icon, and proof from the real data: the works already sold, as ghosts, and the artists showing, each with a work, where they ship from and how many works they have. Artists who already have a profile go from Sell straight to submitting a work.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
 - **Black or White:** a theme switch in the footer of every page, remembered on the next visit. Stripe's card fields follow it.
 
@@ -373,6 +373,8 @@ erDiagram
 
 - **Artist profile:** any account can start selling by adding a display name, a bio and a portrait.
 - **Artwork management:** submit, edit and delete artworks, with size, signature, shipping, optional framing, and a style, colour and mood for the filters. An artwork with bids can no longer change.
+- **Submitting a work:** the image is dropped in a folder of light paper, or chosen with a click or the keyboard, and a preview of the work appears at once. The details come in short groups, The work and Shipping; framing and a photo in a room fold away until needed, and open by themselves if they need correcting. The page ends with what happens next: the curator's decision, then the auction.
+- **Approval notice:** when the curator approves a work, its artist sees it at the top of every page, with a link to start its auction; it stays until the auction starts. The site sends no email, so the news waits where the artist already is.
 - **Auctions:** start an auction for an approved artwork, with a starting price and end time.
 - **Sales:** see the result of each auction and, once paid, the buyer's shipping address and the earnings: the final price, the 5% commission, shipping, any frame, and what the artist receives.
 
