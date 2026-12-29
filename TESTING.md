@@ -454,8 +454,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_how_it_works_gives_the_facts` | How it works gives the 48 hours to pay and "No buyer's fee" | Story |
 | home | `test_artworks_on_sale_stay_on_the_drift` | Artworks on sale also stay on the Drift | Story |
 | home | `test_the_home_page_hangs_the_full_wall` | The home page has the room at full light; only the auctions list keeps it soft | Dark wall |
-| home | `test_collection_has_a_title_and_counts_the_works_on_auction` | "The collection", with the number of works on auction now (sold works not counted) | Dark wall |
-| home | `test_one_work_on_auction_reads_in_the_singular` | One work reads "1 work on auction now" | Dark wall |
+| home | `test_collection_has_a_title_and_counts_the_works_on_auction` | "Live auctions", with the number of works open for bids (sold works not counted) | Dark wall |
+| home | `test_one_work_on_auction_reads_in_the_singular` | One work reads "1 work open for bids" | Dark wall |
 | home | `test_how_it_works_opens_on_request` | How it works is folded in a `details` element, its button marked with a plus | Dark wall |
 | home | `test_how_it_works_reads_as_three_numbered_steps` | Open, it reads 01 Curated originals, 02 Highest bid wins, 03 From the studio to you | Dark wall |
 | home | `test_the_wall_shows_only_works_still_to_buy` | A sold work is not on the wall | Recently sold |
@@ -1082,7 +1082,7 @@ After the story, the home page hangs the collection on a dark wall with a moving
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open http://127.0.0.1:8001/ as a visitor and scroll past the story | A dark graphite wall; a large "The collection" over "15 works on auction now", a "How it works +" button on the right, a fine rule; the works in thin pale frames, never three in a row, none of them sold | Pass on the development server (29 Dec) |
+| Open http://127.0.0.1:8001/ as a visitor and scroll past the story | A dark graphite wall; a large "Live auctions" over "15 works open for bids", a "How it works +" button on the right, a fine rule; the works in thin pale frames, never three in a row, none of them sold | Pass on the development server (29 Dec) |
 | Click "How it works +" | Three steps open side by side, numbered 01 to 03 and parted by fine rules; the plus turns into a cross | Pass on the development server (29 Dec) |
 | The same at 520 px wide | The button sits under the rule; the steps stack | Pass on the development server (29 Dec) |
 | Scroll to the end of the wall | "Recently sold": Pillar (Sold · €208) and Adam (Sold · €100), in full colour (faded to grey before 29 Dec, evening), then "See all auctions" | Pass on the development server (29 Dec) |
@@ -1091,7 +1091,7 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | Click "How it works" in the story's bar | The page moves to the collection and the facts open | Pending |
 | Click an artist's name under a work | The artist's portfolio opens | Pending |
 | Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
-| Logo, story words and "The collection" | All start on one left edge | Pass on the development server |
+| Logo, story words and "Live auctions" | All start on one left edge | Pass on the development server |
 | The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room (since 29 Dec, a large work in a calm, sunlit living room), each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
 

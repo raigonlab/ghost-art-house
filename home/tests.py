@@ -514,14 +514,14 @@ class GalleryWallTests(TestCase):
         response = self.client.get('/')
         self.assertContains(
             response,
-            '<h2 id="collection-heading">The collection</h2>',
+            '<h2 id="collection-heading">Live auctions</h2>',
             html=True,
         )
-        self.assertContains(response, '2 works on auction now')
+        self.assertContains(response, '2 works open for bids')
 
     def test_one_work_on_auction_reads_in_the_singular(self):
         self.on_sale('Ring')
-        self.assertContains(self.client.get('/'), '1 work on auction now')
+        self.assertContains(self.client.get('/'), '1 work open for bids')
 
     def test_how_it_works_opens_on_request(self):
         response = self.client.get('/')
