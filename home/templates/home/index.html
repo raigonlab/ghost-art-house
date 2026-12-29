@@ -6,7 +6,6 @@
 {% block header_class %}{% if not pending_order and not approved_artwork and not messages %} site-header-over{% endif %}{% endblock %}
 
 {% block content %}
-{% include 'includes/room.html' %}
 <!-- The story in three full-screen steps, like a film, in the studio's
      own photos: made (the artist at work), finished (the hand with the
      brush) and on your wall (a large work in a calm, sunlit living room). Without
@@ -126,5 +125,4 @@
 
 {% block scripts %}
 <script src="{% static 'js/how-it-works.js' %}"></script>
-<script src="{% static 'js/wall-light.js' %}"></script>
 {% endblock %}

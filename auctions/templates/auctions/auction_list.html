@@ -3,11 +3,7 @@
 
 {% block title %}Auctions | Ghost Art House{% endblock %}
 
-{# The same room as the home page, with its light kept low #}
-{% block body_class %} class="page-wall page-soft"{% endblock %}
-
 {% block content %}
-{% include 'includes/room.html' %}
 <section aria-labelledby="auctions-heading">
     <!-- The shared section head: a large title over a small count, closed
          by a fine rule, with the round button on the title's line -->
@@ -79,6 +75,3 @@
 </section>
 {% endblock %}
 
-{% block scripts %}
-<script src="{% static 'js/wall-light.js' %}"></script>
-{% endblock %}

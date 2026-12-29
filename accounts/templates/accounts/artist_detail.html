@@ -3,11 +3,7 @@
 
 {% block title %}{{ artist.display_name }} | Ghost Art House{% endblock %}
 
-{# The same room and parts as the auctions list #}
-{% block body_class %} class="page-wall page-soft"{% endblock %}
-
 {% block content %}
-{% include 'includes/room.html' %}
 <article class="artist-page">
     <!-- The shared section head: the artist's portrait in the circle kept
          for people, their name as a large title over a small count, then
@@ -61,6 +57,3 @@
 </article>
 {% endblock %}
 
-{% block scripts %}
-<script src="{% static 'js/wall-light.js' %}"></script>
-{% endblock %}
