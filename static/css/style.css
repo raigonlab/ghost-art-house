@@ -1008,13 +1008,16 @@ h2 {
     margin-bottom: 1.5rem;
 }
 
-/* Auctions in Grid: equal columns and generous spacing, so artworks
-   compare easily and each keeps some wall around it */
+/* The Grid, shared by every page that lists works: equal columns and
+   wide air, like a catalogue of a collection. Never more than four
+   works in a row, however wide the screen: each column is at least a
+   quarter of the row, less its gaps */
 .auction-grid {
+    --grid-gap: clamp(2.5rem, 4vw, 5rem);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: 4rem 3rem;
-    margin: 3.5rem 0 2rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, calc((100% - 3 * var(--grid-gap)) / 4))), 1fr));
+    gap: calc(var(--grid-gap) * 1.25) var(--grid-gap);
+    margin: 4rem 0 3rem;
     padding: 0;
     list-style: none;
 }
