@@ -158,35 +158,41 @@ button:focus-visible {
 }
 
 /* Header and main navigation: it stays at the top while the page
-   scrolls, on frosted glass in the theme's colour, so the menu reads
-   over any photo or wall. The glass is densest behind the menu and
-   dissolves below it, with no hard edge, like a ghost. The glass spans
-   the window; the menu inside keeps the page's readable width */
+   scrolls. On most pages it sits on a near-solid band in the theme's
+   own colour, closed by one fine line, so it reads like part of the
+   page. The band spans the window; the menu keeps the page's width */
 .site-header {
-    --header-alpha: 0.78;
+    --header-alpha: 0.9;
     position: sticky;
     top: 0;
     z-index: 30;
     padding: 1.25rem max(1.5rem, calc((100% - 77rem) / 2));
 }
 
-/* The glass itself, behind the menu: it reaches a little below the
-   header and fades out there. It never catches a click */
+/* The band itself, behind the menu, lightly frosted. It never catches
+   a click */
 .site-header::before {
     content: "";
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: -2.5rem;
-    left: 0;
+    inset: 0;
     z-index: -1;
     pointer-events: none;
+    border-bottom: 1px solid var(--line);
+    background-color: rgba(var(--header-glass), var(--header-alpha));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* On the home page the glass is dark, densest behind the menu, and
+   dissolves below it with no edge, like a ghost, over the photos and
+   the wall */
+.site-header-over::before {
+    bottom: -2.5rem;
+    border-bottom: 0;
     background: linear-gradient(180deg,
         rgba(var(--header-glass), var(--header-alpha)) 0%,
         rgba(var(--header-glass), calc(var(--header-alpha) * 0.8)) 50%,
         rgba(var(--header-glass), 0) 100%);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     -webkit-mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
     mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
 }
