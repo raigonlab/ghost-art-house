@@ -24,7 +24,7 @@ class StoryHeroTests(TestCase):
     """
     The page opens on a story in three full-screen steps, the studio's own
     photos: made (the artist at work), finished (the hand with the brush)
-    and on your wall (a large work in a bright room). The bar under it
+    and on your wall (a large work in a warm living room). The bar under it
     names the work on sale whose auction ends first.
     """
 
@@ -55,7 +55,7 @@ class StoryHeroTests(TestCase):
         for step in ('01 · Made', '02 · Finished', '03 · On your wall'):
             self.assertContains(response, step)
         # The studio's own photos: the artist at work, the hand finishing,
-        # and a large work in a bright room
+        # and a large work in a warm living room
         self.assertContains(response, 'images/story-studio.jpg')
         self.assertContains(response, 'An artist at work at a long table')
         self.assertContains(response, 'images/story-hand.jpg')
