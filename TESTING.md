@@ -448,6 +448,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_recently_sold_shows_four_at_most` | Five sales show four | Recently sold |
 | home | `test_no_sales_means_no_recently_sold` | Without sales the section is left out | Recently sold |
 | home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
+| home | `test_the_wall_leaves_out_works_with_no_live_auction` | A work whose auction ended unsold, or that was never auctioned, waits off the wall | Bug fix |
 | home | `test_sun_through_leaves_lies_on_the_wall` | The wall carries the layer of sun through leaves, and its image exists | Daylight |
 | home | `test_moonlight_through_leaves_has_its_own_image` | The Black wall's moonlight through leaves has its own image | Daylight |
 | home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |

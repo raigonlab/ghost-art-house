@@ -50,9 +50,11 @@ def index(request):
         ))
     )
     artworks = list(artworks)
-    # The wall shows only what can still be bought; sold works gather
-    # in their own section under it, as proof that works here sell
-    on_wall = [a for a in artworks if not a.sold_price]
+    # The wall shows only what can still be bought, a work in a live
+    # auction; sold works gather in their own section under it, as proof
+    # that works here sell. A work whose auction ended unsold waits off
+    # the wall until its artist relists it
+    on_wall = [a for a in artworks if a.live_auctions]
     sold = [a for a in artworks if a.sold_price]
     context = {
         'ending_first': ending_first(artworks),

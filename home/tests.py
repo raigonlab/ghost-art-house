@@ -166,9 +166,13 @@ class HomeGalleryTests(TestCase):
         self.artist = make_artist()
 
     def add(self, title, status=Artwork.Status.APPROVED):
+        # An approved work goes to auction: the wall shows only works in
+        # a live auction
         artwork = make_artwork(self.artist, title=title)
         artwork.status = status
         artwork.save()
+        if status == Artwork.Status.APPROVED:
+            make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
         return artwork
 
     def test_approved_artwork_is_shown_with_title_and_artist(self):
@@ -182,14 +186,12 @@ class HomeGalleryTests(TestCase):
         self.assertContains(response, artwork.alt_text)
 
     def test_landscape_artwork_takes_a_wider_place(self):
-        make_artwork(
-            self.artist, title='Wide', height_cm=70, width_cm=100,
-            status=Artwork.Status.APPROVED,
-        )
-        make_artwork(
-            self.artist, title='Tall', height_cm=100, width_cm=70,
-            status=Artwork.Status.APPROVED,
-        )
+        for title, height, width in (('Wide', 70, 100), ('Tall', 100, 70)):
+            artwork = make_artwork(
+                self.artist, title=title, height_cm=height, width_cm=width,
+                status=Artwork.Status.APPROVED,
+            )
+            make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
         response = self.client.get('/')
         # Only the wide one, and the tall one keeps the usual place
         self.assertContains(response, 'class="drift-item drift-wide"', 1)
@@ -289,9 +291,11 @@ class GhostTests(TestCase):
         self.assertNotContains(response, 'Sold for')
 
     def test_artwork_awaiting_payment_is_not_a_ghost(self):
+        # Won but not yet paid: no longer for sale, not yet sold, so it
+        # is neither on the wall nor under Recently sold
         artwork = make_won_order(self.buyer).auction.artwork
         response = self.client.get('/')
-        self.assertContains(response, artwork.image.url)
+        self.assertNotIn(artwork, response.context['artworks'])
         self.assertNotContains(response, 'sold-picture')
         self.assertNotContains(response, 'Sold ·')
 
@@ -299,6 +303,7 @@ class GhostTests(TestCase):
         artwork = make_artwork(
             make_artist(), status=Artwork.Status.APPROVED
         )
+        make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
         response = self.client.get('/')
         self.assertContains(response, artwork.image.url)
         self.assertNotContains(response, 'sold-picture')
@@ -479,6 +484,22 @@ class GalleryWallTests(TestCase):
         self.assertNotIn(sold, response.context['artworks'])
         self.assertNotContains(response, 'drift-ghost')
 
+    def test_the_wall_leaves_out_works_with_no_live_auction(self):
+        # An auction that ended with no bids, or a work never auctioned,
+        # has nothing to bid on: it waits off the wall until relisted
+        ring = self.on_sale('Ring')
+        ended = make_artwork(
+            self.artist, title='Bloom', status=Artwork.Status.APPROVED
+        )
+        make_auction(ended, ends_at=timezone.now() - timedelta(days=1))
+        waiting = make_artwork(
+            self.artist, title='Arch', status=Artwork.Status.APPROVED
+        )
+        wall = self.client.get('/').context['artworks']
+        self.assertIn(ring, wall)
+        self.assertNotIn(ended, wall)
+        self.assertNotIn(waiting, wall)
+
     def test_sold_works_gather_under_recently_sold(self):
         sold = make_paid_order(make_buyer()).auction.artwork
         response = self.client.get('/')
@@ -523,7 +544,8 @@ class ArtistLinkTests(TestCase):
 
     def test_caption_links_the_artist_to_their_portfolio(self):
         artist = make_artist().artist_profile
-        make_artwork(artist.user, status=Artwork.Status.APPROVED)
+        artwork = make_artwork(artist.user, status=Artwork.Status.APPROVED)
+        make_auction(artwork, ends_at=timezone.now() + timedelta(days=3))
         response = self.client.get('/')
         portfolio = reverse('accounts:artist', args=[artist.pk])
         self.assertContains(
