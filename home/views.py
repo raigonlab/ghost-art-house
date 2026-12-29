@@ -99,6 +99,15 @@ def for_artists(request):
     return render(request, 'home/for_artists.html', context)
 
 
+def privacy(request):
+    """
+    The privacy and cookies page: what the house keeps, who sees it, and
+    the cookies it sets. All are needed for the site to work, so there is
+    no cookie banner, only this page, linked from every footer.
+    """
+    return render(request, 'home/privacy.html')
+
+
 # A year, so the choice is still there on the next visit
 THEME_COOKIE_AGE = 60 * 60 * 24 * 365
 

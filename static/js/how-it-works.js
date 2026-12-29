@@ -23,6 +23,15 @@
         });
     });
 
+    // Arriving from another page by the footer's "How it works", the
+    // facts open at once
+    if (window.location.hash === '#how-it-works') {
+        const how = document.getElementById('how-it-works');
+        if (how) {
+            how.open = true;
+        }
+    }
+
     const story = document.querySelector('.story-with-pictures');
     if (!story) {
         return;

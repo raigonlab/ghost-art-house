@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy and cookies | Ghost Art House{% endblock %}
+
+{% block content %}
+<!-- A short, plain page built from the shared parts: the section head,
+     then labelled pairs, so each answer is found at a glance -->
+<article class="privacy-page">
+    <div class="section-head auction-head">
+        <div class="section-title">
+            <h1>Privacy and cookies</h1>
+            <p class="section-count">Only what the site needs · No tracking</p>
+        </div>
+    </div>
+
+    <section aria-labelledby="privacy-keep">
+        <h2 id="privacy-keep">What we keep</h2>
+        <dl class="artwork-spec">
+            <div><dt>Account</dt><dd>Your username and email address. Your password is stored only as a secure hash, never as you typed it.</dd></div>
+            <div><dt>Artists</dt><dd>The name, bio, portrait and works you publish, shown on your public page.</dd></div>
+            <div><dt>Bids</dt><dd>Each bid, its amount and time, so every auction can be checked.</dd></div>
+            <div><dt>Orders</dt><dd>The shipping name and address you give at checkout, shown only to the artist of that work, to send it.</dd></div>
+        </dl>
+    </section>
+
+    <section aria-labelledby="privacy-pay">
+        <h2 id="privacy-pay">Payments</h2>
+        <p class="artwork-spec-note">Payments are handled by Stripe on its own secure form. Your card details never reach Ghost Art House: we only learn that the payment went through.</p>
+    </section>
+
+    <section aria-labelledby="privacy-cookies">
+        <h2 id="privacy-cookies">Cookies</h2>
+        <p class="artwork-spec-note">Three small cookies, all needed for the site to work, so there is no banner. No tracking, no advertising, no analytics.</p>
+        <dl class="artwork-spec">
+            <div><dt><code>sessionid</code></dt><dd>Keeps you logged in. Ends when you log out, or after two weeks.</dd></div>
+            <div><dt><code>csrftoken</code></dt><dd>Protects every form against requests sent from other sites.</dd></div>
+            <div><dt><code>theme</code></dt><dd>Remembers whether you chose Black or White, for a year.</dd></div>
+        </dl>
+        <p class="artwork-spec-note">On the payment page, Stripe sets its own cookies to prevent fraud.</p>
+    </section>
+
+    <section aria-labelledby="privacy-leave">
+        <h2 id="privacy-leave">Leaving</h2>
+        <p class="artwork-spec-note">An account is closed by deactivating it, not deleting it, so the record of past bids and sales stays whole; nothing of a closed account is shown again.</p>
+    </section>
+</article>
+{% endblock %}
