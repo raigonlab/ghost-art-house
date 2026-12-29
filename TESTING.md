@@ -551,6 +551,18 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_similar_works_leave_out_the_same_artist` | Similar works come from other artists only | Artwork page |
 | auctions | `test_four_at_most_in_each_section` | Each row shows four at most | Artwork page |
 | auctions | `test_no_sections_without_matches` | With no match, neither row is shown | Artwork page |
+| accounts | `test_form_is_a_door_card_with_the_studio_photo` | Become an artist opens on the door's card with the studio photo | Design |
+| accounts | `test_bio_box_is_short` | The bio box is four lines high | Design |
+| accounts | `test_portrait_field_is_a_plain_file_picker` | The portrait is a plain file picker; the page shows the current portrait instead of a raw path | Design |
+| artworks | `test_page_uses_the_shared_head_and_grid` | My artworks uses the shared section head, a count and the Grid | Design |
+| artworks | `test_form_lies_on_a_paper_sheet` | The artwork form lies on a sheet of paper | Design |
+| artworks | `test_confirmation_is_a_card_with_the_work` | Deleting a work is confirmed on the card, with the work | Design |
+| auctions | `test_confirmation_is_a_card_with_the_work` | Confirming a bid shows the work on the card | Design |
+| auctions | `test_page_is_a_card_with_the_work` | Start an auction shows the work on the card | Design |
+| checkout | `test_step_is_a_card_with_the_work` (shipping and payment) | Both checkout steps show the work on the card | Design |
+| checkout | `test_purchase_is_a_card_with_the_work_and_a_certificate` | The purchase is a card with the work, and the certificate a second sheet | Design |
+| checkout | `test_sale_is_the_same_card_with_the_work` | The artist's sale uses the same card | Design |
+| home | `test_error_pages_are_door_cards` | The 404 and 500 pages use the door's card | Design |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -1274,6 +1286,22 @@ Checked on the development server as `rai`, through a saved copy of the page in 
 | --- | --- | --- |
 | As `curator` (admin), approve a new work by `rai`; then as `rai` (site) open http://127.0.0.1:8001/ | "Title was approved. Start its auction" at the top; the link opens the start auction form | Pending |
 | As `rai` (site), start that auction, then open any page | The notice is gone | Pending |
+
+### Cards on every action page (29 December)
+
+Checked on the development server in a 1440 px wide browser (headless Chrome screenshots), in both themes.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Scroll the story at http://127.0.0.1:8001/ | Each photo melts into the next; at the end one soft band of light crosses the last photo once, and the words keep their contrast | Pending |
+| The same with reduced motion turned on in the system | The three steps stand one under the other; no light crosses | Pending |
+| As `collector-b` (site), open the purchase of Pillar at http://127.0.0.1:8001/checkout/10/purchase/ | The work whole in its frame beside the order and delivery; the certificate on a second sheet | Pass on the development server |
+| As `rai` (site), open the same sale at http://127.0.0.1:8001/checkout/10/sale/ | The same card, with the shipping address, the earnings and the dispatch time | Pass on the development server |
+| As `rai` (site), open http://127.0.0.1:8001/accounts/artist/edit/ | The door's card with the studio photo; the current portrait in a circle, no raw file path | Pending |
+| As `rai` (site), open http://127.0.0.1:8001/artworks/mine/ | Title, count and Submit an artwork on one line; the works in the Grid with their status and actions | Pending |
+| As `collector-a` (site), confirm a bid, then pay a won work | Confirm bid, delivery and payment all on the card with the work; Stripe's fields in their light look | Pending |
+| Open a missing address with DEBUG off | The 404 card with the room photo and a link home | Pending |
+| In White, open any artwork page and tab to "Framing and dispatch" | Labels and notes in a softer grey, values firm, a fine focus line; no line under the menu | Pending |
 
 ## User Story Testing
 
