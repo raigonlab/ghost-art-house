@@ -24,8 +24,8 @@ class StoryHeroTests(TestCase):
     """
     The page opens on a story in three full-screen steps, the studio's own
     photos: made (the artist at work), finished (the hand with the brush)
-    and on your wall (a large work in a calm, sunlit living room). The bar under it
-    names the work on sale whose auction ends first.
+    and on your wall (a large work in a calm, sunlit living room). The bar
+    under it names the work on sale whose auction ends first.
     """
 
     def setUp(self):
