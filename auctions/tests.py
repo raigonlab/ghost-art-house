@@ -289,6 +289,19 @@ class AuctionListTests(TestCase):
         response = self.client.get(self.url)
         self.assertNotContains(response, 'Low Tide')
 
+    def test_list_hangs_in_the_soft_room(self):
+        # The same room as the home page, its light kept low, so many
+        # works side by side stay the brightest thing on the page
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="page-wall page-soft"')
+        self.assertContains(response, 'class="wall-leaves"')
+        self.assertContains(response, 'js/wall-light.js')
+
+    def test_every_work_shows_in_the_same_frame(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="auction-picture"')
+
     def test_empty_list_shows_a_clear_message(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'No live auctions right now.')
@@ -380,6 +393,61 @@ class AuctionSearchTests(TestCase):
         self.assertContains(response, 'value="bird"')
         self.assertContains(
             response, '<option value="calm" selected>Calm</option>',
+            html=True,
+        )
+
+    def test_queryset_filters_by_shape(self):
+        # Low Tide and Grey Bird are 60 high and 80 wide: horizontal
+        tall = make_auction(make_artwork(
+            make_artist('edna'), status=Artwork.Status.APPROVED,
+            title='Tall Door', height_cm=120, width_cm=40,
+        ))
+        even = make_auction(make_artwork(
+            make_artist('ines'), status=Artwork.Status.APPROVED,
+            title='Even Square', height_cm=50, width_cm=50,
+        ))
+        live = Auction.objects.live()
+        self.assertEqual(list(live.shaped('vertical')), [tall])
+        self.assertEqual(list(live.shaped('square')), [even])
+        self.assertEqual(
+            set(live.shaped('horizontal')), {self.tide, self.heron}
+        )
+        self.assertEqual(live.shaped('').count(), 4)
+
+    def test_filter_by_shape(self):
+        make_auction(make_artwork(
+            make_artist('edna'), status=Artwork.Status.APPROVED,
+            title='Tall Door', height_cm=120, width_cm=40,
+        ))
+        self.assertEqual(self.titles(shape='vertical'), {'Tall Door'})
+        self.assertEqual(
+            self.titles(shape='horizontal'), {'Low Tide', 'Grey Bird'}
+        )
+
+    def test_filters_fold_behind_one_button(self):
+        # Closed until asked for, so the works come first
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, '<details class="section-more auction-more">'
+        )
+        self.assertContains(response, 'Filter')
+
+    def test_filters_stay_open_while_they_narrow_the_list(self):
+        # Open, so the visitor sees what narrows the list and can change it
+        response = self.client.get(self.url, {'shape': 'horizontal'})
+        self.assertContains(
+            response, '<details class="section-more auction-more" open>'
+        )
+
+    def test_count_says_how_many_are_live_or_match(self):
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, '<p class="section-count">2 live auctions</p>',
+            html=True,
+        )
+        response = self.client.get(self.url, {'q': 'heron'})
+        self.assertContains(
+            response, '<p class="section-count">1 matches your search</p>',
             html=True,
         )
 
