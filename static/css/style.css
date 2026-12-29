@@ -166,7 +166,7 @@ button:focus-visible {
     position: sticky;
     top: 0;
     z-index: 30;
-    padding: 1.25rem max(1.5rem, calc((100% - 77rem) / 2));
+    padding: 0.75rem max(1.5rem, calc((100% - 77rem) / 2));
 }
 
 /* The band itself, behind the menu, lightly frosted. It never catches
@@ -183,23 +183,16 @@ button:focus-visible {
     backdrop-filter: blur(12px);
 }
 
-/* On the home page the glass is dark, densest behind the menu, and
-   dissolves below it with no edge, like a ghost, over the photos and
-   the wall */
+/* On the home page the glass is dark in both themes, so the white menu
+   reads over the photos and the wall, and it ends on the same sharp
+   fine line as every other page */
 .site-header-over::before {
-    bottom: -2.5rem;
-    border-bottom: 0;
-    background: linear-gradient(180deg,
-        rgba(var(--header-glass), var(--header-alpha)) 0%,
-        rgba(var(--header-glass), calc(var(--header-alpha) * 0.8)) 50%,
-        rgba(var(--header-glass), 0) 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000000 45%, transparent 100%);
+    border-bottom-color: rgba(255, 255, 255, 0.14);
 }
 
 /* Links that lead down the page stop below the fixed header */
 html {
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 4.5rem;
 }
 
 .site-name {
@@ -882,7 +875,7 @@ h2 {
     object-fit: contain;
     object-position: left top;
     padding: 2.5px;
-    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    background-color: var(--frame, rgba(217, 216, 212, 0.33));
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
 }
 
@@ -1442,10 +1435,11 @@ h2 {
 }
 
 /* With how-it-works.js: one frame that stays on screen while the page
-   scrolls past it, the steps laid over each other */
+   scrolls past it, the steps laid over each other. Each step takes
+   about half a screen of scroll, so the story moves on briskly */
 .story-scroll {
-    height: 320vh;
-    height: 320svh;
+    height: 210vh;
+    height: 210svh;
 }
 
 .story-scroll .story-frame {
@@ -1529,7 +1523,7 @@ h2 {
     --wall-muted: #a8a8a4;
     --wall-line: rgba(232, 232, 230, 0.14);
     --wall-line-strong: rgba(232, 232, 230, 0.3);
-    --frame: rgba(217, 216, 212, 0.5);
+    --frame: rgba(217, 216, 212, 0.33);
     --light: 236, 238, 242;
     --light-peak: 0.07;
     background-color: var(--wall);
@@ -1546,7 +1540,7 @@ h2 {
     --wall-muted: #444442;
     --wall-line: rgba(17, 17, 17, 0.14);
     --wall-line-strong: rgba(17, 17, 17, 0.3);
-    --frame: rgba(42, 42, 40, 0.75);
+    --frame: rgba(42, 42, 40, 0.89);
     --light: 255, 246, 226;
     --light-peak: 0.4;
 }
@@ -1888,7 +1882,7 @@ h2 {
     margin-bottom: 1rem;
     padding: 2.5px;
     object-fit: cover;
-    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    background-color: var(--frame, rgba(217, 216, 212, 0.33));
 }
 
 .sold-list .sold-data {
@@ -1993,6 +1987,13 @@ h2 {
     .auction-head .section-more summary {
         top: 3.5rem;
     }
+}
+
+/* Black and white works, mostly charcoal on white paper, are softened a
+   little on the walls and lists, so the bare white does not glare
+   beside the other works. The artwork page shows the true image */
+.work-mono {
+    filter: brightness(0.85);
 }
 
 /* The auctions list hangs in the same room with its light kept low:
@@ -2190,7 +2191,7 @@ h2 {
     padding: 2.5px;
     border-radius: 50%;
     object-fit: cover;
-    background-color: var(--frame, rgba(217, 216, 212, 0.5));
+    background-color: var(--frame, rgba(217, 216, 212, 0.33));
 }
 
 /* 5. The last word */
