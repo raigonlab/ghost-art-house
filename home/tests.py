@@ -409,7 +409,7 @@ class GalleryWallTests(TestCase):
     """
     After the story, the collection hangs on a dark wall: a short title
     and count, How it works on request, the works in thin frames, a sold
-    work as a scatter of particles, and a light that crosses the room as
+    work as its own image, faded, and a light that crosses the room as
     the visitor scrolls.
     """
 
@@ -452,14 +452,15 @@ class GalleryWallTests(TestCase):
         )
         self.assertContains(response, '<summary>How it works</summary>')
 
-    def test_a_sold_work_shows_as_particles(self):
-        make_paid_order(make_buyer())
+    def test_a_sold_work_shows_its_own_image_faded(self):
+        order = make_paid_order(make_buyer())
         response = self.client.get('/')
-        self.assertContains(response, '<filter id="particles"')
-
-    def test_without_a_sale_there_are_no_particles(self):
-        self.on_sale('Ring')
-        self.assertNotContains(self.client.get('/'), 'id="particles"')
+        self.assertContains(
+            response,
+            '<span class="drift-ghost" aria-hidden="true">'
+            f'<img src="{order.auction.artwork.image.url}"',
+        )
+        self.assertNotContains(response, 'particles')
 
     def test_the_newest_sold_work_hangs_third(self):
         for title in ('One', 'Two', 'Three', 'Four'):
@@ -596,12 +597,12 @@ class ForArtistsTests(TestCase):
         self.assertContains(response, 'Already sold here')
         self.assertContains(response, 'Low Tide')
         self.assertContains(response, 'Sold · €130')
-        self.assertContains(response, 'id="particles"')
+        self.assertContains(response, 'class="artists-ghost"')
+        self.assertNotContains(response, 'particles')
 
     def test_no_sales_means_no_sold_section(self):
         response = self.client.get(self.url)
         self.assertNotContains(response, 'Already sold here')
-        self.assertNotContains(response, 'id="particles"')
 
     def test_lists_artists_with_their_public_works(self):
         rai = make_artist('rai')
