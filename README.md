@@ -373,6 +373,7 @@ erDiagram
 
 - **Artist profile:** any account can start selling by adding a display name, a bio and a portrait.
 - **Artwork management:** submit, edit and delete artworks, with size, signature, shipping, optional framing, and a style, colour and mood for the filters. An artwork with bids can no longer change.
+- **Submitting a work:** the image is dropped in a folder of light paper, or chosen with a click or the keyboard, and a preview of the work appears at once. The details come in short groups, The work and Shipping; framing and a photo in a room fold away until needed, and open by themselves if they need correcting. The page ends with what happens next: the curator's decision, then the auction.
 - **Auctions:** start an auction for an approved artwork, with a starting price and end time.
 - **Sales:** see the result of each auction and, once paid, the buyer's shipping address and the earnings: the final price, the 5% commission, shipping, any frame, and what the artist receives.
 

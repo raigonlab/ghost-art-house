@@ -461,6 +461,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
 | artworks | `test_artwork_page_shows_the_room_image` | The artwork page shows the photo in a room, with alternative text | Room photo |
 | artworks | `test_artwork_page_without_a_room_image_shows_none` | Without a room photo, the page shows no empty picture | Room photo |
+| artworks | `test_image_is_dropped_in_a_paper_folder` | The submit page has the drop zone, its words, the preview and its script | Upload folder |
+| artworks | `test_the_file_input_stays_a_real_input` | The image is still a real file input with its label, for the keyboard and screen readers | Upload folder |
+| artworks | `test_details_come_in_short_groups` | The work and Shipping are groups; framing and the room photo fold away | Upload folder |
+| artworks | `test_says_what_happens_next` | The page says what happens after Submit | Upload folder |
+| artworks | `test_a_submission_still_works` | A submission through the new form is saved | Upload folder |
+| artworks | `test_errors_open_the_group_they_belong_to` | An error in framing opens its folded group, and only that one | Upload folder |
 | artworks | `test_artist_chooses_style_colour_and_mood` | The artist's form saves a style, colour and mood | Tags |
 | artworks | `test_each_one_is_required` | A submission without style, colour or mood shows an error | Tags |
 | artworks | `test_a_choice_outside_the_list_is_refused` | A value outside the fixed lists is refused | Tags |
@@ -1086,6 +1092,19 @@ Checked on the development server, logged out, with headless Chrome screenshots 
 | On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pending |
 | As `rai` (site), open the sale page of Pillar on the development server | "Final price €208 · Commission, 5% −€10.40 · Shipping €25 · You receive €222.60"; no errors in the W3C Nu checker | Pass |
 | Open http://127.0.0.1:8001/for-artists/ at 1440 px | The covered work in an empty room, the words light and readable over it | Pass |
+
+### Submitting a work in a paper folder
+
+Checked on the development server as `rai`, through a saved copy of the page in headless Chrome at 1440 px, and in the W3C Nu checker (vnu 20.6.30, run locally).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open the submit page | The light paper folder with "Drag your work here, or choose a file"; The work and Shipping as groups; framing and a room photo folded | Pass |
+| Check the page in the W3C Nu checker | No errors | Pass |
+| As `rai` (site), drag an image onto the folder at http://127.0.0.1:8001/artworks/submit/ | The folder darkens while the file is held over it; then the preview and the file name appear | Pending |
+| Choose the file with the keyboard: Tab to the folder, then Enter | The focus outline shows around the folder; the file picker opens | Pending |
+| Submit with a negative framing price | The framing group opens with the error | Pending |
+| On a phone | The folder fills the width; the size and tag fields stack | Pending |
 
 ## User Story Testing
 
