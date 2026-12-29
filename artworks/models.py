@@ -34,6 +34,13 @@ class ArtworkQuerySet(models.QuerySet):
             status=Artwork.Status.APPROVED, artist__user__is_active=True
         )
 
+    def awaiting_first_auction(self):
+        """Approved artworks that have never been put up for auction:
+        the ones whose artist should be told they can start one."""
+        return self.filter(
+            status=Artwork.Status.APPROVED, auctions__isnull=True
+        )
+
     def with_sold_price(self):
         """
         Add sold_price to each artwork: its winning bid once the sale is

@@ -3,7 +3,7 @@
 
 {% block body_class %} class="page-wall"{% endblock %}
 
-{% block header_class %}{% if not pending_order and not messages %} site-header-over{% endif %}{% endblock %}
+{% block header_class %}{% if not pending_order and not approved_artwork and not messages %} site-header-over{% endif %}{% endblock %}
 
 {% block content %}
 <!-- The room's light and grain sit behind the whole page; wall-light.js moves the light as the visitor scrolls -->

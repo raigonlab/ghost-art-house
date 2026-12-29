@@ -81,6 +81,14 @@
             <a class="payment-notice-link" href="{% url 'checkout:shipping' pending_order.pk %}">Pay now</a>
         </div>
     {% endif %}
+    {% if approved_artwork %}
+        <!-- The curator's decision reaches the artist on any page, with the
+             next step: the notice stays until the auction starts -->
+        <div class="payment-notice" role="status">
+            {{ approved_artwork.title }} was approved.
+            <a class="payment-notice-link" href="{% url 'auctions:start' approved_artwork.pk %}">Start its auction</a>
+        </div>
+    {% endif %}
 
     <!-- Feedback messages, announced by screen readers when they appear.
          Dismissible alert markup from Bootstrap's documentation:
