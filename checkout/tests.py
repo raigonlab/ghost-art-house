@@ -974,7 +974,9 @@ class EmptyShipsFromTests(TestCase):
         response = self.client.get(
             reverse('artworks:detail', args=[self.artwork.pk])
         )
-        self.assertContains(response, 'Shipping €25')
+        self.assertContains(
+            response, '<dt>Shipping</dt><dd>€25</dd>', html=True
+        )
         self.assertNotContains(response, ' from \n')
         self.assertNotContains(response, 'from <')
 
@@ -984,8 +986,10 @@ class EmptyShipsFromTests(TestCase):
         response = self.client.get(
             reverse('artworks:detail', args=[self.artwork.pk])
         )
-        self.assertContains(response, 'Free shipping')
-        self.assertNotContains(response, 'Free shipping from')
+        self.assertContains(
+            response, '<dt>Shipping</dt><dd>Free</dd>', html=True
+        )
+        self.assertNotContains(response, 'Free, from')
 
     def test_bid_confirmation_leaves_out_an_empty_country(self):
         auction = make_auction(
