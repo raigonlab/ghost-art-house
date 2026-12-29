@@ -623,6 +623,16 @@ class ForArtistsTests(TestCase):
         )
         self.assertNotContains(response, 'charcoal')
 
+    def test_each_step_has_a_drawn_icon(self):
+        # Decorative: the step's heading already says it in words
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            '<svg class="step-icon" viewBox="0 0 48 48" aria-hidden="true"'
+            ' focusable="false">',
+            count=4,
+        )
+
     def test_start_selling_leads_to_submitting_a_work(self):
         response = self.client.get(self.url)
         self.assertContains(
