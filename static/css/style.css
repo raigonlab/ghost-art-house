@@ -166,7 +166,12 @@ button:focus-visible {
     position: sticky;
     top: 0;
     z-index: 30;
-    padding: 0.75rem max(1.5rem, calc((100% - 77rem) / 2));
+    padding: 0.5rem max(1.5rem, calc((100% - 77rem) / 2));
+}
+
+/* A slim band: Bootstrap's own space around the menu, trimmed */
+.site-header .navbar {
+    padding-block: 0.35rem;
 }
 
 /* The band itself, behind the menu, lightly frosted. It never catches
