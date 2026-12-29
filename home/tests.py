@@ -245,10 +245,10 @@ class GhostTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'Sold · €130')
 
-    def test_sold_artwork_shows_its_image_faded_and_decorative(self):
+    def test_sold_artwork_shows_its_own_image_as_decoration(self):
         artwork = make_paid_order(self.buyer).auction.artwork
         response = self.client.get('/')
-        # The image stays, faded; it is decorative, since the caption
+        # The image stays whole; it is decorative, since the caption
         # already says "Sold" and names the link
         self.assertContains(
             response,
