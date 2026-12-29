@@ -76,6 +76,9 @@ class ArtistProfileForm(forms.ModelForm):
     class Meta:
         model = ArtistProfile
         fields = ('display_name', 'bio', 'portrait')
+        # A plain picker: the page shows the current portrait itself,
+        # instead of Django's raw "Currently: path" and Clear box
+        widgets = {'portrait': forms.FileInput}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

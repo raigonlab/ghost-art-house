@@ -462,6 +462,26 @@ h2 {
     color: var(--ink);
 }
 
+/* The artist's current portrait on the profile form, in its circle */
+.current-portrait {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 0 0 1.5rem;
+}
+
+.current-portrait img {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.current-portrait figcaption {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
 /* Current image on the edit page */
 .current-image img {
     max-width: 12rem;
