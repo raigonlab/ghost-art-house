@@ -684,6 +684,18 @@ class ForArtistsTests(TestCase):
         self.assertContains(response, 'Charcoal drawings on cotton paper.')
         self.assertNotContains(response, 'Edna')
 
+    def test_artist_tile_shows_the_portrait_when_there_is_one(self):
+        # The circle stands for the artist: their portrait if they added
+        # one, otherwise one of their works
+        rai = make_artist('rai')
+        work = make_artwork(rai, title='Ring', status=Artwork.Status.APPROVED)
+        response = self.client.get(self.url)
+        self.assertContains(response, work.image.url)
+        rai.artist_profile.portrait = make_image('rai.jpg')
+        rai.artist_profile.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, rai.artist_profile.portrait.url)
+
     def test_the_hero_waits_for_a_work_on_a_plinth(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'images/plinth.jpg')
