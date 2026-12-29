@@ -1736,3 +1736,22 @@ h2 {
         gap: 0 1rem;
     }
 }
+
+/* The steps' drawn icons: thin, slightly uneven lines, like a sketch */
+.step-icon {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 1.25rem;
+    color: var(--ink);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.step-icon .step-icon-fill {
+    fill: currentColor;
+    stroke: none;
+}
