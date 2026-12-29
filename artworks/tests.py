@@ -456,6 +456,11 @@ class DeleteArtworkTests(TestCase):
             response, f'{reverse("accounts:login")}?next={self.url}'
         )
 
+    def test_confirmation_is_a_card_with_the_work(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
+
     def test_owner_is_asked_to_confirm_first(self):
         self.client.login(username='artist', password=PASSWORD)
         response = self.client.get(self.url)

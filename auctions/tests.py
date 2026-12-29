@@ -138,6 +138,11 @@ class StartAuctionTests(TestCase):
             response, f'{reverse("accounts:login")}?next={self.url}'
         )
 
+    def test_page_is_a_card_with_the_work(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
+
     def test_user_without_profile_is_sent_to_become_an_artist(self):
         User.objects.create_user(username='buyer', password=PASSWORD)
         self.client.login(username='buyer', password=PASSWORD)
@@ -711,6 +716,11 @@ class PlaceBidTests(TestCase):
         self.log_in()
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 405)
+
+    def test_confirmation_is_a_card_with_the_work(self):
+        self.log_in()
+        response = self.client.post(self.url, {'amount': '130'})
+        self.assertContains(response, 'class="door receipt"')
 
     def test_first_step_asks_for_confirmation_and_saves_nothing(self):
         self.log_in()

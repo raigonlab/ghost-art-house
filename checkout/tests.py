@@ -490,6 +490,10 @@ class ShippingStepTests(TestCase):
         self.url = reverse('checkout:shipping', args=[self.order.pk])
         self.client.login(username='buyer', password=PASSWORD)
 
+    def test_step_is_a_card_with_the_work(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
+
     def test_page_shows_the_total_set_by_the_server(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'Low Tide')
@@ -546,6 +550,13 @@ class PaymentStepTests(TestCase):
         self.assertRedirects(
             response, reverse('checkout:shipping', args=[self.order.pk])
         )
+
+    @patch('checkout.payments.stripe.PaymentIntent.create')
+    def test_step_is_a_card_with_the_work(self, create):
+        create.return_value = FAKE_INTENT
+        self.add_shipping()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
 
     @patch('checkout.payments.stripe.PaymentIntent.create')
     def test_payment_intent_is_created_for_the_server_amount(self, create):
