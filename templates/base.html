@@ -38,10 +38,15 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'auctions:list' %}"{% if request.resolver_match.view_name == 'auctions:list' %} aria-current="page"{% endif %}>Auctions</a>
                         </li>
-                        <!-- Sell is for everyone: visitors are asked to log in, and buyers
-                             to activate an artist profile, before they can submit -->
+                        <!-- Sell: artists go straight to submitting a work; everyone
+                             else first meets the For artists page, which says why
+                             and how to sell here -->
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'artworks:submit' %}"{% if request.resolver_match.view_name == 'artworks:submit' %} aria-current="page"{% endif %}>Sell</a>
+                            {% if user.artist_profile %}
+                                <a class="nav-link" href="{% url 'artworks:submit' %}"{% if request.resolver_match.view_name == 'artworks:submit' %} aria-current="page"{% endif %}>Sell</a>
+                            {% else %}
+                                <a class="nav-link" href="{% url 'home:for_artists' %}"{% if request.resolver_match.view_name == 'home:for_artists' %} aria-current="page"{% endif %}>Sell</a>
+                            {% endif %}
                         </li>
                         {% if user.is_authenticated %}
                             <!-- Personal links (artworks, artist profile) live on the account page -->

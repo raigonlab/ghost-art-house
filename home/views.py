@@ -1,10 +1,11 @@
 """Views for the home app."""
 
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from accounts.models import ArtistProfile
 from artworks.models import Artwork
 from auctions.models import Auction
 
@@ -67,6 +68,41 @@ def index(request):
         'has_ghosts': any(a.sold_price for a in wall),
     }
     return render(request, 'home/index.html', context)
+
+
+# How many sold works and artists the For artists page shows
+SOLD_SHOWN = 4
+ARTISTS_SHOWN = 6
+
+
+def for_artists(request):
+    """
+    Speak to artists: why sell here, how a sale works from their side,
+    and proof from the real data, the works already sold and the artists
+    already showing.
+    """
+    sold = (
+        Artwork.objects.public().with_sold_price()
+        .filter(sold_price__isnull=False)
+        .select_related('artist').order_by('-created_at')[:SOLD_SHOWN]
+    )
+    # Only artists a visitor can see, with at least one public work; the
+    # newest one stands for them, and says where they ship from
+    public = Q(artworks__status=Artwork.Status.APPROVED)
+    artists = (
+        ArtistProfile.objects.filter(user__is_active=True)
+        .annotate(public_works=Count('artworks', filter=public))
+        .filter(public_works__gt=0).order_by('-public_works')
+        .prefetch_related(Prefetch(
+            'artworks',
+            queryset=Artwork.objects.filter(
+                status=Artwork.Status.APPROVED
+            ).order_by('-created_at'),
+            to_attr='shown_works',
+        ))[:ARTISTS_SHOWN]
+    )
+    context = {'sold': sold, 'artists': artists}
+    return render(request, 'home/for_artists.html', context)
 
 
 # A year, so the choice is still there on the next visit

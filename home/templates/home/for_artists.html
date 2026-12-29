@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}For artists | Ghost Art House{% endblock %}
+
+{% block body_class %} class="page-artists"{% endblock %}
+
+{% block content %}
+<!-- The charcoal stroke under the headings: a hand-drawn mark, so the
+     page carries a trace of the studio. The filter roughens a plain line
+     and wears holes in it, like charcoal dragged across paper.
+     https://developer.mozilla.org/en-US/docs/Web/SVG/Element/feDisplacementMap -->
+<svg class="visually-hidden" aria-hidden="true" focusable="false">
+    <filter id="charcoal" x="-5%" y="-40%" width="110%" height="180%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="4" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="9" result="rough"/>
+        <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="9" result="dust"/>
+        <feColorMatrix in="dust" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.7" result="holes"/>
+        <feComposite in="rough" in2="holes" operator="in"/>
+    </filter>
+</svg>
+{% if sold %}
+    {% include 'home/includes/particles_filter.html' %}
+{% endif %}
+
+<!-- 1. The promise, over a photo of an artist at work -->
+<section class="artists-hero">
+    <img class="artists-hero-photo" src="{% static 'images/story-studio.jpg' %}" alt="">
+    <div class="artists-hero-words">
+        <p class="artists-label">For artists</p>
+        <h1>Sell your work at auction. No gallery in between.</h1>
+        <svg class="charcoal-stroke" viewBox="0 0 600 40" aria-hidden="true" focusable="false"><path d="M6 26 C 120 10, 260 30, 380 18 S 560 14, 594 20"/></svg>
+        <p class="artists-lede">A small, curated house for emerging artists. You set the starting price, collectors bid, and the work goes from your studio to their wall.</p>
+        <p class="artists-actions">
+            <a class="btn btn-light" href="{% url 'artworks:submit' %}">Start selling</a>
+            <a href="#how-a-sale-works">How a sale works</a>
+        </p>
+    </div>
+</section>
+
+<!-- 2. What the artist keeps: four facts, each label in the data voice -->
+<section class="artists-facts" aria-labelledby="facts-heading">
+    <h2 id="facts-heading" class="visually-hidden">What you keep</h2>
+    <dl>
+        <div><dt>Commission</dt><dd>None. The full price is yours.</dd></div>
+        <div><dt>Your terms</dt><dd>You set the starting price, the shipping and the frame.</dd></div>
+        <div><dt>Payment</dt><dd>The winner pays on the site within 48 hours, or you relist.</dd></div>
+        <div><dt>Curated</dt><dd>Every work is seen by a curator, so the wall stays worth visiting.</dd></div>
+    </dl>
+</section>
+
+<!-- 3. A sale step by step, from the artist's side -->
+<section class="artists-steps" id="how-a-sale-works" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">How a sale works</h2>
+    <ol>
+        <li><span class="artists-label">01</span><h3>Hang it</h3><p>Upload a photo, the size, the price and where it ships from.</p></li>
+        <li><span class="artists-label">02</span><h3>The curator looks</h3><p>Approved works go to auction; if not, you are told why.</p></li>
+        <li><span class="artists-label">03</span><h3>Collectors bid</h3><p>Each bid must beat the last. You watch the price rise.</p></li>
+        <li><span class="artists-label">04</span><h3>It leaves the studio</h3><p>The winner pays, you see their address, and you send the work.</p></li>
+    </ol>
+</section>
+
+<!-- 4. Proof from the real data: works sold here, and the artists -->
+{% if sold %}
+    <section class="artists-proof" aria-labelledby="sold-heading">
+        <h2 id="sold-heading">Already sold here</h2>
+        <ul class="artists-sold">
+            {% for artwork in sold %}
+                <li>
+                    <!-- The ghost, as on the home page: decorative, since
+                         the caption says "Sold" in words -->
+                    <a class="artists-ghost" href="{% url 'artworks:detail' artwork.pk %}" tabindex="-1" aria-hidden="true"><img src="{{ artwork.image.url }}" alt="" loading="lazy"></a>
+                    <p><a href="{% url 'artworks:detail' artwork.pk %}"><em>{{ artwork.title }}</em></a> by {{ artwork.artist.display_name }}</p>
+                    <p class="artists-label">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+
+{% if artists %}
+    <section class="artists-proof" aria-labelledby="who-heading">
+        <h2 id="who-heading">The artists</h2>
+        <ul class="artists-list">
+            {% for artist in artists %}
+                {% with work=artist.shown_works.0 %}
+                    <li>
+                        <a href="{% url 'accounts:artist' artist.pk %}">
+                            <img src="{{ work.image.url }}" alt="" loading="lazy">
+                            <span class="artists-name">{{ artist.display_name }}</span>
+                            <span class="artists-label">Ships from {{ work.ships_from }} · {{ artist.public_works }} work{{ artist.public_works|pluralize }}</span>
+                        </a>
+                    </li>
+                {% endwith %}
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+
+<!-- 5. The last word: one action -->
+<section class="artists-end" aria-labelledby="end-heading">
+    <h2 id="end-heading">Your next work could hang here.</h2>
+    <svg class="charcoal-stroke charcoal-stroke-short" viewBox="0 0 600 40" aria-hidden="true" focusable="false"><path d="M6 22 C 160 12, 330 30, 594 16"/></svg>
+    <p><a class="btn btn-dark" href="{% url 'artworks:submit' %}">Start selling</a></p>
+</section>
+{% endblock %}
