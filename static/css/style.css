@@ -2041,7 +2041,7 @@ h2 {
 }
 
 .page-soft .wall-leaves {
-    opacity: calc(var(--leaves-opacity, 0.11) * 0.5);
+    opacity: calc(var(--leaves-opacity, 0.16) * 0.5);
 }
 
 [data-theme="white"] .page-soft .wall-leaves {
