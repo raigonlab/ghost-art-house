@@ -409,6 +409,55 @@ class WayOnTests(TestCase):
         self.assertContains(response, '<footer class="site-footer">')
         self.assertNotContains(response, 'A student project')
 
+    def test_footer_offers_the_ways_in_by_group(self):
+        response = self.client.get('/auctions/')
+        self.assertContains(response, '<nav class="footer-links"')
+        for heading in ('Explore', 'Account', 'House'):
+            self.assertContains(response, f'<h2>{heading}</h2>', html=True)
+        self.assertContains(response, f'href="{reverse("home:privacy")}"')
+
+    def test_footer_offers_one_way_to_sell(self):
+        response = self.client.get('/auctions/')
+        self.assertContains(response, 'class="footer-cta"', count=1)
+        self.assertContains(
+            response,
+            f'<a class="footer-cta" href="{reverse("home:for_artists")}">'
+            'Sell your work</a>',
+            html=True,
+        )
+
+    def test_footer_offers_account_ways_by_state(self):
+        anonymous = self.client.get('/auctions/')
+        self.assertContains(
+            anonymous, f'href="{reverse("accounts:register")}"', count=2
+        )
+        self.client.force_login(make_buyer())
+        signed_in = self.client.get('/auctions/')
+        self.assertNotContains(
+            signed_in, f'href="{reverse("accounts:register")}"'
+        )
+
+
+class PrivacyPageTests(TestCase):
+    """The privacy page says plainly what the house keeps and which
+    cookies it sets: only those the site needs, so no banner."""
+
+    def test_privacy_page_is_public(self):
+        response = self.client.get(reverse('home:privacy'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'home/privacy.html')
+
+    def test_names_each_cookie_and_why(self):
+        response = self.client.get(reverse('home:privacy'))
+        for name in ('sessionid', 'csrftoken', 'theme'):
+            self.assertContains(response, f'<code>{name}</code>')
+        self.assertContains(response, 'No tracking')
+
+    def test_says_card_details_never_reach_the_house(self):
+        response = self.client.get(reverse('home:privacy'))
+        self.assertContains(response, 'Stripe')
+        self.assertContains(response, 'never reach')
+
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
 class GalleryWallTests(TestCase):
