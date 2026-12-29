@@ -69,17 +69,17 @@
 <!-- The collection: a large title over a small count, How it works as
      a quiet button on the same line, and a fine rule that closes the
      block. Open, How it works reads as three numbered steps -->
-<section class="collection-head" aria-labelledby="collection-heading">
+<section class="section-head collection-head" aria-labelledby="collection-heading">
     <div class="section-title">
         <h2 id="collection-heading">The collection</h2>
-        <p class="collection-count">{{ live_count }} work{{ live_count|pluralize }} on auction now</p>
+        <p class="section-count">{{ live_count }} work{{ live_count|pluralize }} on auction now</p>
     </div>
-    <details class="collection-how" id="how-it-works">
-        <summary>How it works <span class="how-toggle" aria-hidden="true">+</span></summary>
-        <ol class="how-facts">
-            <li><span class="how-number">01</span><strong>Curated originals</strong>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
-            <li><span class="how-number">02</span><strong>Highest bid wins</strong>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
-            <li><span class="how-number">03</span><strong>From the studio to you</strong>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
+    <details class="section-more" id="how-it-works">
+        <summary>How it works <span class="section-toggle" aria-hidden="true">+</span></summary>
+        <ol class="steps">
+            <li><span class="step-number">01</span><strong>Curated originals</strong>Every work is an original by an independent artist, approved by our curator before it goes to auction.</li>
+            <li><span class="step-number">02</span><strong>Highest bid wins</strong>The highest bid when the auction ends wins. Pay within 48 hours of winning.</li>
+            <li><span class="step-number">03</span><strong>From the studio to you</strong>It ships from the artist to you. No buyer’s fee: you pay the final bid and the artist’s shipping.</li>
         </ol>
     </details>
 </section>
@@ -116,10 +116,10 @@
 <!-- Works already sold, under the wall: proof that works here sell,
      kept apart so the wall shows only what can still be bought -->
 {% if recently_sold %}
-    <section class="sold-section" aria-labelledby="sold-heading">
+    <section class="section-head sold-section" aria-labelledby="sold-heading">
         <div class="section-title">
             <h2 id="sold-heading">Recently sold</h2>
-            <p class="collection-count">Works that found a home</p>
+            <p class="section-count">Works that found a home</p>
         </div>
         {% include 'home/includes/sold_works.html' with sold=recently_sold %}
     </section>

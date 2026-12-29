@@ -454,11 +454,11 @@ class GalleryWallTests(TestCase):
     def test_how_it_works_opens_on_request(self):
         response = self.client.get('/')
         self.assertContains(
-            response, '<details class="collection-how" id="how-it-works">'
+            response, '<details class="section-more" id="how-it-works">'
         )
         self.assertContains(
             response,
-            '<summary>How it works <span class="how-toggle" '
+            '<summary>How it works <span class="section-toggle" '
             'aria-hidden="true">+</span></summary>',
             html=True,
         )
@@ -472,7 +472,7 @@ class GalleryWallTests(TestCase):
         ):
             self.assertContains(
                 response,
-                f'<span class="how-number">{number}</span>'
+                f'<span class="step-number">{number}</span>'
                 f'<strong>{title}</strong>',
             )
 

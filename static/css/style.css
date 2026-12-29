@@ -1671,11 +1671,30 @@ h2 {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* The collection: a large title over a small count, How it works as a
-   quiet button on the title's line, and a fine rule closing the block */
-.collection-head {
+/* ---------------------------------------------------------------
+   Components shared by every page (decided 29 Dec), so each new page
+   is built from the same parts instead of its own styles:
+   - section head: a large title over a small count in the data voice,
+     closed by a fine rule;
+   - "more" button: a round pill on the title's line that opens a
+     layer of answers, like a short FAQ in place;
+   - numbered steps: 01, 02, 03… side by side, parted by fine rules;
+   - thin frame: 2.5px of the theme's frame colour around a work.
+   Colours come from the room (--wall-*) where the page has one, and
+   from the site's own colours anywhere else.
+   --------------------------------------------------------------- */
+.section-head {
     position: relative;
-    padding: 7rem 0 0;
+    padding-top: 6rem;
+}
+
+.collection-head {
+    padding-top: 7rem;
+}
+
+.section-title {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--wall-line, var(--line));
 }
 
 .section-title h2 {
@@ -1686,9 +1705,9 @@ h2 {
     letter-spacing: -0.025em;
 }
 
-.collection-count,
-.collection-how summary,
-.how-number,
+.section-count,
+.section-more summary,
+.step-number,
 .sold-data {
     font-family: var(--font-data);
     font-size: 0.75rem;
@@ -1696,104 +1715,120 @@ h2 {
     text-transform: uppercase;
 }
 
-.collection-count {
+.section-count {
     margin: 0.6rem 0 0;
     color: var(--wall-muted, var(--muted));
 }
 
-.collection-how {
-    margin-top: 2rem;
-    border-top: 1px solid var(--wall-line);
-}
-
 /* The button: a pill with a plus that turns into a cross when open */
-.collection-how summary {
+.section-more summary {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1rem;
+    margin-top: 1.5rem;
     padding: 0.55rem 1rem;
-    border: 1px solid var(--wall-line-strong);
+    border: 1px solid var(--wall-line-strong, var(--line-strong));
     border-radius: 999px;
     list-style: none;
     cursor: pointer;
 }
 
-.collection-how summary::-webkit-details-marker {
+.section-more summary::-webkit-details-marker {
     display: none;
 }
 
-.collection-how summary:hover {
-    border-color: var(--wall-ink);
+.section-more summary:hover {
+    border-color: var(--wall-ink, var(--ink));
 }
 
-.how-toggle {
+.section-toggle {
     display: inline-block;
     font-size: 1rem;
     line-height: 1;
     transition: transform 0.2s ease;
 }
 
-.collection-how[open] .how-toggle {
+.section-more[open] .section-toggle {
     transform: rotate(45deg);
 }
 
-/* Open: three numbered steps, side by side from tablets up, parted by
-   fine rules instead of boxes */
-.how-facts {
+/* Open, the answers lie on a soft panel, so they never read as the
+   page's own steps beside them */
+.section-more .steps {
+    margin-top: 2rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--wall-line, var(--line));
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="white"] .section-more .steps {
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+/* Numbered steps: one under another on a phone, side by side from
+   tablets up, parted by fine rules instead of boxes */
+.steps {
     display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--wall-muted);
+    color: var(--wall-muted, var(--muted));
     font-size: 0.9rem;
     line-height: 1.55;
 }
 
-.how-facts li {
+.steps li {
     padding: 1.5rem 0;
-    border-bottom: 1px solid var(--wall-line);
+    border-bottom: 1px solid var(--wall-line, var(--line));
 }
 
-.how-facts strong {
+.steps li:last-child {
+    border-bottom: 0;
+}
+
+.steps strong {
     display: block;
     margin-bottom: 0.5rem;
-    color: var(--wall-ink);
+    color: var(--wall-ink, var(--ink));
     font-size: 1.05rem;
     font-weight: 500;
 }
 
-.how-number {
+.step-number {
     display: block;
     margin-bottom: 1rem;
 }
 
 @media (min-width: 768px) {
     /* The button moves to the right of the title, on its line */
-    .collection-how summary {
+    .section-more summary {
         position: absolute;
-        top: 8.5rem;
+        top: 6.5rem;
         right: 0;
         margin-top: 0;
     }
 
-    .how-facts {
-        grid-template-columns: repeat(3, 1fr);
+    .collection-head .section-more summary {
+        top: 7.5rem;
     }
 
-    .how-facts li {
+    .steps {
+        grid-template-columns: repeat(var(--step-count, 3), 1fr);
+    }
+
+    .steps li {
         padding: 1.5rem 2rem 1.5rem 0;
         border-bottom: 0;
     }
 
-    .how-facts li + li {
+    .steps li + li {
         padding-left: 2rem;
-        border-left: 1px solid var(--wall-line);
+        border-left: 1px solid var(--wall-line, var(--line));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .how-toggle {
+    .section-toggle {
         transition: none;
     }
 }
@@ -1802,9 +1837,7 @@ h2 {
    each work as its own image, in full colour, in its own section apart
    from the wall, so "Sold" is said by its place and caption */
 .sold-section {
-    margin: 8rem 0 4rem;
-    padding-top: 2.5rem;
-    border-top: 1px solid var(--wall-line);
+    margin: 2rem 0 4rem;
 }
 
 /* One row of equal places: two on a phone, four from tablets up */
