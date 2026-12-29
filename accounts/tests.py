@@ -120,6 +120,24 @@ class RegisterTests(TestCase):
             'password2': 'gallery-night-2931',
         }
 
+    def test_form_keeps_each_hint_to_one_short_line(self):
+        # The rules still apply on the server; the page only shows less
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            'At least 8 characters, not only numbers, not a common word.',
+        )
+        self.assertContains(response, 'Letters, digits and @ . + - _ only.')
+        self.assertContains(response, 'Confirm password')
+        self.assertNotContains(response, 'too similar to your other')
+        self.assertNotContains(response, 'Enter the same password as before')
+
+    def test_the_door_hangs_in_the_soft_room(self):
+        for name in ('accounts:register', 'accounts:login'):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, 'class="page-wall page-soft"')
+            self.assertContains(response, 'images/story-hand.jpg')
+
     def test_register_page_loads_for_visitors(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
@@ -673,10 +691,11 @@ class DoorTests(TestCase):
     sentence, and the form beside it on light paper.
     """
 
-    def test_login_is_a_card_with_the_studio_photo(self):
+    def test_login_is_a_card_with_the_hand_photo(self):
+        # Both doors share the hand with the brush (Rai, 29 Dec)
         response = self.client.get(reverse('accounts:login'))
         self.assertContains(response, 'class="door"')
-        self.assertContains(response, 'images/story-studio.jpg')
+        self.assertContains(response, 'images/story-hand.jpg')
         self.assertContains(response, 'Every work here was made by hand.')
 
     def test_register_is_the_same_card_with_the_hand_photo(self):

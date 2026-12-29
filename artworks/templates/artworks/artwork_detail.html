@@ -7,7 +7,6 @@
 {% block body_class %} class="page-wall page-soft page-artwork"{% endblock %}
 
 {% block content %}
-{% include 'includes/room.html' %}
 <article class="artwork-page">
     {% if artwork.status != 'approved' %}
         <!-- Only the artist reaches this page before approval -->
@@ -162,6 +161,3 @@
 </div>
 {% endblock %}
 
-{% block scripts %}
-<script src="{% static 'js/wall-light.js' %}"></script>
-{% endblock %}

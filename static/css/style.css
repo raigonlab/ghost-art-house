@@ -250,8 +250,8 @@ h2 {
 }
 
 /* The door: Log in and Create an account on one card over the wall. A
-   photo from the story, framed in the card, beside the form on light
-   paper, in both themes, like the upload folder */
+   photo from the story in the card's thin frame, beside the form on
+   light paper, in both themes, over the soft room */
 .door {
     display: grid;
     width: min(100%, 76rem);
@@ -263,7 +263,7 @@ h2 {
 .door-picture {
     position: relative;
     min-height: 15rem;
-    margin: 0.6rem 0.6rem 0;
+    margin: 2.5px 2.5px 0;
     overflow: hidden;
 }
 
@@ -372,7 +372,7 @@ h2 {
     }
 
     .door-picture {
-        margin: 0.75rem 0 0.75rem 0.75rem;
+        margin: 2.5px 0 2.5px 2.5px;
     }
 
     .door-words {
@@ -988,25 +988,31 @@ h2 {
     }
 }
 
-/* Account page: the user's details and personal links, in one quiet column */
+/* Account page: the shared head, then Bids, Selling and Sales, each
+   under a small title closed by a fine rule, in one column on the
+   page's left edge */
 .account-page {
-    max-width: 36rem;
-}
-
-.account-details {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.5rem 1.5rem;
-    margin-bottom: 2.5rem;
-}
-
-.account-details dd {
-    margin: 0;
+    max-width: 52rem;
 }
 
 .account-page h2 {
-    font-size: 1rem;
-    font-weight: 600;
+    margin: 0 0 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--wall-line, var(--line));
+    color: var(--wall-muted, var(--muted));
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.account-note {
+    color: var(--wall-muted, var(--muted));
+}
+
+.account-cta {
+    margin-top: 0.5rem;
 }
 
 .account-links {
@@ -1203,11 +1209,29 @@ h2 {
 
 /* Account sections: Bids, Selling and Sales, well apart */
 .account-page section {
-    margin-bottom: 2.5rem;
+    margin-top: 3.5rem;
 }
 
+/* The tables lie on the wall: no fill, fine rules, labels in the data
+   voice, so the titles of the works lead */
 .account-table {
-    font-size: 0.875rem;
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--wall-ink, var(--ink));
+    --bs-table-border-color: var(--wall-line, var(--line));
+    font-size: 0.9rem;
+}
+
+.account-table th {
+    color: var(--wall-muted, var(--muted));
+    font-family: var(--font-data);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.account-table td {
+    padding-block: 0.85rem;
 }
 
 .payment-notice-link {
@@ -2125,6 +2149,13 @@ h2 {
     display: flex;
     align-items: center;
     gap: 1rem;
+}
+
+/* Show stands as tall as the fields beside it (Bootstrap's 38px), so
+   the row ends on one line, even with the smaller data-voice text */
+.auction-filter-actions .btn {
+    min-height: calc(1.5rem + 0.75rem + 2px);
+    padding-inline: 1.25rem;
 }
 
 /* Clear is a control, so it speaks in the data voice, like Show */

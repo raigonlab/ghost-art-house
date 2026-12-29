@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}My account | Ghost Art House{% endblock %}
 
 {% block content %}
 <article class="account-page">
-    <h1>My account</h1>
-
-    <!-- The logged-in user's own details -->
-    <dl class="account-details">
-        <dt>Username</dt>
-        <dd>{{ user.username }}</dd>
-        <dt>Email</dt>
-        <dd>{{ user.email|default:"Not given" }}</dd>
-    </dl>
+    <!-- The shared section head: the title, and the user's own details
+         in the small data line under it -->
+    <div class="section-head auction-head">
+        <div class="section-title">
+            <h1>My account</h1>
+            <p class="section-count">{{ user.username }} · {{ user.email|default:"No email given" }}</p>
+        </div>
+    </div>
 
     <!-- Bids: every auction the user bid on, with where they stand.
          Table classes from Bootstrap's documentation:
@@ -46,7 +46,7 @@
                 </tbody>
             </table>
         {% else %}
-            <p>You have not placed any bids yet. <a href="{% url 'auctions:list' %}">See the auctions</a></p>
+            <p class="account-note">You have not placed any bids yet. <a href="{% url 'auctions:list' %}">See the auctions</a></p>
         {% endif %}
     </section>
 
@@ -60,8 +60,8 @@
                 <li><a href="{% url 'accounts:artist' user.artist_profile.pk %}">View your public page</a></li>
             </ul>
         {% else %}
-            <p>Sell your own work at auction.</p>
-            <p><a href="{% url 'accounts:become_artist' %}">Become an artist</a></p>
+            <p class="account-note">Sell your own work at auction.</p>
+            <a class="footer-cta account-cta" href="{% url 'accounts:become_artist' %}">Become an artist</a>
         {% endif %}
     </section>
 
@@ -96,9 +96,10 @@
                 </tbody>
             </table>
         {% else %}
-            <p>You have not started any auctions yet. <a href="{% url 'artworks:mine' %}">Go to your artworks</a></p>
+            <p class="account-note">You have not started any auctions yet. <a href="{% url 'artworks:mine' %}">Go to your artworks</a></p>
         {% endif %}
     </section>
     {% endif %}
 </article>
 {% endblock %}
+

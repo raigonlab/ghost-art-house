@@ -44,6 +44,16 @@ class RegisterForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['email'].required = True
+        # One short line per field instead of Django's long rules: the
+        # rules still apply, and a broken one is named under its field
+        self.fields['username'].help_text = (
+            'Letters, digits and @ . + - _ only.'
+        )
+        self.fields['password1'].help_text = (
+            'At least 8 characters, not only numbers, not a common word.'
+        )
+        self.fields['password2'].label = 'Confirm password'
+        self.fields['password2'].help_text = ''
         add_bootstrap_classes(self, {
             'username': 'username',
             'email': 'email',
