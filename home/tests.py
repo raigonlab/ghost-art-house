@@ -563,3 +563,74 @@ class ThemeTests(TestCase):
             'aria-pressed="false">White</button>',
             html=True,
         )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ForArtistsTests(TestCase):
+    """
+    A page that speaks to artists: why sell here, how a sale works from
+    their side, and proof that works sell, drawn from the real data.
+    """
+
+    def setUp(self):
+        self.url = reverse('home:for_artists')
+
+    def test_page_speaks_to_artists(self):
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'home/for_artists.html')
+        self.assertContains(
+            response,
+            '<h1>Sell your work at auction. No gallery in between.</h1>',
+            html=True,
+        )
+
+    def test_states_the_terms_honestly(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'None. The full price is yours.')
+        self.assertContains(response, 'within 48 hours')
+
+    def test_shows_works_already_sold_as_ghosts(self):
+        make_paid_order(make_buyer())
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Already sold here')
+        self.assertContains(response, 'Low Tide')
+        self.assertContains(response, 'Sold · €130')
+        self.assertContains(response, 'id="particles"')
+
+    def test_no_sales_means_no_sold_section(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Already sold here')
+        self.assertNotContains(response, 'id="particles"')
+
+    def test_lists_artists_with_their_public_works(self):
+        rai = make_artist('rai')
+        make_artwork(rai, title='Ring', status=Artwork.Status.APPROVED)
+        make_artwork(rai, title='Arch', status=Artwork.Status.APPROVED)
+        make_artwork(rai, title='Bust')
+        make_artwork(make_artist('edna'), title='Heat')
+        response = self.client.get(self.url)
+        portfolio = reverse('accounts:artist', args=[rai.artist_profile.pk])
+        self.assertContains(response, f'href="{portfolio}"')
+        self.assertContains(response, 'Ships from Portugal · 2 works')
+        self.assertNotContains(response, 'Edna')
+
+    def test_start_selling_leads_to_submitting_a_work(self):
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, f'href="{reverse("artworks:submit")}"', count=2
+        )
+
+    def test_sell_in_the_menu_leads_here_for_visitors_and_buyers(self):
+        sell = f'<a class="nav-link" href="{self.url}">Sell</a>'
+        self.assertContains(self.client.get('/'), sell, html=True)
+        self.client.force_login(make_buyer())
+        self.assertContains(self.client.get('/'), sell, html=True)
+
+    def test_sell_marks_this_page_as_current(self):
+        response = self.client.get(self.url)
+        self.assertContains(
+            response,
+            f'<a class="nav-link" href="{self.url}" aria-current="page">'
+            'Sell</a>',
+            html=True,
+        )
