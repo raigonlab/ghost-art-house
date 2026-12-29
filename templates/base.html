@@ -17,8 +17,9 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
 </head>
-<!-- Every page hangs in the house's room, its light kept low (page-soft);
-     the home page and For artists ask for the full light -->
+{% comment %}Every page hangs in the house's room, its light kept low
+(page-soft); the home page and For artists ask for the full light. A
+template comment, so the page's own HTML never names a class it lacks{% endcomment %}
 <body{% block body_class %} class="page-wall page-soft"{% endblock %}>
     {% include 'includes/room.html' %}
     <!-- Lets keyboard users jump past the menu (WCAG 2.4.1) -->
