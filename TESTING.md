@@ -483,6 +483,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_a_choice_outside_the_list_is_refused` | A value outside the fixed lists is refused | Tags |
 | artworks | `test_the_lists_read_in_plain_words` | The lists read "Black & white", "Line drawing" and so on | Tags |
 | artworks | `test_curator_can_correct_style_colour_and_mood` | The admin can change the tags and filter by them | Tags |
+| artworks | `test_cloudinary_image_is_sized_and_laid_on_white` | A Cloudinary picture is asked for at the width of its place, on white, in an automatic format | Bug fix |
+| artworks | `test_other_storage_keeps_its_url` | Pictures from any other storage keep their URL | Bug fix |
+| artworks | `test_no_image_gives_an_empty_url` | No image gives an empty URL instead of an error | Bug fix |
 | auctions | `test_queryset_searches_title_artist_medium_and_description` | The search looks in the title, artist, medium and description, ignoring case | Search |
 | auctions | `test_search_matches_the_start_of_words` | "rai" finds the artist Rai and not "Blue Portrait"; "port" finds Blue Portrait | Search |
 | auctions | `test_search_by_keyword` | A word from the description finds the work | Search |
@@ -1283,3 +1286,5 @@ Bugs found while testing are recorded here, with their cause and fix.
 | `seed_demo` stopped with "File extension is not allowed" when adding a room photo to an existing artwork | Saving the room photo checked the whole artwork again, and the main image, already on Cloudinary, has no extension in its stored name | The check leaves out the stored image (`full_clean(exclude=['image'])`); the room photo itself is still checked before upload |
 | Two sentences overlapped while the story's pictures dissolved | Each sentence sat inside its picture's panel, so it faded with the picture and showed through the next one | The script fades the sentences on their own: one fades out before the next fades in, while the pictures still cross-fade |
 | In Black, "Explore the works" in the story was light text on a light button | The button took its text colour from the theme's ink, which turns light in Black | The button over the story keeps dark text in both themes; found on a screenshot of the development server |
+| An artwork with a transparent background showed grey behind its drawing, and pages were slow | Every page loaded the artist's original file (one was a 4961 × 7016 px PNG, 2 MB), and the frame's colour showed through the transparent parts | The `picture` filter asks Cloudinary for a copy sized for its place, laid on white, in the lightest format the browser takes: the home page's images went from 4.2 MB to 1.2 MB; covered by three tests |
+| A work whose auction had ended unsold still hung on the home wall, with no price | The wall left out sold works but not works with nothing to bid on | The wall now shows only works in a live auction; covered by a test |
