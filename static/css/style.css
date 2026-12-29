@@ -1030,11 +1030,14 @@ h2 {
    works in a row, however wide the screen: each column is at least a
    quarter of the row, less its gaps */
 .auction-grid {
-    --grid-gap: clamp(2.5rem, 4vw, 5rem);
+    --grid-gap: clamp(2rem, 3vw, 4rem);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, calc((100% - 3 * var(--grid-gap)) / 4))), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12rem, calc((100% - 3 * var(--grid-gap)) / 4))), 1fr));
     gap: calc(var(--grid-gap) * 1.25) var(--grid-gap);
-    margin: 4rem 0 3rem;
+    /* The works gather towards the centre, with wide wall on both
+       sides; the titles keep the page's left edge */
+    max-width: 68rem;
+    margin: 4rem auto 3rem;
     padding: 0;
     list-style: none;
 }

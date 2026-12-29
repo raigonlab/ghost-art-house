@@ -1190,6 +1190,7 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Scroll any page, in Black and White | A shorter menu band ending on one sharp fine line, the home page included | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/ and http://127.0.0.1:8001/auctions/ | Frames 30% darker; charcoal works on white paper softened, works in colour unchanged | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/auctions/ at 2560 px wide | Four works a row, never more | Pass (headless Chrome) |
+| Open http://127.0.0.1:8001/auctions/ at 1920 and 1280 px wide | Four smaller works a row, gathered in the centre with wide margins; the title and Filter keep the page's edges | Pass (headless Chrome) |
 | Open http://127.0.0.1:8001/artworks/7/ and open both layers | Medium, year, dispatch and framing as labelled pairs, in smaller text than before | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/accounts/artist/4/ | Name over "11 works on show", the bio, then the works in the shared Grid with prices, "Sold" or "Not at auction" | Pass (headless Chrome, 1440 px) |
 | As `rai` (site), add a portrait at http://127.0.0.1:8001/accounts/artist/edit/, then open the artist page | The portrait in a framed circle beside the name | Pending |
