@@ -1058,6 +1058,19 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room, each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
 
+### The menu that stays and Recently sold in one row
+
+Checked on the development server in headless Chrome screenshots at 1440 px, in Black and White.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ and look at the menu over the story | White, a little bolder, on dark frosted glass, readable over the photo | Pass on the development server (29 Dec) |
+| Scroll down to the wall, in Black and in White | The menu stays at the top on the dark glass, white text readable over the pale wall | Pass on the development server (29 Dec) |
+| Open http://127.0.0.1:8001/auctions/ and scroll | The menu stays on glass in the theme's colour | Pending |
+| Click "How it works" in the story's bar | The facts open below the fixed menu, not hidden under it | Pending |
+| Scroll to Recently sold | The sold works in one row, all the same size, captions under each | Pass on the development server (29 Dec) |
+| The same on a phone | Two per row; the menu opens on its dark ground | Pending |
+
 ### The door: Log in and Create an account
 
 Checked on the development server in headless Chrome screenshots at 1440 px (Black and White) and 520 px.
