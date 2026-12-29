@@ -324,6 +324,11 @@ class ErrorPageTests(TestCase):
             html=True, status_code=404,
         )
 
+    def test_error_pages_are_door_cards(self):
+        response = self.client.get('/no-such-page/')
+        self.assertContains(response, 'class="door"', status_code=404)
+        self.assertIn('class="door"', render_to_string('500.html'))
+
     def test_404_page_keeps_the_main_navigation(self):
         response = self.client.get('/no-such-page/')
         self.assertContains(
