@@ -1795,19 +1795,15 @@ h2 {
     transform: rotate(45deg);
 }
 
-/* Open, the answers (or the filters) lie on a soft panel, so they
-   never read as the page's own content beside them */
+/* Open, the answers (or the filters) sit inside one fine outline, so
+   they read apart from the page's own content. The panel is clear: the
+   wall and its light show through, as everywhere else in the room */
 .section-more .steps,
 .section-more .auction-filters {
     margin-top: 2rem;
     padding: 0 1.5rem;
     border: 1px solid var(--wall-line, var(--line));
-    background-color: rgba(255, 255, 255, 0.04);
-}
-
-[data-theme="white"] .section-more .steps,
-[data-theme="white"] .section-more .auction-filters {
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: transparent;
 }
 
 /* Numbered steps: one under another on a phone, side by side from
