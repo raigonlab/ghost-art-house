@@ -467,6 +467,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_says_what_happens_next` | The page says what happens after Submit | Upload folder |
 | artworks | `test_a_submission_still_works` | A submission through the new form is saved | Upload folder |
 | artworks | `test_errors_open_the_group_they_belong_to` | An error in framing opens its folded group, and only that one | Upload folder |
+| artworks | `test_queryset_finds_approved_works_never_auctioned` | Only approved works with no auction yet are found; a pending one is not | Approval notice |
+| artworks | `test_artist_is_told_and_can_start_the_auction` | The artist sees "Knot was approved." with a link to start its auction | Approval notice |
+| artworks | `test_no_notice_once_the_auction_has_started` | The notice goes once the auction exists | Approval notice |
+| artworks | `test_no_notice_for_a_work_still_waiting` | A pending work gives no notice | Approval notice |
+| artworks | `test_nobody_else_sees_it` | Visitors and other artists never see it | Approval notice |
+| home | `test_each_step_has_a_drawn_icon` | Each of the four steps has its drawn icon, hidden from screen readers | For artists |
 | artworks | `test_artist_chooses_style_colour_and_mood` | The artist's form saves a style, colour and mood | Tags |
 | artworks | `test_each_one_is_required` | A submission without style, colour or mood shows an error | Tags |
 | artworks | `test_a_choice_outside_the_list_is_refused` | A value outside the fixed lists is refused | Tags |
@@ -1105,6 +1111,13 @@ Checked on the development server as `rai`, through a saved copy of the page in 
 | Choose the file with the keyboard: Tab to the folder, then Enter | The focus outline shows around the folder; the file picker opens | Pending |
 | Submit with a negative framing price | The framing group opens with the error | Pending |
 | On a phone | The folder fills the width; the size and tag fields stack | Pending |
+
+### Approval notice
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `curator` (admin), approve a new work by `rai`; then as `rai` (site) open http://127.0.0.1:8001/ | "Title was approved. Start its auction" at the top; the link opens the start auction form | Pending |
+| As `rai` (site), start that auction, then open any page | The notice is gone | Pending |
 
 ## User Story Testing
 
