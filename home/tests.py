@@ -586,7 +586,8 @@ class ForArtistsTests(TestCase):
 
     def test_states_the_terms_honestly(self):
         response = self.client.get(self.url)
-        self.assertContains(response, 'None. The full price is yours.')
+        self.assertContains(response, '5% of the final price, never more.')
+        self.assertNotContains(response, 'None. The full price is yours.')
         self.assertContains(response, 'within 48 hours')
 
     def test_shows_works_already_sold_as_ghosts(self):
@@ -613,6 +614,14 @@ class ForArtistsTests(TestCase):
         self.assertContains(response, f'href="{portfolio}"')
         self.assertContains(response, 'Ships from Portugal · 2 works')
         self.assertNotContains(response, 'Edna')
+
+    def test_the_hero_waits_for_a_work_on_a_plinth(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'images/plinth.jpg')
+        self.assertContains(
+            response, 'This place is waiting for your work.'
+        )
+        self.assertNotContains(response, 'charcoal')
 
     def test_start_selling_leads_to_submitting_a_work(self):
         response = self.client.get(self.url)
