@@ -418,8 +418,17 @@ h2 {
 /* The artist's artworks on the shared Grid: the status reads in the
    caption, the actions sit under it */
 .my-artwork .status {
-    align-self: flex-start;
+    width: fit-content;
     margin-top: 0.35rem;
+}
+
+/* The actions are data, like every button: small, upper case, mono */
+.my-artwork .artwork-actions a {
+    color: var(--wall-ink, var(--ink));
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 /* Status label: a word in a thin outline; colour only reinforces it */
