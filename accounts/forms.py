@@ -83,6 +83,8 @@ class ArtistProfileForm(forms.ModelForm):
             'display_name': 'name',
             'bio': 'off',
         })
+        # A few lines, not a page: a short box says so
+        self.fields['bio'].widget.attrs['rows'] = 4
         # Lets the file picker show only the accepted formats
         self.fields['portrait'].widget.attrs['accept'] = ', '.join(
             f'.{extension}' for extension in IMAGE_FORMATS
