@@ -848,3 +848,114 @@ class ValidEndTimeTests(TestCase):
             response.content.decode(),
             r'<time datetime="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}">',
         )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ArtworkBuyBlockTests(TestCase):
+    """
+    On the artwork page, what a buyer needs to bid stands in one block:
+    the price, the time left and one large button. The artist's name
+    opens a short card about them.
+    """
+
+    def setUp(self):
+        self.artist = make_artist('rai')
+        profile = self.artist.artist_profile
+        profile.bio = 'Digital charcoal drawings.'
+        profile.save()
+        self.artwork = make_artwork(
+            self.artist, title='Cairn', status=Artwork.Status.APPROVED
+        )
+        self.auction = make_auction(self.artwork)
+        self.url = reverse('artworks:detail', args=[self.artwork.pk])
+        self.client.force_login(make_buyer())
+
+    def test_price_time_and_bid_stand_in_one_block(self):
+        page = self.client.get(self.url).content.decode()
+        block = page[page.index('class="buy-block"'):]
+        block = block[:block.index('</section>')]
+        for words in ('Starting price', '€100', 'days left',
+                      'Your bid', 'Place a bid',
+                      'You confirm it before it counts'):
+            self.assertIn(words, block)
+
+    def test_the_name_opens_a_card_about_the_artist(self):
+        response = self.client.get(self.url)
+        portfolio = reverse(
+            'accounts:artist', args=[self.artist.artist_profile.pk]
+        )
+        self.assertContains(response, '<details class="artist-card">')
+        self.assertContains(response, 'Digital charcoal drawings.')
+        self.assertContains(
+            response, 'Every work is approved by our team of curators'
+        )
+        self.assertContains(response, f'href="{portfolio}"')
+
+    def test_the_card_counts_public_works_and_sales(self):
+        make_artwork(self.artist, status=Artwork.Status.APPROVED)
+        make_artwork(self.artist, status=Artwork.Status.PENDING)
+        response = self.client.get(self.url)
+        self.assertContains(response, '2 works · 0 sold')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class MoreAndSimilarWorksTests(TestCase):
+    """
+    Under the artwork, more works on sale by the same artist, then works
+    on sale by other artists that share its style or its mood.
+    """
+
+    def setUp(self):
+        self.artist = make_artist('rai')
+        self.artwork = make_artwork(
+            self.artist, title='Cairn', status=Artwork.Status.APPROVED,
+            style='abstract', mood='contemplative',
+        )
+        make_auction(self.artwork)
+        self.other = make_artist('edna')
+        self.url = reverse('artworks:detail', args=[self.artwork.pk])
+
+    def on_sale(self, artist, title, **tags):
+        artwork = make_artwork(
+            artist, title=title, status=Artwork.Status.APPROVED, **tags
+        )
+        make_auction(artwork)
+        return artwork
+
+    def test_more_by_the_artist_lists_their_other_works_on_sale(self):
+        self.on_sale(self.artist, 'Ring')
+        make_artwork(
+            self.artist, title='Unsold', status=Artwork.Status.APPROVED
+        )
+        response = self.client.get(self.url)
+        self.assertContains(response, 'More by Rai')
+        self.assertContains(response, 'Ring')
+        self.assertNotContains(response, 'Unsold')
+
+    def test_similar_works_share_a_style_or_a_mood(self):
+        self.on_sale(self.other, 'Same Style', style='abstract', mood='joyful')
+        self.on_sale(self.other, 'Same Mood', style='line',
+                     mood='contemplative')
+        self.on_sale(self.other, 'Unlike', style='line', mood='joyful')
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Similar works')
+        self.assertContains(response, 'Same Style')
+        self.assertContains(response, 'Same Mood')
+        self.assertNotContains(response, 'Unlike')
+
+    def test_similar_works_leave_out_the_same_artist(self):
+        self.on_sale(self.artist, 'Ring')
+        selection = Auction.objects.similar_to(self.artwork)
+        self.assertEqual(list(selection), [])
+
+    def test_four_at_most_in_each_section(self):
+        for number in range(5):
+            self.on_sale(self.artist, f'Mine {number}')
+            self.on_sale(self.other, f'Theirs {number}')
+        self.assertEqual(Auction.objects.more_by(self.artwork).count(), 4)
+        self.assertEqual(Auction.objects.similar_to(self.artwork).count(), 4)
+
+    def test_no_sections_without_matches(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'More by')
+        self.assertNotContains(response, 'Similar works')
