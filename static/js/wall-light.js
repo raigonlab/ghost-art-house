@@ -7,7 +7,7 @@
  * the scroll with a gentle delay and comes to rest softly. It moves only
  * when the visitor scrolls, never on its own (WCAG 2.2.2). With reduced
  * motion, or without this script, the light stays still where the
- * stylesheet puts it. In White, the sun through leaves drifts a little
+ * stylesheet puts it. The light through leaves drifts a little
  * with the same scroll.
  *
  * The light's colour follows the visitor's own clock: the script names
