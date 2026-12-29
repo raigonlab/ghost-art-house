@@ -41,6 +41,10 @@ class ArtworkQuerySet(models.QuerySet):
             status=Artwork.Status.APPROVED, auctions__isnull=True
         )
 
+    def sold(self):
+        """Artworks whose sale is paid, each with its sold_price."""
+        return self.with_sold_price().filter(sold_price__isnull=False)
+
     def with_sold_price(self):
         """
         Add sold_price to each artwork: its winning bid once the sale is
