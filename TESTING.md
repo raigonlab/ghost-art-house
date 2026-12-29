@@ -371,7 +371,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_without_a_demo_password_nothing_is_created` | Without `DEMO_PASSWORD` the command stops and creates nothing | Demo data |
 | home | `test_sold_price_is_only_given_for_paid_orders` | `with_sold_price()` gives the winning bid of a paid sale, and nothing for a sale awaiting payment | #44 |
 | home | `test_sold_artwork_shows_sold_and_its_final_price` | A sold artwork's caption reads "Sold · €130" | #44 |
-| home | `test_sold_artwork_shows_its_image_blurred_and_decorative` | A sold artwork shows its image inside the ghost frame, with empty alt text, hidden from screen readers (replaced the outline test on 18 Dec) | #44, Design |
+| home | `test_sold_artwork_shows_its_image_faded_and_decorative` | A sold artwork shows its own image, linked to its page, with empty alt text, hidden from the keyboard and screen readers (replaced the particles test on 29 Dec) | #44, Design |
 | home | `test_ghost_still_links_to_the_artwork_page` | The ghost still links to the artwork page | #44 |
 | home | `test_artwork_page_still_shows_the_image_once_sold` | The artwork page keeps the image after the sale | #44 |
 | home | `test_artwork_page_says_sold_for_the_final_price` | A sold artwork's page reads "Sold for €130" instead of "Not at auction" | Polish |
@@ -441,10 +441,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_only_the_home_page_hangs_the_dark_wall` | The dark wall is on the home page only | Dark wall |
 | home | `test_collection_has_a_title_and_counts_the_works_on_auction` | "The collection", with the number of works on auction now (sold works not counted) | Dark wall |
 | home | `test_one_work_on_auction_reads_in_the_singular` | One work reads "1 work on auction now" | Dark wall |
-| home | `test_how_it_works_opens_on_request` | How it works is folded in a `details` element under the title | Dark wall |
-| home | `test_a_sold_work_shows_as_particles` | With a sold work, the page carries the particles filter | Dark wall |
-| home | `test_without_a_sale_there_are_no_particles` | Without a sale, the filter is left out | Dark wall |
-| home | `test_the_newest_sold_work_hangs_third` | The newest sold work hangs third on the wall | Dark wall |
+| home | `test_how_it_works_opens_on_request` | How it works is folded in a `details` element, its button marked with a plus | Dark wall |
+| home | `test_how_it_works_reads_as_three_numbered_steps` | Open, it reads 01 Curated originals, 02 Highest bid wins, 03 From the studio to you | Dark wall |
+| home | `test_the_wall_shows_only_works_still_to_buy` | A sold work is not on the wall | Recently sold |
+| home | `test_sold_works_gather_under_recently_sold` | It shows under "Recently sold" with "Sold · €130" | Recently sold |
+| home | `test_recently_sold_shows_four_at_most` | Five sales show four | Recently sold |
+| home | `test_no_sales_means_no_recently_sold` | Without sales the section is left out | Recently sold |
 | home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
 | home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |
 | home | `test_story_links_the_artist_to_their_portfolio` | The story's caption links the artist too | Artist link |
@@ -493,8 +495,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_tags_already_chosen_are_kept` | Only blank tags are filled; a changed one is kept | Demo data |
 | home | `test_page_speaks_to_artists` | The page opens for everyone with its heading | For artists |
 | home | `test_states_the_terms_honestly` | It states the 5% commission, never more, and payment within 48 hours | For artists |
-| home | `test_shows_works_already_sold_as_ghosts` | A paid sale shows with its title, "Sold · €130" and the particles | For artists |
-| home | `test_no_sales_means_no_sold_section` | Without sales, the sold section and the particles are left out | For artists |
+| home | `test_shows_works_already_sold_as_ghosts` | A paid sale shows with its title, "Sold · €130" and its faded image, as on the home page | For artists |
+| home | `test_no_sales_means_no_sold_section` | Without sales, the sold section is left out | For artists |
 | home | `test_lists_artists_with_their_public_works` | An artist shows with a link to their portfolio and "Ships from Portugal · 2 works"; a pending work is not counted, and an artist with only pending works is left out | For artists |
 | home | `test_start_selling_leads_to_submitting_a_work` | Both Start selling buttons lead to submitting a work | For artists |
 | home | `test_sell_in_the_menu_leads_here_for_visitors_and_buyers` | Sell in the menu leads visitors and buyers to this page | For artists |
@@ -1039,8 +1041,10 @@ After the story, the home page hangs the collection on a dark wall with a moving
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open http://127.0.0.1:8001/ as a visitor and scroll past the story | A dark graphite wall; "The collection", "18 works on auction now" and a folded "How it works"; the works in thin pale frames, never three in a row | Pass on the development server |
-| Look at the third work | The newest sold work, as a scatter of light particles, with "Sold · €260" | Pass on the development server |
+| Open http://127.0.0.1:8001/ as a visitor and scroll past the story | A dark graphite wall; a large "The collection" over "15 works on auction now", a "How it works +" button on the right, a fine rule; the works in thin pale frames, never three in a row, none of them sold | Pass on the development server (29 Dec) |
+| Click "How it works +" | Three steps open side by side, numbered 01 to 03 and parted by fine rules; the plus turns into a cross | Pass on the development server (29 Dec) |
+| The same at 520 px wide | The button sits under the rule; the steps stack | Pass on the development server (29 Dec) |
+| Scroll to the end of the wall | "Recently sold": Pillar (Sold · €208) and Adam (Sold · €100), faded to grey, then "See all auctions" | Pass on the development server (29 Dec) |
 | Scroll slowly to the end | A broad shaft of light crosses the wall from left to right, eases behind the scroll and stops when the scrolling stops; no bands in the light | Pending |
 | The same with reduced motion turned on in the system | The light stays still | Pending |
 | Click "How it works" in the story's bar | The page moves to the collection and the facts open | Pending |
@@ -1060,7 +1064,7 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | Open Ring's page, http://127.0.0.1:8001/artworks/25/ | Black: the details, lines and "Log in to bid" button readable on the dark ground | Pass on the development server |
 | Click "White" in the footer | The same page returns in White, with White underlined | Pending |
 | Close the browser, open the site again | It opens in the theme last chosen | Pending |
-| As a visitor, open the home page in White and scroll past the story | A pale wall, dark grey frames, dark particles for the sold work, a warm light | Pending |
+| As a visitor, open the home page in White and scroll past the story | A pale wall, dark grey frames, the sold works faded under the wall, a warm light | Pending |
 | As `collector-a` (site), pay with the test card in Black | Stripe's card fields are dark and readable; the payment goes through | Pending |
 | Tab to the switch with the keyboard | The focus is visible on each word; the screen reader says which is pressed | Pending |
 | Both themes on a phone and on the live site | As above | Pending |

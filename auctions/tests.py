@@ -472,9 +472,8 @@ class ArtworkAuctionPanelTests(TestCase):
     def test_time_left_carries_the_end_time_held_on_the_server(self):
         auction = make_auction(self.artwork)
         response = self.client.get(self.url)
-        self.assertContains(
-            response, f'datetime="{dateformat.format(auction.ends_at, "c")}"'
-        )
+        ends_at = dateformat.format(auction.ends_at, r'Y-m-d\TH:i:sO')
+        self.assertContains(response, f'datetime="{ends_at}"')
 
     def test_visitor_is_asked_to_log_in_to_bid(self):
         make_auction(self.artwork)

@@ -15,6 +15,9 @@ from .context_processors import THEME_COOKIE, THEMES
 # Drift's pattern of eight. The full list stays on the auctions page
 HOME_ARTWORK_COUNT = 24
 
+# How many sold works the home and For artists pages show
+SOLD_SHOWN = 4
+
 
 def ending_first(artworks):
     """
@@ -26,19 +29,6 @@ def ending_first(artworks):
     if not live:
         return None
     return min(live, key=lambda a: a.live_auctions[0].ends_at)
-
-
-def hang_collection(artworks):
-    """
-    Hang the newest sold artwork third, so a visitor meets a ghost on the
-    first rows of the wall and sees at once that works here really sell.
-    The others keep their order, newest first.
-    """
-    sold = [a for a in artworks if a.sold_price]
-    if not sold:
-        return artworks
-    rest = [a for a in artworks if a is not sold[0]]
-    return rest[:2] + [sold[0]] + rest[2:]
 
 
 def index(request):
@@ -60,18 +50,20 @@ def index(request):
         ))
     )
     artworks = list(artworks)
-    wall = hang_collection(artworks[:HOME_ARTWORK_COUNT])
+    # The wall shows only what can still be bought; sold works gather
+    # in their own section under it, as proof that works here sell
+    on_wall = [a for a in artworks if not a.sold_price]
+    sold = [a for a in artworks if a.sold_price]
     context = {
         'ending_first': ending_first(artworks),
-        'artworks': wall,
+        'artworks': on_wall[:HOME_ARTWORK_COUNT],
+        'recently_sold': sold[:SOLD_SHOWN],
         'live_count': sum(1 for a in artworks if a.live_auctions),
-        'has_ghosts': any(a.sold_price for a in wall),
     }
     return render(request, 'home/index.html', context)
 
 
-# How many sold works and artists the For artists page shows
-SOLD_SHOWN = 4
+# How many artists the For artists page shows
 ARTISTS_SHOWN = 6
 
 

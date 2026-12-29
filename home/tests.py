@@ -244,19 +244,19 @@ class GhostTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'Sold · €130')
 
-    def test_sold_artwork_shows_its_image_blurred_and_decorative(self):
+    def test_sold_artwork_shows_its_image_faded_and_decorative(self):
         artwork = make_paid_order(self.buyer).auction.artwork
         response = self.client.get('/')
-        # The image stays, veiled; it is decorative, since the caption
+        # The image stays, faded; it is decorative, since the caption
         # already says "Sold" and names the link
         self.assertContains(
             response,
-            '<span class="drift-ghost" aria-hidden="true">'
-            f'<img src="{artwork.image.url}" alt="" loading="lazy">'
-            '</span>',
+            '<a class="sold-picture" href="'
+            f'{reverse("artworks:detail", args=[artwork.pk])}"'
+            ' tabindex="-1" aria-hidden="true">'
+            f'<img src="{artwork.image.url}" alt="" loading="lazy"></a>',
             html=True,
         )
-        self.assertNotContains(response, 'viewBox=')
 
     def test_ghost_still_links_to_the_artwork_page(self):
         artwork = make_paid_order(self.buyer).auction.artwork
@@ -291,7 +291,7 @@ class GhostTests(TestCase):
         artwork = make_won_order(self.buyer).auction.artwork
         response = self.client.get('/')
         self.assertContains(response, artwork.image.url)
-        self.assertNotContains(response, 'drift-ghost')
+        self.assertNotContains(response, 'sold-picture')
         self.assertNotContains(response, 'Sold ·')
 
     def test_artwork_without_a_sale_shows_its_image(self):
@@ -300,7 +300,7 @@ class GhostTests(TestCase):
         )
         response = self.client.get('/')
         self.assertContains(response, artwork.image.url)
-        self.assertNotContains(response, 'drift-ghost')
+        self.assertNotContains(response, 'sold-picture')
 
 
 class ErrorPageTests(TestCase):
@@ -409,7 +409,7 @@ class GalleryWallTests(TestCase):
     """
     After the story, the collection hangs on a dark wall: a short title
     and count, How it works on request, the works in thin frames, a sold
-    work as a scatter of particles, and a light that crosses the room as
+    work as its own image, faded, and a light that crosses the room as
     the visitor scrolls.
     """
 
@@ -450,26 +450,55 @@ class GalleryWallTests(TestCase):
         self.assertContains(
             response, '<details class="collection-how" id="how-it-works">'
         )
-        self.assertContains(response, '<summary>How it works</summary>')
+        self.assertContains(
+            response,
+            '<summary>How it works <span class="how-toggle" '
+            'aria-hidden="true">+</span></summary>',
+            html=True,
+        )
 
-    def test_a_sold_work_shows_as_particles(self):
-        make_paid_order(make_buyer())
+    def test_how_it_works_reads_as_three_numbered_steps(self):
         response = self.client.get('/')
-        self.assertContains(response, '<filter id="particles"')
+        for number, title in (
+            ('01', 'Curated originals'),
+            ('02', 'Highest bid wins'),
+            ('03', 'From the studio to you'),
+        ):
+            self.assertContains(
+                response,
+                f'<span class="how-number">{number}</span>'
+                f'<strong>{title}</strong>',
+            )
 
-    def test_without_a_sale_there_are_no_particles(self):
-        self.on_sale('Ring')
-        self.assertNotContains(self.client.get('/'), 'id="particles"')
-
-    def test_the_newest_sold_work_hangs_third(self):
-        for title in ('One', 'Two', 'Three', 'Four'):
-            self.on_sale(title)
+    def test_the_wall_shows_only_works_still_to_buy(self):
+        ring = self.on_sale('Ring')
         sold = make_paid_order(make_buyer()).auction.artwork
-        sold.created_at = timezone.now() - timedelta(days=30)
-        sold.save()
-        artworks = self.client.get('/').context['artworks']
-        self.assertEqual(artworks[2], sold)
-        self.assertEqual(len(artworks), 5)
+        response = self.client.get('/')
+        self.assertIn(ring, response.context['artworks'])
+        self.assertNotIn(sold, response.context['artworks'])
+        self.assertNotContains(response, 'drift-ghost')
+
+    def test_sold_works_gather_under_recently_sold(self):
+        sold = make_paid_order(make_buyer()).auction.artwork
+        response = self.client.get('/')
+        self.assertEqual(list(response.context['recently_sold']), [sold])
+        self.assertContains(
+            response,
+            '<h2 id="sold-heading">Recently sold</h2>',
+            html=True,
+        )
+        self.assertContains(response, 'Sold · €130')
+
+    def test_recently_sold_shows_four_at_most(self):
+        buyer = make_buyer()
+        for _ in range(5):
+            make_paid_order(buyer)
+        response = self.client.get('/')
+        self.assertEqual(len(response.context['recently_sold']), 4)
+
+    def test_no_sales_means_no_recently_sold(self):
+        self.on_sale('Ring')
+        self.assertNotContains(self.client.get('/'), 'Recently sold')
 
     def test_light_crosses_the_room_by_script(self):
         self.assertContains(self.client.get('/'), 'js/wall-light.js')
@@ -596,12 +625,12 @@ class ForArtistsTests(TestCase):
         self.assertContains(response, 'Already sold here')
         self.assertContains(response, 'Low Tide')
         self.assertContains(response, 'Sold · €130')
-        self.assertContains(response, 'id="particles"')
+        self.assertContains(response, 'class="sold-picture"')
+        self.assertNotContains(response, 'particles')
 
     def test_no_sales_means_no_sold_section(self):
         response = self.client.get(self.url)
         self.assertNotContains(response, 'Already sold here')
-        self.assertNotContains(response, 'id="particles"')
 
     def test_lists_artists_with_their_public_works(self):
         rai = make_artist('rai')
