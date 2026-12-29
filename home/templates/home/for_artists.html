@@ -61,9 +61,9 @@
 {% endif %}
 
 <!-- 4. The artists already showing: where they ship from, how many
-     works, a few words of their own, and one of their works in a
-     circle that stands for them, as a portrait would; a work shown as
-     a work always keeps its rectangle -->
+     works, a few words of their own, and a circle that stands for them:
+     their portrait, or one of their works if they have none. A work
+     shown as a work always keeps its rectangle -->
 {% if artists %}
     <section class="section-head" aria-labelledby="who-heading">
         <div class="section-title">
@@ -79,7 +79,7 @@
                             <h3><a href="{% url 'accounts:artist' artist.pk %}">{{ artist.display_name }}</a></h3>
                             {% if artist.bio %}<p class="artist-tile-bio">{{ artist.bio|truncatewords:30 }}</p>{% endif %}
                         </div>
-                        <img src="{{ work.image|picture:400 }}" alt="" loading="lazy">
+                        <img src="{% if artist.portrait %}{{ artist.portrait|picture:400 }}{% else %}{{ work.image|picture:400 }}{% endif %}" alt="" loading="lazy">
                     </li>
                 {% endwith %}
             {% endfor %}
