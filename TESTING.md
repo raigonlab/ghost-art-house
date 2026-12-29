@@ -1301,6 +1301,9 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | As `rai` (site), open http://127.0.0.1:8001/artworks/mine/ | Title, count and Submit an artwork on one line; the works in the Grid with their status and actions | Pending |
 | As `collector-a` (site), confirm a bid, then pay a won work | Confirm bid, delivery and payment all on the card with the work; Stripe's fields in their light look | Pending |
 | Open a missing address with DEBUG off | The 404 card with the room photo and a link home | Pending |
+| Scroll the story quickly at http://127.0.0.1:8001/ ([#49](https://github.com/raigonlab/ghost-art-house/issues/49)) | About a fifth of a screen of scrolling moves on to the next photo | Pending |
+| The third step on a large screen ([#48](https://github.com/raigonlab/ghost-art-house/issues/48)) | The room photo is sharp, re-exported from its PNG source | Pass on the development server (crop compared side by side) |
+| Open http://127.0.0.1:8001/for-artists/ ([#51](https://github.com/raigonlab/ghost-art-house/issues/51)) | The artist tiles stand on their paper tone, without an outline; the photo starts right under the menu | Pass on the development server |
 | In White, open any artwork page and tab to "Framing and dispatch" | Labels and notes in a softer grey, values firm, a fine focus line; no line under the menu | Pending |
 
 ## User Story Testing
@@ -1394,3 +1397,8 @@ Bugs found while testing are recorded here, with their cause and fix.
 | An artwork with a transparent background showed grey behind its drawing, and pages were slow | Every page loaded the artist's original file (one was a 4961 × 7016 px PNG, 2 MB), and the frame's colour showed through the transparent parts | The `picture` filter asks Cloudinary for a copy sized for its place, laid on white, in the lightest format the browser takes: the home page's images went from 4.2 MB to 1.2 MB; covered by three tests |
 | In White, the open How it works, Questions and Filter panels lay on a milky white box that cut the wall's light and leaves (found by Rai on 29 December) | The shared panel had its own half-white background, added to set the answers apart | The panel is now clear, set apart by its fine outline only, so the wall and its light show through, in both themes |
 | A work whose auction had ended unsold still hung on the home wall, with no price | The wall left out sold works but not works with nothing to bid on | The wall now shows only works in a live auction; covered by a test |
+| The home page failed its test for the full light: "page-soft" appeared in its HTML | An HTML comment in `base.html` named the class, and comments reach the browser | The note became a template comment, which never leaves the server |
+| A strip of wall showed under the menu on the home and For artists pages | The new space above messages sat on their box, which is on every page even with no message | The space moved onto the message itself |
+| On the home page the menu's glass leaked a pale, blurred halo from the bright window under it, and the photo seemed to move behind it ([#50](https://github.com/raigonlab/ghost-art-house/issues/50)) | A backdrop blur samples the image beyond the band's edge, and the glass was only 60% opaque | Over the story the band is 94% opaque and not blurred |
+| Four new card tests failed in the full run | The tests looked for `class="door receipt"`, but some cards carried a third class with no styles left | The unused classes were removed; the error page test names its own card |
+| The cookie names on the privacy page showed in pink | Bootstrap colours every `<code>` element pink | Code keeps the page's own ink |
