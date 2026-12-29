@@ -1,5 +1,5 @@
 {% extends 'accounts/door.html' %}
-{% load static %}
+{% load static artwork_tags %}
 
 {% comment %}
 Becoming an artist, and editing the profile later, through the same door
@@ -18,6 +18,13 @@ as Log in: the studio photo from the story beside a short form.
 {% block door_form %}
 <form method="post" enctype="multipart/form-data" novalidate data-processing-form>
     {% csrf_token %}
+    {% if object.portrait %}
+        <!-- The current portrait, in the circle kept for people -->
+        <figure class="current-portrait">
+            <img src="{{ object.portrait|picture:200 }}" alt="Your current portrait">
+            <figcaption>Current portrait. Choose a new file below only to replace it.</figcaption>
+        </figure>
+    {% endif %}
     {% include 'accounts/includes/form_fields.html' %}
     <button type="submit" class="btn btn-dark" data-processing-text="Saving…">{% if object %}Save changes{% else %}Activate profile{% endif %}</button>
 </form>

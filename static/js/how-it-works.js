@@ -87,7 +87,7 @@
     }
 
     // The pictures blend: each later step dissolves in over the one
-    // before across the middle half of the stretch between two steps, so
+    // before soon after the scroll leaves a step, so
     // for a moment the two photos are seen through each other. The words
     // take turns: a sentence fades out before the next one fades in, so
     // two sentences never show at once
@@ -95,7 +95,7 @@
         const now = progress();
         panels.forEach(function (panel, index) {
             if (index > 0) {
-                panel.style.opacity = clamp((now - (index - 1) - 0.25) / 0.5);
+                panel.style.opacity = clamp((now - (index - 1) - 0.1) / 0.5);
             }
             words[index].style.opacity = clamp(
                 1 - Math.abs(now - index) / 0.45

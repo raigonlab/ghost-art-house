@@ -304,6 +304,13 @@ class EditArtistProfileTests(TestCase):
         self.assertTemplateUsed(response, 'accounts/artist_form.html')
         self.assertContains(response, 'value="Rai Viana"')
 
+    def test_portrait_field_is_a_plain_file_picker(self):
+        # No raw "Currently: path / Clear": the page shows the portrait
+        from django import forms
+        from accounts.forms import ArtistProfileForm
+        widget = ArtistProfileForm().fields['portrait'].widget
+        self.assertIs(type(widget), forms.FileInput)
+
     def test_artist_updates_own_profile(self):
         self.client.login(username=USERNAME, password=PASSWORD)
         response = self.client.post(

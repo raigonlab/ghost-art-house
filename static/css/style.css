@@ -232,6 +232,12 @@ h2 {
     text-underline-offset: 0.3em;
 }
 
+/* Code (cookie names, for example) keeps the page's own ink: no
+   Bootstrap pink, the colour comes from the art */
+code {
+    color: inherit;
+}
+
 /* Feedback messages sit under the header, aligned with the content */
 .messages {
     padding: 0 1.5rem;
@@ -240,11 +246,8 @@ h2 {
 /* On the wall a message is a quiet note, not a coloured block: a fine
    line, the wall's own ink, and room around it. The words carry the
    meaning, so nothing depends on colour */
-.page-wall .messages {
-    margin-top: 1rem;
-}
-
 .page-wall .alert {
+    margin-top: 1rem;
     border: 1px solid var(--wall-line-strong);
     background-color: transparent;
     color: var(--wall-ink);
@@ -418,8 +421,17 @@ h2 {
 /* The artist's artworks on the shared Grid: the status reads in the
    caption, the actions sit under it */
 .my-artwork .status {
-    align-self: flex-start;
+    width: fit-content;
     margin-top: 0.35rem;
+}
+
+/* The actions are data, like every button: small, upper case, mono */
+.my-artwork .artwork-actions a {
+    color: var(--wall-ink, var(--ink));
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
 /* Status label: a word in a thin outline; colour only reinforces it */
@@ -451,6 +463,26 @@ h2 {
 
 .artwork-actions a {
     color: var(--ink);
+}
+
+/* The artist's current portrait on the profile form, in its circle */
+.current-portrait {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 0 0 1.5rem;
+}
+
+.current-portrait img {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.current-portrait figcaption {
+    color: var(--muted);
+    font-size: 0.875rem;
 }
 
 /* Current image on the edit page */
@@ -1197,11 +1229,7 @@ h2 {
     font-weight: 600;
 }
 
-/* Checkout: one narrow column, the total always above the form */
-.checkout:not(.door) {
-    max-width: 32rem;
-}
-
+/* Checkout: the step in the data voice */
 .checkout-step {
     color: var(--muted);
 }
@@ -1301,6 +1329,10 @@ h2 {
 }
 
 .receipt-paper .btn-danger {
+    --bs-btn-bg: var(--danger);
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-bg: #7f1114;
+    --bs-btn-hover-border-color: #7f1114;
     width: 100%;
     margin-top: 0.75rem;
     padding: 0.85rem;
@@ -1343,10 +1375,22 @@ h2 {
     line-height: 1.9;
 }
 
+/* The artwork form fills its sheet */
+.door.sheet .artwork-form {
+    max-width: none;
+}
+
 @media (min-width: 768px) {
     .receipt-picture {
+        align-items: flex-start;
         margin: 2.5px 0 2.5px 2.5px;
         padding: 4rem;
+    }
+
+    /* On a long form the work stays in view, under the menu */
+    .receipt-image {
+        position: sticky;
+        top: 6rem;
     }
 }
 
@@ -1578,9 +1622,11 @@ h2 {
 /* With how-it-works.js: one frame that stays on screen while the page
    scrolls past it, the steps laid over each other. Each step takes
    about a third of a screen of scroll, so the story moves on briskly */
+/* A short travel: a fifth of a screen of scrolling moves on to the
+   next photo, so the story keeps pace with a quick scroll */
 .story-scroll {
-    height: 170vh;
-    height: 170svh;
+    height: 140vh;
+    height: 140svh;
 }
 
 .story-scroll .story-frame {
@@ -1620,7 +1666,15 @@ h2 {
     right: 0;
     left: 0;
     --header-glass: 12, 12, 13;
-    --header-alpha: 0.6;
+    --header-alpha: 0.94;
+}
+
+/* Over the story's photos the band is nearly solid and not blurred: a
+   blur samples the photo beyond the band, so a bright window leaked as a
+   pale halo under it, and the photo seemed to move behind the menu */
+.site-header-over::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .site-header-over .site-name,
@@ -2448,8 +2502,8 @@ h2 {
     gap: 1.5rem;
     align-items: center;
     padding: 2rem;
-    border: 1px solid var(--wall-line, var(--line));
-    background-color: rgba(255, 255, 255, 0.04);
+    /* No outline: the tile stands apart by its own paper tone */
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 [data-theme="white"] .artist-tile {
