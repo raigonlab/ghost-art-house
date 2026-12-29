@@ -624,3 +624,45 @@ class ValidHtmlTests(TestCase):
         response = self.client.get(reverse('auctions:list'))
         self.assertContains(response, 'type="search" name="q"', count=1)
         self.assertNotContains(response, 'type="text" name="q"')
+
+
+class DoorTests(TestCase):
+    """
+    Logging in and creating an account happen on one card over the
+    site's wall: a photo from the story, framed in the card with a short
+    sentence, and the form beside it on light paper.
+    """
+
+    def test_login_is_a_card_with_the_studio_photo(self):
+        response = self.client.get(reverse('accounts:login'))
+        self.assertContains(response, 'class="door"')
+        self.assertContains(response, 'images/story-studio.jpg')
+        self.assertContains(response, 'Every work here was made by hand.')
+
+    def test_register_is_the_same_card_with_the_hand_photo(self):
+        response = self.client.get(reverse('accounts:register'))
+        self.assertContains(response, 'class="door"')
+        self.assertContains(response, 'images/story-hand.jpg')
+
+    def test_the_photo_is_decorative(self):
+        response = self.client.get(reverse('accounts:login'))
+        self.assertContains(
+            response, '<img class="door-photo" src="', count=1
+        )
+        self.assertRegex(
+            response.content.decode(),
+            r'<img class="door-photo" src="[^"]+" alt="">',
+        )
+
+    def test_the_other_door_is_offered_before_the_form(self):
+        login = self.client.get(reverse('accounts:login')).content.decode()
+        self.assertLess(
+            login.index('New here?'), login.index('<form method="post"')
+        )
+        register = self.client.get(
+            reverse('accounts:register')
+        ).content.decode()
+        self.assertLess(
+            register.index('Already have an account?'),
+            register.index('<form method="post"'),
+        )
