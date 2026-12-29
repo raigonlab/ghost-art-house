@@ -1514,7 +1514,7 @@ h2 {
     --page-edge: 2rem;
     --wall: #0b0c0d;
     --wall-ink: #e8e8e6;
-    --wall-muted: #9a9a96;
+    --wall-muted: #a8a8a4;
     --wall-line: rgba(232, 232, 230, 0.14);
     --wall-line-strong: rgba(232, 232, 230, 0.3);
     --frame: rgba(217, 216, 212, 0.5);
@@ -1622,22 +1622,25 @@ h2 {
     mask-image: linear-gradient(180deg, transparent 0%, #000000 30%, #000000 70%, transparent 100%);
 }
 
-/* Sun through leaves, from a photo of a plain wall (made with ChatGPT):
-   only in White, where the sun lights the room. Multiplied over the
-   wall, the light parts leave it as it is and the leaves shade it.
-   Wider than the window, so it can drift a little with the scroll */
+/* Light through leaves, from two photos of a plain wall: by night in
+   Black (made with Gemini), by day in White (made with ChatGPT). Both
+   are turned into neutral light maps. In Black the map is added to the
+   dark wall as moonlight (screen); in White it is multiplied, so the
+   leaves shade the pale wall. Wider than the window, so it can drift a
+   little with the scroll */
 .wall-leaves {
-    display: none;
-}
-
-[data-theme="white"] .wall-leaves {
-    display: block;
     top: -5vh;
     left: -15vw;
     width: 130vw;
     height: 110vh;
     transform: translateX(var(--leaves-x, 0));
-    background: url("../images/wall-leaves.jpg") center / cover no-repeat;
+    background: url("../images/wall-leaves-night.jpg") center / cover no-repeat;
+    mix-blend-mode: screen;
+    opacity: var(--leaves-opacity, 0.11);
+}
+
+[data-theme="white"] .wall-leaves {
+    background-image: url("../images/wall-leaves.jpg");
     mix-blend-mode: multiply;
     opacity: var(--leaves-opacity, 0.28);
 }
