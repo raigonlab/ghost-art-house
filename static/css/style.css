@@ -1330,6 +1330,10 @@ h2 {
 }
 
 .receipt-paper .btn-danger {
+    --bs-btn-bg: var(--danger);
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-bg: #7f1114;
+    --bs-btn-hover-border-color: #7f1114;
     width: 100%;
     margin-top: 0.75rem;
     padding: 0.85rem;
@@ -1372,10 +1376,22 @@ h2 {
     line-height: 1.9;
 }
 
+/* The artwork form fills its sheet */
+.door.sheet .artwork-form {
+    max-width: none;
+}
+
 @media (min-width: 768px) {
     .receipt-picture {
+        align-items: flex-start;
         margin: 2.5px 0 2.5px 2.5px;
         padding: 4rem;
+    }
+
+    /* On a long form the work stays in view, under the menu */
+    .receipt-image {
+        position: sticky;
+        top: 6rem;
     }
 }
 
