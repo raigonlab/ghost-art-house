@@ -1229,11 +1229,7 @@ code {
     font-weight: 600;
 }
 
-/* Checkout: one narrow column, the total always above the form */
-.checkout:not(.door) {
-    max-width: 32rem;
-}
-
+/* Checkout: the step in the data voice */
 .checkout-step {
     color: var(--muted);
 }
