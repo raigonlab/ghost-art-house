@@ -83,6 +83,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_deactivated_artist_is_not_found` | A deactivated artist's page is not found | #11 |
 | accounts | `test_portrait_is_shown_with_a_description` | The portrait is shown with "Portrait of …" as its description | #11 |
 | accounts | `test_page_without_portrait_shows_no_image` | No portrait means no empty image | #11 |
+| accounts | `test_page_hangs_in_the_soft_room` | The artist page has the soft room behind it | Artist page |
+| accounts | `test_works_hang_in_the_shared_grid` | The works sit in the shared Grid and frame, under a count | Artist page |
+| accounts | `test_each_work_says_where_its_sale_stands` | A caption gives the price and time left, or "Not at auction" | Artist page |
 | accounts | `test_form_accepts_files_and_links_to_public_page` | The profile form accepts files and links to the public page | #11 |
 | accounts | `test_portrait_is_saved_in_its_own_folder` | Portraits are stored in their own Cloudinary folder | #11 |
 | accounts | `test_portrait_over_the_size_limit_is_refused` | A portrait over 10 MB is refused | #11 |
@@ -161,10 +164,12 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_buyer_essentials_are_always_visible` | Size, signature, shipping and "No buyer's fee" are always visible | #14 |
 | artworks | `test_free_shipping_is_stated` | Free shipping is stated in words | #14 |
 | artworks | `test_unsigned_artwork_says_so` | An unsigned artwork says so | #14 |
-| artworks | `test_details_open_on_request` | Medium, year and description open on request | #14 |
-| artworks | `test_dispatch_time_is_shown` | The dispatch time is shown | #40 |
-| artworks | `test_framing_is_shown_when_available` | Framing price and extra days are shown when available | #40 |
-| artworks | `test_framing_is_not_mentioned_when_unavailable` | Framing is not offered when the artist did not set it | #40 |
+| artworks | `test_details_open_on_request` | Medium and year as labelled pairs, and the description, open on request | #14 |
+| artworks | `test_dispatch_time_is_shown` | Dispatch: "Within 5 days of payment" | #40 |
+| artworks | `test_framing_is_shown_when_available` | Framing: "Optional, €60 · adds 7 days", and a note that bids are for the unframed work | #40 |
+| artworks | `test_framing_says_when_it_is_not_offered` | Framing: "Not offered" when the artist did not set it | #40 |
+| home | `test_black_and_white_works_are_marked_to_soften` | Only black and white works carry the class that softens them | Pale works |
+| auctions | `test_black_and_white_works_are_marked_to_soften` | The same in the auctions Grid | Pale works |
 | artworks | `test_image_opens_in_a_larger_view` | The image opens in a larger view with a close button and the same description | #14 |
 | artworks | `test_my_artworks_links_each_title_to_its_page` | Each title in "My artworks" links to its page | #14 |
 | artworks | `test_artwork_page_links_to_the_artist` | The artwork page links to the artist's page | #11 |
@@ -1169,6 +1174,21 @@ Checked on the development server, logged out, after `seed_demo` added the tags 
 | Logged out, open https://ghost-art-house.onrender.com/auctions/?mood=calm | The calm works on sale: Violin in Blue, Calla Lilies, Heron, Tide, Ring (Hook is calm but waits for payment) | Pass |
 | Logged out, open https://ghost-art-house.onrender.com/ | No search in the header | Pass |
 | Read Render's build log for the deploy | "added tags to 22 artworks" | Pending |
+
+### Review on 29 December: menu, frames, pale works, spec sheet, artist page
+
+After Rai's review in the browser. Checked on the development server, logged out.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Scroll the home page's story | Each step changes after about half a screen of scroll, twice as fast as before | Pending |
+| Scroll any page, in Black and White | A shorter menu band ending on one sharp fine line, the home page included | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/ and http://127.0.0.1:8001/auctions/ | Frames 30% darker; charcoal works on white paper softened, works in colour unchanged | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/auctions/ at 2560 px wide | Four works a row, never more | Pass (headless Chrome) |
+| Open http://127.0.0.1:8001/artworks/7/ and open both layers | Medium, year, dispatch and framing as labelled pairs, in smaller text than before | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/accounts/artist/4/ | Name over "11 works on show", the bio, then the works in the shared Grid with prices, "Sold" or "Not at auction" | Pass (headless Chrome, 1440 px) |
+| As `rai` (site), add a portrait at http://127.0.0.1:8001/accounts/artist/edit/, then open the artist page | The portrait in a framed circle beside the name | Pending |
+| W3C Nu on the artist, artwork and auctions pages | No errors | Pass |
 
 ### The auctions page in the soft room
 
