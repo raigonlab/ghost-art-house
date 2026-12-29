@@ -3,6 +3,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.contrib.staticfiles import finders
 from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
@@ -502,6 +503,14 @@ class GalleryWallTests(TestCase):
 
     def test_light_crosses_the_room_by_script(self):
         self.assertContains(self.client.get('/'), 'js/wall-light.js')
+
+    def test_sun_through_leaves_lies_on_the_wall(self):
+        # A layer of sunlight through leaves, behind the works; the
+        # stylesheet shows it in White, where the sun is the room's light
+        self.assertContains(
+            self.client.get('/'), '<div class="wall-leaves"></div>'
+        )
+        self.assertIsNotNone(finders.find('images/wall-leaves.jpg'))
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
