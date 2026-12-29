@@ -232,6 +232,12 @@ h2 {
     text-underline-offset: 0.3em;
 }
 
+/* Code (cookie names, for example) keeps the page's own ink: no
+   Bootstrap pink, the colour comes from the art */
+code {
+    color: inherit;
+}
+
 /* Feedback messages sit under the header, aligned with the content */
 .messages {
     padding: 0 1.5rem;
