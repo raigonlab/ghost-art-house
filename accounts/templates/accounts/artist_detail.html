@@ -1,39 +1,66 @@
 {% extends 'base.html' %}
-{% load artwork_tags %}
+{% load static auction_tags artwork_tags %}
 
 {% block title %}{{ artist.display_name }} | Ghost Art House{% endblock %}
 
+{# The same room and parts as the auctions list #}
+{% block body_class %} class="page-wall page-soft"{% endblock %}
+
 {% block content %}
+{% include 'includes/room.html' %}
 <article class="artist-page">
-    <header class="artist-header">
-        {% if artist.portrait %}
-            <img class="artist-portrait" src="{{ artist.portrait.url }}" alt="Portrait of {{ artist.display_name }}">
-        {% endif %}
-        <div>
-            <h1>{{ artist.display_name }}</h1>
-            {% if artist.bio %}
-                <div class="artist-bio">{{ artist.bio|linebreaks }}</div>
+    <!-- The shared section head: the artist's portrait in the circle kept
+         for people, their name as a large title over a small count, then
+         a short bio, closed by a fine rule -->
+    <header class="section-head auction-head artist-head">
+        <div class="section-title artist-title">
+            {% if artist.portrait %}
+                <img class="artist-portrait" src="{{ artist.portrait|picture:400 }}" alt="Portrait of {{ artist.display_name }}">
             {% endif %}
+            <div>
+                <h1>{{ artist.display_name }}</h1>
+                <p class="section-count">{{ artworks|length }} work{{ artworks|length|pluralize }} on show</p>
+                {% if artist.bio %}
+                    <div class="artist-bio">{{ artist.bio|linebreaks }}</div>
+                {% endif %}
+            </div>
         </div>
     </header>
 
-    <!-- Only approved artworks, each leading to its own page -->
-    <section aria-labelledby="artist-artworks-heading">
-        <h2 id="artist-artworks-heading" class="artist-artworks-heading">Artworks</h2>
+    <!-- Only approved artworks, in the shared Grid, each leading to its
+         own page. The caption says where each sale stands -->
+    <section aria-label="Works by {{ artist.display_name }}">
         {% if artworks %}
-            <ul class="artist-artworks">
+            <ul class="auction-grid">
                 {% for artwork in artworks %}
-                    <li>
+                    <li class="auction-card">
                         <a href="{% url 'artworks:detail' artwork.pk %}">
-                            <img{% if artwork.is_mono %} class="work-mono"{% endif %} src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}" loading="lazy">
-                            <span class="artist-artwork-title">{{ artwork.title }}</span>
+                            <span class="auction-picture">
+                                <img{% if artwork.is_mono %} class="work-mono"{% endif %} src="{{ artwork.image|picture:1200 }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                            </span>
+                            <span class="auction-caption">
+                                <span class="auction-line"><span class="auction-title">{{ artwork.title }}</span></span>
+                                {% if artwork.live_auctions %}
+                                    {% with auction=artwork.live_auctions.0 %}
+                                        <span class="auction-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
+                                    {% endwith %}
+                                {% elif artwork.sold_price %}
+                                    <span class="auction-data">Sold · €{{ artwork.sold_price|floatformat:"-2g" }}</span>
+                                {% else %}
+                                    <span class="auction-data">Not at auction</span>
+                                {% endif %}
+                            </span>
                         </a>
                     </li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p>No artworks on show yet.</p>
+            <p class="auction-empty">No artworks on show yet.</p>
         {% endif %}
     </section>
 </article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/wall-light.js' %}"></script>
 {% endblock %}

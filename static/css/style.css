@@ -801,72 +801,36 @@ h2 {
     object-fit: contain;
 }
 
-/* Artist page: portrait and words first, then the artworks on show */
-.artist-page {
-    margin: 1rem 0 3rem;
-}
-
-.artist-header {
-    display: grid;
-    gap: 1.5rem;
-    margin-bottom: 2.5rem;
-}
-
-@media (min-width: 768px) {
-    .artist-header {
-        grid-template-columns: 12rem 1fr;
-        align-items: start;
-    }
+/* Artist page: built from the shared parts. The portrait sits in the
+   circle kept for people, in the thin frame, beside the name; the bio
+   stays short and quiet under the count */
+.artist-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
 }
 
 .artist-portrait {
-    width: 12rem;
+    flex: none;
+    width: 9rem;
     aspect-ratio: 1;
+    padding: 2.5px;
+    border-radius: 50%;
+    background-color: var(--frame, var(--line));
     object-fit: cover;
 }
 
-.artist-header h1 {
-    margin: 0 0 0.75rem;
-    font-size: 1.75rem;
-}
-
 .artist-bio {
-    max-width: 40rem;
+    max-width: 36rem;
+    margin-top: 1rem;
+    color: var(--wall-muted, var(--muted));
+    font-size: 0.95rem;
+    line-height: 1.55;
 }
 
-.artist-artworks-heading {
-    font-size: 1.125rem;
-}
-
-.artist-artworks {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 2rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.artist-artworks a {
-    color: var(--ink);
-    text-decoration: none;
-}
-
-.artist-artworks img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
-}
-
-.artist-artwork-title {
-    display: block;
-    margin-top: 0.5rem;
-}
-
-.artist-artworks a:hover .artist-artwork-title,
-.artist-artworks a:focus-visible .artist-artwork-title {
-    text-decoration: underline;
+.artist-bio p {
+    margin: 0 0 0.5rem;
 }
 
 /* Drift on small screens: one column, gently offset left and right */
