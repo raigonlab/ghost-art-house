@@ -271,3 +271,35 @@ Target: Distinction.
 1. Preview a quiet progress mark for the story ("01 / 03"), moved only by the scroll.
 2. Full test suite, then Jigsaw, Lighthouse and W3C on the new pages.
 3. Rai's manual checks, wireframes in Figma, README review against the Distinction criteria.
+
+## 2026-12-29 (later): closing the UX of every page
+
+### Done
+- Story: a three-segment progress bar; the photos blend into each other on a shorter scroll (140vh, #49); one band of sunlight crosses the last photo; a sharper room photo (#48).
+- Home: the collection is titled "Live auctions" ("15 works open for bids"); the menu over the story is a steady band without blur (#50); sold works gather in the centre.
+- Every page hangs in the soft room by default. One shared card for every action: log in, register, become an artist, confirm a bid, start an auction, delete a work, both checkout steps, the purchase (with the certificate on a second sheet) and the sale. The artwork form and the 404 and 500 pages lie on the same paper.
+- Auctions page: a shape filter, the shared head and a Filter pill; a smaller Grid, four at most in a row, gathered in the centre.
+- Artwork page: the room behind it, a spec sheet in layers, a quieter secondary voice in White (AA measured), a fine focus ring.
+- Artist page and My artworks on the shared head and Grid; the current portrait shown instead of a raw path; artist tiles without an outline (#51).
+- Footer with Explore, Account and House, Instagram and YouTube, and a Privacy and cookies page.
+- Messages are quiet notes with a fine line; no line around the menu band; code in the page's own ink.
+- Titles never in italics, in every caption (#52).
+- 535 tests, all passing; W3C, PEP8 and JSHint clean on the changed pages.
+
+### Decisions
+43. The menu band has no line above or below; over the story it is nearly solid and unblurred.
+44. Every action happens on one card: the work (or a story photo) beside light paper, in both themes. Stripe's fields always take their light look on it.
+45. Titles are never in italics; captions stay on the left edge, and only the works gather in the centre.
+46. In White, labels and notes use #55534e and lines are translucent, so they keep 4.5:1 under the evening leaves.
+
+### Open
+- Rai to review #48 to #52 one at a time tomorrow before pushing them further; anything refused is reverted.
+- Rai: fix ghost-bw's bio ("A ghost artist"); on the live site, upload the portraits and rename rai-ghost to ghost-bw.
+- Ring and Eclipse need originals of at least 1600 px (the Ring mockup gives only about 800 px).
+- Start an auction was not seen in a browser: no approved work without an auction in the local data.
+
+### Next step
+1. Review #48 to #52 with Rai, one at a time.
+2. Three new works by Rai in `seed_demo` (test first): Coil (365), Delta (360) and Shield (327), from `railso.art - 12/13/17.jpeg` (4961 × 7016), same medium and size as the others, a similar price.
+3. Phone and iPad checks, then the Pending manual tests in TESTING.md.
+4. During work, run only the changed app's tests; the full suite once, before each push.
