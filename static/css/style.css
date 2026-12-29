@@ -1514,7 +1514,7 @@ h2 {
     --page-edge: 2rem;
     --wall: #0b0c0d;
     --wall-ink: #e8e8e6;
-    --wall-muted: #9a9a96;
+    --wall-muted: #a8a8a4;
     --wall-line: rgba(232, 232, 230, 0.14);
     --wall-line-strong: rgba(232, 232, 230, 0.3);
     --frame: rgba(217, 216, 212, 0.5);
@@ -1636,7 +1636,7 @@ h2 {
     transform: translateX(var(--leaves-x, 0));
     background: url("../images/wall-leaves-night.jpg") center / cover no-repeat;
     mix-blend-mode: screen;
-    opacity: var(--leaves-opacity, 0.16);
+    opacity: var(--leaves-opacity, 0.11);
 }
 
 [data-theme="white"] .wall-leaves {
