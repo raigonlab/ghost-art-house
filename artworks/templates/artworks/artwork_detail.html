@@ -88,20 +88,30 @@
             <div><dt>Fees</dt><dd>No buyer's fee</dd></div>
         </dl>
 
-        <!-- Everything else opens on request, with native details elements -->
+        <!-- Everything else opens on request, with native details
+             elements, as a short spec sheet: labelled pairs like the facts
+             above, then a line of description in a smaller, lighter text -->
         <details class="artwork-more">
             <summary>About the work</summary>
-            <p>{{ artwork.medium }}, {{ artwork.year }}</p>
-            {{ artwork.description|linebreaks }}
+            <dl class="artwork-spec">
+                <div><dt>Medium</dt><dd>{{ artwork.medium }}</dd></div>
+                <div><dt>Year</dt><dd>{{ artwork.year }}</dd></div>
+            </dl>
+            <div class="artwork-spec-note">{{ artwork.description|linebreaks }}</div>
         </details>
 
         <details class="artwork-more">
             <summary>Framing and dispatch</summary>
-            <p>Dispatched within {{ artwork.dispatch_days }} day{{ artwork.dispatch_days|pluralize }} of payment.</p>
+            <dl class="artwork-spec">
+                <div><dt>Dispatch</dt><dd>Within {{ artwork.dispatch_days }} day{{ artwork.dispatch_days|pluralize }} of payment</dd></div>
+                {% if artwork.framing_price %}
+                    <div><dt>Framing</dt><dd>Optional, €{{ artwork.framing_price|floatformat:"-2g" }} · adds {{ artwork.framing_days }} day{{ artwork.framing_days|pluralize }}</dd></div>
+                {% else %}
+                    <div><dt>Framing</dt><dd>Not offered</dd></div>
+                {% endif %}
+            </dl>
             {% if artwork.framing_price %}
-                <p>Framing available: +€{{ artwork.framing_price|floatformat:"-2g" }}, +{{ artwork.framing_days }} day{{ artwork.framing_days|pluralize }}. You choose at checkout; bids are for the unframed artwork.</p>
-            {% else %}
-                <p>Sold unframed.</p>
+                <p class="artwork-spec-note">Chosen at checkout. Bids are for the unframed work.</p>
             {% endif %}
         </details>
     </div>

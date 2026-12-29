@@ -734,8 +734,47 @@ h2 {
     cursor: pointer;
 }
 
-.artwork-more p {
+/* Inside each layer, a short spec sheet: the label in the data voice on
+   the left, the value on the right, at the size of the facts above, so
+   the content never outweighs its own heading */
+.artwork-spec {
     margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+}
+
+.artwork-spec div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.artwork-spec dt {
+    color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+    text-transform: uppercase;
+}
+
+.artwork-spec dd {
+    margin: 0;
+}
+
+.artwork-spec-note,
+.artwork-spec-note p {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+}
+
+.artwork-more summary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
 }
 
 /* The artwork in a room, under the main image */
