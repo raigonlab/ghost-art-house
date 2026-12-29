@@ -50,6 +50,15 @@
     // how far through it they are. Only drawn here, where the steps
     // share one frame; the step's own words ("01 · Made") already say
     // where a screen reader is, so the segments are hidden from it
+    // The ending: on the last photo, the work on its new wall, one soft
+    // band of sunlight crosses the picture once, carried by the scroll,
+    // like the light that then crosses the collection's wall
+    const sweep = document.createElement('div');
+    sweep.className = 'story-sweep';
+    sweep.setAttribute('aria-hidden', 'true');
+    const lastPanel = panels[panels.length - 1];
+    lastPanel.insertBefore(sweep, lastPanel.querySelector('.story-words'));
+
     const bar = story.querySelector('.story-bar');
     const meter = document.createElement('ol');
     meter.className = 'story-progress';
@@ -77,15 +86,16 @@
         return clamp(scrolled / travel) * (panels.length - 1);
     }
 
-    // The pictures cut: each later step arrives over the one before in a
-    // short tenth of the stretch between two steps, a clean change, not
-    // a long dissolve. The words take turns: a sentence fades out before
-    // the next one fades in, so two sentences never show at once
+    // The pictures blend: each later step dissolves in over the one
+    // before across the middle half of the stretch between two steps, so
+    // for a moment the two photos are seen through each other. The words
+    // take turns: a sentence fades out before the next one fades in, so
+    // two sentences never show at once
     function update() {
         const now = progress();
         panels.forEach(function (panel, index) {
             if (index > 0) {
-                panel.style.opacity = clamp((now - (index - 1) - 0.45) / 0.1);
+                panel.style.opacity = clamp((now - (index - 1) - 0.25) / 0.5);
             }
             words[index].style.opacity = clamp(
                 1 - Math.abs(now - index) / 0.45
@@ -95,6 +105,12 @@
             fills[index].style.transform =
                 'scaleX(' + clamp(now - index + 1) + ')';
         });
+        // The light crosses in the last stretch, once the photo has fully
+        // arrived: from the left edge to the right, brightest midway
+        const crossing = clamp((now - (panels.length - 1.45)) / 0.45);
+        sweep.style.transform =
+            'translateX(' + (-100 + 200 * crossing).toFixed(2) + '%)';
+        sweep.style.opacity = Math.sin(Math.PI * crossing).toFixed(3);
     }
 
     // At most one update per frame, however fast the scroll events come
