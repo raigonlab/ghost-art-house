@@ -436,37 +436,11 @@ h2 {
     margin: 0;
 }
 
-/* The artist's artworks: a quiet list, image beside its details */
-.my-artworks {
-    display: grid;
-    gap: 2rem;
-    max-width: 48rem;
-    padding: 0;
-    list-style: none;
-}
-
-.my-artwork {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: 1.25rem;
-    align-items: start;
-}
-
-.my-artwork img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
-    background-color: var(--surface-soft);
-}
-
-.my-artwork-title {
-    margin: 0 0 0.25rem;
-    font-size: 1.125rem;
-}
-
-.my-artwork-meta {
-    margin: 0 0 0.5rem;
-    color: var(--muted);
+/* The artist's artworks on the shared Grid: the status reads in the
+   caption, the actions sit under it */
+.my-artwork .status {
+    align-self: flex-start;
+    margin-top: 0.35rem;
 }
 
 /* Status label: a word in a thin outline; colour only reinforces it */
@@ -1358,8 +1332,10 @@ h2 {
     margin: 2.5rem 0 0;
 }
 
-/* The certificate: a second sheet under the card, one column */
-.door.certificate {
+/* The certificate, and the artwork form: one sheet of paper, one
+   column */
+.door.certificate,
+.door.sheet {
     min-height: 0;
     grid-template-columns: 1fr;
     width: min(100%, 44rem);
@@ -1396,14 +1372,21 @@ h2 {
     }
 }
 
-/* Error pages (404 and 500): short and calm, with one way back home */
-.error-page {
-    max-width: 32rem;
+/* Error pages (404 and 500): the door's card, short and calm, with one
+   way back home. A smaller card: there is little to say */
+.door.error-page {
+    width: min(100%, 60rem);
+    min-height: 0;
 }
 
-.error-page h1 {
-    font-size: 1.25rem;
-    font-weight: 400;
+.error-page .door-form h1 {
+    font-size: 1.75rem;
+}
+
+@media (min-width: 768px) {
+    .door.error-page {
+        min-height: 28rem;
+    }
 }
 
 /* Home: the way on to every live auction, after the wall */
@@ -1874,6 +1857,7 @@ h2 {
 
 .section-count,
 .section-more summary,
+.section-button,
 .step-number,
 .sold-data {
     font-family: var(--font-data);
@@ -1887,8 +1871,10 @@ h2 {
     color: var(--wall-muted, var(--muted));
 }
 
-/* The button: a pill with a plus that turns into a cross when open */
-.section-more summary {
+/* The button: a pill with a plus that turns into a cross when open.
+   A plain link that leads on (Submit an artwork) wears the same pill */
+.section-more summary,
+.section-button {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
@@ -1904,7 +1890,13 @@ h2 {
     display: none;
 }
 
-.section-more summary:hover {
+.section-button {
+    color: var(--wall-ink, var(--ink));
+    text-decoration: none;
+}
+
+.section-more summary:hover,
+.section-button:hover {
     border-color: var(--wall-ink, var(--ink));
 }
 
@@ -2265,6 +2257,13 @@ h2 {
 @media (min-width: 768px) {
     .auction-head .section-more summary {
         top: 3.5rem;
+    }
+
+    .auction-head .section-button {
+        position: absolute;
+        top: 3.5rem;
+        right: 0;
+        margin-top: 0;
     }
 }
 

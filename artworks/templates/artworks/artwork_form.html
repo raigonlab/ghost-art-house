@@ -5,7 +5,10 @@
 
 
 {% block content %}
-<section class="artwork-form" aria-labelledby="artwork-heading">
+<!-- One sheet of light paper on the wall, like the certificate: the whole
+     form in one calm column -->
+<section class="door sheet" aria-labelledby="artwork-heading">
+<div class="door-form artwork-form">
     {% if object %}
         <h1 id="artwork-heading">Edit artwork</h1>
         <p>Saved changes are reviewed again before the artwork can go to auction.</p>
@@ -112,11 +115,12 @@
 
         {% if object %}
             <button type="submit" class="btn btn-dark" data-processing-text="Saving…">Save changes</button>
-            <a class="btn btn-link" href="{% url 'artworks:mine' %}">Cancel</a>
+            <a class="receipt-cancel" href="{% url 'artworks:mine' %}">Cancel</a>
         {% else %}
             <button type="submit" class="btn btn-dark" data-processing-text="Uploading…">Submit for review</button>
         {% endif %}
     </form>
+</div>
 </section>
 {% endblock %}
 
