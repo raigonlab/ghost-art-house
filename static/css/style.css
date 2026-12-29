@@ -1418,6 +1418,36 @@ h2 {
     margin: 0;
 }
 
+/* With how-it-works.js: three fine segments take the place of the line,
+   one per step, filled in white as the visitor scrolls through them */
+.story-scroll .story-bar::before {
+    display: none;
+}
+
+.story-progress {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+
+.story-progress li {
+    height: 2px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+.story-progress span {
+    display: block;
+    height: 100%;
+    background-color: #ffffff;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
 .story-actions {
     display: flex;
     flex-wrap: wrap;
