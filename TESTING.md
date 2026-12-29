@@ -449,6 +449,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_no_sales_means_no_recently_sold` | Without sales the section is left out | Recently sold |
 | home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
 | home | `test_sun_through_leaves_lies_on_the_wall` | The wall carries the layer of sun through leaves, and its image exists | Daylight |
+| home | `test_moonlight_through_leaves_has_its_own_image` | The Black wall's moonlight through leaves has its own image | Daylight |
 | home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |
 | home | `test_story_links_the_artist_to_their_portfolio` | The story's caption links the artist too | Artist link |
 | home | `test_site_opens_in_black` | Every page opens in Black, with Bootstrap's dark mode | Theme |
@@ -1075,7 +1076,8 @@ Checked on the development server in headless Chrome screenshots at 1440 px, in 
 | --- | --- | --- |
 | Open http://127.0.0.1:8001/ and look at the menu over the story | White, a little bolder, on dark frosted glass, readable over the photo | Pass on the development server (29 Dec) |
 | Scroll down to the wall, in Black and in White | The menu stays at the top on the dark glass, white text readable over the pale wall | Pass on the development server (29 Dec) |
-| Open http://127.0.0.1:8001/auctions/ and scroll | The menu stays on glass in the theme's colour | Pending |
+| Open an artwork page, for example http://127.0.0.1:8001/artworks/6/, and scroll, in Black and in White | A solid band in the theme's colour with a fine line under it; the page scrolls under a clear edge | Pass on the development server (29 Dec) |
+| Open http://127.0.0.1:8001/auctions/ and scroll | The same solid band in the theme's colour | Pending |
 | Click "How it works" in the story's bar | The facts open below the fixed menu, not hidden under it | Pending |
 | Scroll to Recently sold | The sold works in one row, all the same size, captions under each | Pass on the development server (29 Dec) |
 | The same on a phone | Two per row; the menu opens on its dark ground | Pending |
@@ -1116,7 +1118,8 @@ Checked on the development server in headless Chrome screenshots at 1440 px in W
 | The same in the morning, afternoon and evening | Cool, neutral and amber light; the leaves stronger in the evening | Pass on the development server (29 Dec) |
 | Scroll slowly | The leaves drift a little with the scroll and stop when the scrolling stops | Pending |
 | The same with reduced motion turned on | The leaves stay still; the colour still follows the time of day | Pending |
-| Open the home page in Black | No leaves; the shaft of light tinted by the time of day | Pending |
+| Open the home page in Black and scroll past the story | Faint moonlight through leaves on the dark wall, neutral grey, behind the works | Pass on the development server (29 Dec) |
+| Small grey text over the brightest moonlit patch in Black | Readable, more than 4.5:1 (moonlight at 0.11 and the Black wall's grey lightened to #a8a8a4: 4.8:1) | Pass (computed) |
 | Small grey text over the deepest leaf shade in the evening | Readable, more than 4.5:1 (the White wall's grey darkened to #444442) | Pass (computed) |
 
 ### Black and White themes
