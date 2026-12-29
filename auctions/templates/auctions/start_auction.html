@@ -9,7 +9,7 @@
     {% include 'includes/receipt_picture.html' with work=artwork %}
     <div class="door-form receipt-paper">
         <h1 id="start-auction-heading">Start an auction</h1>
-        <p class="door-other"><em>{{ artwork.title }}</em> · {{ artwork.medium }} · {{ artwork.size_label }} · {{ artwork.year }}</p>
+        <p class="door-other">{{ artwork.title }} · {{ artwork.medium }} · {{ artwork.size_label }} · {{ artwork.year }}</p>
         <p>The auction starts as soon as you confirm. Bids are for the unframed artwork.</p>
 
         <form method="post" novalidate data-processing-form>
