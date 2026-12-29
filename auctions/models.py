@@ -16,6 +16,9 @@ from artworks.models import Artwork
 # Each new bid must beat the current one by at least this much
 BID_INCREMENT = Decimal('1')
 
+# How many works the More by and Similar works rows show
+RELATED_SHOWN = 4
+
 # How each order status reads, for the winner and for the artist. Written
 # out because checkout builds on auctions, never the other way round
 WINNER_PAYMENT_LABELS = {
@@ -89,6 +92,35 @@ class AuctionQuerySet(models.QuerySet):
         """
         return self.annotate(
             price_now=Coalesce(Max('bids__amount'), 'starting_price')
+        )
+
+    def more_by(self, artwork):
+        """
+        Other works on sale by the same artist, ending first first: the
+        "More by" row under an artwork. Four at most, with their price.
+        """
+        return (
+            self.live().with_price_now()
+            .filter(artwork__artist=artwork.artist)
+            .exclude(artwork=artwork)
+            .select_related('artwork__artist')
+            .order_by('ends_at')[:RELATED_SHOWN]
+        )
+
+    def similar_to(self, artwork):
+        """
+        Works on sale by other artists that share the artwork's style or
+        its mood: the "Similar works" row. Four at most, with their price.
+        """
+        return (
+            self.live().with_price_now()
+            .exclude(artwork__artist=artwork.artist)
+            .filter(
+                Q(artwork__style=artwork.style)
+                | Q(artwork__mood=artwork.mood)
+            )
+            .select_related('artwork__artist')
+            .order_by('ends_at')[:RELATED_SHOWN]
         )
 
     def bid_on_by(self, user):

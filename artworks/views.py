@@ -139,4 +139,12 @@ class ArtworkDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         # Through the reverse relation, so this app never imports auctions
         context['auction'] = self.object.auctions.live().first()
+        # For the card about the artist: their public works and sales
+        artist = self.object.artist
+        context['artist_works'] = (
+            Artwork.objects.public().filter(artist=artist).count()
+        )
+        context['artist_sold'] = Artwork.objects.sold().filter(
+            artist=artist
+        ).count()
         return context

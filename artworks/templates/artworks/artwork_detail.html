@@ -24,49 +24,69 @@
 
     <div class="artwork-info">
         <h1>{{ artwork.title }}</h1>
-        <p class="artwork-artist">by <a href="{% url 'accounts:artist' artwork.artist.pk %}">{{ artwork.artist.display_name }}</a></p>
 
-        <!-- The auction: price, bids and time left, always visible -->
-        <section class="auction-panel" aria-label="Auction">
+        <!-- The artist's name opens a short card about them, like the
+             details further down: who they are, what they show here, and
+             a way to all their works -->
+        <details class="artist-card">
+            <summary>by <span class="artist-card-name">{{ artwork.artist.display_name }}</span> <span class="artist-card-i" aria-hidden="true">i</span><span class="visually-hidden">, about the artist</span></summary>
+            <div class="artist-card-body">
+                {% if artwork.artist.bio %}<p>{{ artwork.artist.bio }}</p>{% endif %}
+                <dl class="artist-card-facts">
+                    <div><dt>On Ghost Art House</dt><dd>{{ artist_works }} work{{ artist_works|pluralize }} · {{ artist_sold }} sold</dd></div>
+                    <div><dt>Curation</dt><dd>Every work is approved by our team of curators</dd></div>
+                </dl>
+                <a class="artist-card-link" href="{% url 'accounts:artist' artwork.artist.pk %}">See all works by {{ artwork.artist.display_name }}</a>
+            </div>
+        </details>
+
+        <!-- The buy block: everything needed to bid, in one place. The
+             price and time left lead, then one large button -->
+        <section class="buy-block" aria-label="Auction">
             {% if auction %}
-                <p class="auction-panel-price">
-                    <span class="auction-panel-label">{% if auction.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
-                    €{{ auction.current_price|floatformat:"-2g" }}
-                </p>
-                <p>{% if auction.bid_count %}{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}{% else %}No bids yet{% endif %}</p>
-                <!-- datetime holds the exact end time from the server -->
-                <p><time datetime="{{ auction.ends_at|date:'Y-m-d\TH:i:sO' }}">{{ auction.ends_at|time_left }}</time></p>
+                <div class="buy-block-top">
+                    <p class="auction-panel-price">
+                        <span class="auction-panel-label">{% if auction.bid_count %}Current bid{% else %}Starting price{% endif %}</span>
+                        €{{ auction.current_price|floatformat:"-2g" }}
+                    </p>
+                    <p class="buy-block-time">
+                        <span class="auction-panel-label">Ends</span>
+                        <!-- datetime holds the exact end time from the server -->
+                        <time datetime="{{ auction.ends_at|date:'Y-m-d\TH:i:sO' }}">{{ auction.ends_at|time_left }}</time>
+                    </p>
+                </div>
+                <p class="buy-block-bids">{% if auction.bid_count %}{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}{% else %}No bids yet{% endif %}</p>
                 {% if not user.is_authenticated %}
-                    <p><a class="btn btn-dark" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to bid</a></p>
+                    <a class="btn btn-dark buy-block-button" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to bid</a>
                 {% elif user.pk == artwork.artist.user_id %}
-                    <p>This is your auction.</p>
+                    <p class="buy-block-note">This is your auction.</p>
                 {% else %}
                     <!-- Step one of two: the next page asks to confirm the bid -->
                     <form class="bid-form" method="post" action="{% url 'auctions:bid' auction.pk %}">
                         {% csrf_token %}
-                        <label class="form-label" for="bid-amount">Your bid (€)</label>
-                        <input class="form-control" id="bid-amount" name="amount" type="number" inputmode="decimal" step="0.01" min="{{ auction.minimum_bid|floatformat:'-2' }}" value="{{ auction.minimum_bid|floatformat:'-2' }}" aria-describedby="bid-amount-help" required>
-                        <div class="form-text" id="bid-amount-help">Next minimum bid €{{ auction.minimum_bid|floatformat:"-2g" }}</div>
-                        <button type="submit" class="btn btn-dark">Place bid</button>
+                        <label class="auction-panel-label" for="bid-amount">Your bid</label>
+                        <div class="bid-field">
+                            <span aria-hidden="true">€</span>
+                            <input class="form-control" id="bid-amount" name="amount" type="number" inputmode="decimal" step="0.01" min="{{ auction.minimum_bid|floatformat:'-2' }}" value="{{ auction.minimum_bid|floatformat:'-2' }}" aria-describedby="bid-amount-help" required>
+                        </div>
+                        <div class="form-text" id="bid-amount-help">Next minimum bid €{{ auction.minimum_bid|floatformat:"-2g" }} · You confirm it before it counts</div>
+                        <button type="submit" class="btn btn-dark buy-block-button">Place a bid</button>
                     </form>
                 {% endif %}
             {% elif artwork.sold_price %}
-                <!-- The same news as the ghost on the home page -->
                 <p class="auction-panel-price">Sold for €{{ artwork.sold_price|floatformat:"-2g" }}</p>
             {% else %}
-                <p>Not at auction right now.</p>
+                <p class="buy-block-note">Not at auction right now.</p>
             {% endif %}
         </section>
 
-        <!-- What a buyer needs to decide is always visible -->
-        <ul class="artwork-facts">
-            <li>{{ artwork.size_label }}</li>
-            <li>{% if artwork.signed %}Signed{% else %}Unsigned{% endif %}</li>
-            <li>
-                {% if artwork.shipping_price %}Shipping €{{ artwork.shipping_price|floatformat:"-2g" }}{% else %}Free shipping{% endif %}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}
-            </li>
-            <li>No buyer's fee</li>
-        </ul>
+        <!-- What a buyer needs to decide, always visible, as labelled pairs -->
+        <dl class="artwork-facts">
+            <div><dt>Size</dt><dd>{{ artwork.size_label }}</dd></div>
+            <div><dt>Signature</dt><dd>{% if artwork.signed %}Signed{% else %}Unsigned{% endif %}</dd></div>
+            <div><dt>Shipping</dt><dd>{% if artwork.shipping_price %}€{{ artwork.shipping_price|floatformat:"-2g" }}{% if artwork.ships_from %} from {{ artwork.ships_from }}{% endif %}{% else %}Free{% if artwork.ships_from %}, from {{ artwork.ships_from }}{% endif %}{% endif %}</dd></div>
+            <div><dt>Fees</dt><dd>No buyer's fee</dd></div>
+        </dl>
 
         <!-- Everything else opens on request, with native details elements -->
         <details class="artwork-more">
@@ -86,6 +106,30 @@
         </details>
     </div>
 </article>
+
+<!-- Under the work: more by the same artist, then works by others that
+     share its style or mood. Only works on sale; each row only if it
+     has works -->
+{% more_by artwork as more %}
+{% if more %}
+    <section class="related" aria-labelledby="more-heading">
+        <div class="related-head">
+            <h2 id="more-heading">More by {{ artwork.artist.display_name }}</h2>
+            <a class="related-link" href="{% url 'accounts:artist' artwork.artist.pk %}">See all</a>
+        </div>
+        {% include 'auctions/includes/work_cards.html' with auctions=more %}
+    </section>
+{% endif %}
+{% similar_to artwork as similar %}
+{% if similar %}
+    <section class="related" aria-labelledby="similar-heading">
+        <div class="related-head">
+            <h2 id="similar-heading">Similar works</h2>
+            <p class="related-link">{{ artwork.get_style_display }} · {{ artwork.get_mood_display }}</p>
+        </div>
+        {% include 'auctions/includes/work_cards.html' with auctions=similar %}
+    </section>
+{% endif %}
 
 <!-- Larger view of the artwork. Modal markup adapted from Bootstrap 5.3:
      https://getbootstrap.com/docs/5.3/components/modal/ -->

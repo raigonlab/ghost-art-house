@@ -1,9 +1,25 @@
-"""Template filters for the auctions app: how auction times read."""
+"""Template filters and tags for the auctions app: how auction times
+read, and the rows of related works under an artwork."""
 
 from django import template
 from django.utils import dateformat, timezone
 
+from ..models import Auction
+
 register = template.Library()
+
+
+@register.simple_tag
+def more_by(artwork):
+    """The artist's other works on sale, for the row under an artwork.
+    A tag, so the artworks app never has to import auctions."""
+    return Auction.objects.more_by(artwork)
+
+
+@register.simple_tag
+def similar_to(artwork):
+    """Works on sale by other artists with the same style or mood."""
+    return Auction.objects.similar_to(artwork)
 
 
 def plural(count, word):

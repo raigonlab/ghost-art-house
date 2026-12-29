@@ -515,6 +515,14 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_the_photo_is_decorative` | The photo has empty alt text, since the sentence says it in words | The door |
 | accounts | `test_the_other_door_is_offered_before_the_form` | "New here?" and "Already have an account?" come before the form | The door |
 | auctions | `test_end_time_is_a_valid_html_date_time` | The end time's `datetime` has no microseconds, so HTML accepts it | Valid HTML |
+| auctions | `test_price_time_and_bid_stand_in_one_block` | Price, time left, the bid field, "Place a bid" and "You confirm it before it counts" stand in one block | Artwork page |
+| auctions | `test_the_name_opens_a_card_about_the_artist` | "by Rai" opens a card with the artist's words, the curators' approval and a link to all their works | Artwork page |
+| auctions | `test_the_card_counts_public_works_and_sales` | The card counts public works only ("2 works · 0 sold"), not pending ones | Artwork page |
+| auctions | `test_more_by_the_artist_lists_their_other_works_on_sale` | More by Rai lists their other works on sale, not those without an auction | Artwork page |
+| auctions | `test_similar_works_share_a_style_or_a_mood` | Similar works share the style or the mood; a work sharing neither is left out | Artwork page |
+| auctions | `test_similar_works_leave_out_the_same_artist` | Similar works come from other artists only | Artwork page |
+| auctions | `test_four_at_most_in_each_section` | Each row shows four at most | Artwork page |
+| auctions | `test_no_sections_without_matches` | With no match, neither row is shown | Artwork page |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -1071,6 +1079,19 @@ Checked on the development server in headless Chrome screenshots at 1440 px, in 
 | Click "How it works" in the story's bar | The facts open below the fixed menu, not hidden under it | Pending |
 | Scroll to Recently sold | The sold works in one row, all the same size, captions under each | Pass on the development server (29 Dec) |
 | The same on a phone | Two per row; the menu opens on its dark ground | Pending |
+
+### The artwork page: buy block, artist card and related works
+
+Checked on the development server as `collector-b` (site), on Cairn's page, in a headless Chrome screenshot at 1440 px.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `collector-b` (site), open Cairn's page from http://127.0.0.1:8001/auctions/ | One block: "Starting price €180", "Ends 14 hours left · ends 05:25", "No bids yet", the bid field with €, "You confirm it before it counts" and a large Place a bid button | Pass on the development server (29 Dec) |
+| Look under the block | Size, Signature, Shipping and Fees as four labelled pairs | Pass on the development server (29 Dec) |
+| Click "Rai (i)" | A card opens: the artist's words, "11 works · 1 sold", "Every work is approved by our team of curators", "See all works by Rai" | Pending |
+| Scroll under the work | More by Rai (Ring, Eclipse, Folded, Arch) and Similar works (Tide, Blue Portrait, Yellow Burst), each with price and time left | Pass on the development server (29 Dec) |
+| Tab through the page with the keyboard | The card opens with Enter; each related work is one stop, on its title | Pending |
+| The same on a phone | The block takes the full width; the rows show two per line | Pending |
 
 ### The door: Log in and Create an account
 

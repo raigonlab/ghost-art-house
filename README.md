@@ -52,6 +52,9 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Clear where it matters:** price and time left are always visible, and bidding and payment pages are plain and predictable.
 - **The full cost before bidding:** the artwork page shows the size, whether it is signed, the shipping price and where it ships from, and states that there is no buyer's fee.
 - **No false urgency:** time left reads as calm text ("4 days left · ends Mon 14 Dec, 20:01"), with no ticking countdown.
+- **One block to bid:** on the artwork page, the price, the time left and the bid stand together on a quiet surface, with one large "Place a bid" button and the reassurance "You confirm it before it counts". The facts a buyer decides on (size, signature, shipping, fees) follow as labelled pairs.
+- **About the artist:** "by Rai (i)" opens a short card: the artist's words, how many works they show here and how many have sold (real counts), that every work is approved by the house's team of curators, and a link to all their works.
+- **More by the artist and Similar works:** under the artwork, up to four more works on sale by the same artist, then up to four by other artists that share its style or mood, from the tags each work carries.
 - **Information in layers:** what is needed to decide is always visible; the full description and the technical, shipping and framing details open on request, with native `details` elements that work by keyboard and without JavaScript.
 
 ### Inspiration
@@ -98,6 +101,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Live Art ([#46](https://github.com/raigonlab/ghost-art-house/issues/46)):** collectors watch an artist paint a work live and bid on it while it takes shape; the auction closes when the artist finishes. It would need live video, a server that stays on and real-time bids, so it waits until after this project.
 - **Verified artists:** a mark beside an artist's name once the house has checked who they are. The house curates each work but does not yet check identities, so showing the mark now would be a false claim.
 - **An artist's track record:** a count such as "50 works sold" beside the name. It waits until there are real sales to show, so it never reads as empty or invented.
+- **The curator team ([#47](https://github.com/raigonlab/ghost-art-house/issues/47)):** curators with a name and a portrait, each approval signed by its curator, and a short "Our curators" page. Today one administrator approves every work.
 - **Sign in with Google or Apple:** quicker sign-in. It needs a new package, keys from each provider and its own tests, so the house's own accounts come first.
 
 ## User Stories

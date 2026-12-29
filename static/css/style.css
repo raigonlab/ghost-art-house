@@ -538,24 +538,192 @@ h2 {
 }
 
 .artwork-info h1 {
-    margin: 0;
-    font-size: 1.75rem;
+    margin: 0 0 0.35rem;
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
 }
 
-.artwork-artist {
-    margin: 0.25rem 0 1.5rem;
+/* The artist's card: "by Rai (i)" opens it, like the details below */
+.artist-card summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.artist-card summary::-webkit-details-marker {
+    display: none;
+}
+
+.artist-card-name {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.artist-card-i {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--ink);
+    font-family: var(--font-data);
+    font-size: 0.7rem;
+}
+
+.artist-card[open] .artist-card-i {
+    background-color: var(--ink);
+    color: var(--background);
+}
+
+.artist-card-body {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    background-color: var(--surface-soft);
+}
+
+.artist-card-body > p {
+    margin: 0 0 1rem;
+}
+
+.artist-card-facts {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+}
+
+.artist-card-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.artist-card-facts dd {
+    margin: 0;
+    text-align: right;
+}
+
+/* Labels in the data voice: the artist's card, the facts, the bid */
+.artist-card-facts dt,
+.artwork-facts dt,
+.artist-card-link,
+.related-link {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.artist-card-facts dt,
+.artwork-facts dt {
     color: var(--muted);
 }
 
-.artwork-facts {
-    margin: 0 0 1.5rem;
-    padding: 0;
-    list-style: none;
+.artist-card-link,
+.related-link {
+    color: var(--ink);
 }
 
-.artwork-facts li {
-    padding: 0.5rem 0;
+/* The buy block: price and time left at the top, then the bid and one
+   large button. A quiet surface sets it apart from the rest */
+.buy-block {
+    margin: 2rem 0 1.5rem;
+    padding: 1.75rem;
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface-soft);
+}
+
+.buy-block p {
+    margin: 0;
+}
+
+.buy-block-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.buy-block .auction-panel-price {
+    font-size: 2.75rem;
+    line-height: 1;
+}
+
+.buy-block .auction-panel-label {
+    margin-bottom: 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.buy-block-time {
+    text-align: right;
+}
+
+.buy-block .buy-block-bids {
+    margin-top: 0.5rem;
+    padding-bottom: 1.25rem;
     border-bottom: 1px solid var(--line);
+    color: var(--muted);
+}
+
+.buy-block .buy-block-note {
+    margin-top: 1.25rem;
+}
+
+.bid-field {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line-strong);
+    background-color: var(--background);
+}
+
+.bid-field span {
+    padding: 0 0 0 0.9rem;
+    color: var(--muted);
+    font-family: var(--font-data);
+}
+
+.bid-field .form-control {
+    border: 0;
+    background: transparent;
+    font-family: var(--font-data);
+    font-size: 1.25rem;
+}
+
+.buy-block-button {
+    display: block;
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 1rem;
+    font-size: 0.85rem;
+}
+
+/* The facts a buyer decides on, in a grid of labelled pairs */
+.artwork-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 0 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.artwork-facts div {
+    padding: 0.9rem 1rem 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.artwork-facts dd {
+    margin: 0.2rem 0 0;
 }
 
 .artwork-more {
@@ -893,18 +1061,7 @@ h2 {
     text-decoration: underline;
 }
 
-/* The auction on the artwork page: price first, then bids and time left */
-.auction-panel {
-    margin: 1.5rem 0;
-    padding: 1rem 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-}
-
-.auction-panel p {
-    margin-bottom: 0.5rem;
-}
-
+/* The price on the artwork page, in the data voice */
 .auction-panel-price {
     font-size: 1.5rem;
 }
@@ -914,14 +1071,74 @@ h2 {
     color: var(--muted);
 }
 
-/* Bidding: a short form under the price, and a plain confirmation page */
+/* Bidding: the form in the buy block, and a plain confirmation page */
 .bid-form {
-    max-width: 16rem;
-    margin-top: 1rem;
+    margin-top: 1.25rem;
 }
 
-.bid-form .btn {
-    margin-top: 0.75rem;
+.bid-form .auction-panel-label {
+    margin-bottom: 0.5rem;
+}
+
+/* More by the artist and Similar works: rows of equal places under the
+   work, two on a phone and four from tablets up */
+.related {
+    margin-top: 5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.related-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+}
+
+.related h2 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.related-head p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.work-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 768px) {
+    .work-cards {
+        grid-template-columns: repeat(4, minmax(0, 14rem));
+        gap: 2.5rem;
+    }
+}
+
+.work-cards p {
+    margin: 0;
+}
+
+.work-cards a {
+    color: inherit;
+}
+
+.work-card-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0.9rem;
+    object-fit: cover;
 }
 
 .confirm-bid {

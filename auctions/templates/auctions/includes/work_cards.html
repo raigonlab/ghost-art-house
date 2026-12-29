@@ -1,0 +1,14 @@
+{% load auction_tags %}
+<!-- A row of works on sale, each in the same place and size: the
+     picture, then the title, the artist, the price and the time left.
+     The picture repeats the title's link, so it is hidden from the
+     keyboard and screen readers -->
+<ul class="work-cards">
+    {% for auction in auctions %}
+        <li>
+            <a class="work-card-picture" href="{% url 'artworks:detail' auction.artwork.pk %}" tabindex="-1" aria-hidden="true"><img src="{{ auction.artwork.image.url }}" alt="" loading="lazy"></a>
+            <p><a href="{% url 'artworks:detail' auction.artwork.pk %}"><em>{{ auction.artwork.title }}</em></a> by {{ auction.artwork.artist.display_name }}</p>
+            <p class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
+        </li>
+    {% endfor %}
+</ul>
