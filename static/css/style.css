@@ -246,11 +246,8 @@ code {
 /* On the wall a message is a quiet note, not a coloured block: a fine
    line, the wall's own ink, and room around it. The words carry the
    meaning, so nothing depends on colour */
-.page-wall .messages {
-    margin-top: 1rem;
-}
-
 .page-wall .alert {
+    margin-top: 1rem;
     border: 1px solid var(--wall-line-strong);
     background-color: transparent;
     color: var(--wall-ink);
