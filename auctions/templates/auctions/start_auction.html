@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load artwork_tags %}
 
 {% block title %}Start an auction | Ghost Art House{% endblock %}
 
@@ -8,7 +9,7 @@
 
     <!-- The artwork being auctioned, so the artist confirms the right one -->
     <div class="my-artwork">
-        <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+        <img src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}">
         <div>
             <h2 class="my-artwork-title">{{ artwork.title }}</h2>
             <p class="my-artwork-meta">{{ artwork.medium }} · {{ artwork.size_label }} · {{ artwork.year }}</p>

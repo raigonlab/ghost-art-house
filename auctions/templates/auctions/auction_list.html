@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load auction_tags %}
+{% load auction_tags artwork_tags %}
 
 {% block title %}Auctions | Ghost Art House{% endblock %}
 
@@ -35,7 +35,7 @@
             {% for auction in auctions %}
                 <li class="auction-card">
                     <a href="{% url 'artworks:detail' auction.artwork.pk %}">
-                        <img src="{{ auction.artwork.image.url }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                        <img src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
                         <!-- Title, price and time left: always visible, never only on hover -->
                         <span class="auction-caption">
                             <!-- Two lines: the work in the text voice, the data in the mono voice -->

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load auction_tags %}
+{% load auction_tags artwork_tags %}
 
 {% block title %}{{ artwork.title }} by {{ artwork.artist.display_name }} | Ghost Art House{% endblock %}
 
@@ -13,12 +13,12 @@
     <!-- The image itself is the button that opens the larger view -->
     <div class="artwork-image">
         <button type="button" class="artwork-enlarge" data-bs-toggle="modal" data-bs-target="#artwork-enlarged">
-            <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+            <img src="{{ artwork.image|picture:1600 }}" alt="{{ artwork.alt_text }}">
             <span class="artwork-enlarge-label">Enlarge</span>
         </button>
         {% if artwork.room_image %}
             <!-- The same artwork on a wall, to show its scale -->
-            <img class="artwork-room" src="{{ artwork.room_image.url }}" alt="{{ artwork.alt_text }} Shown in a room." loading="lazy">
+            <img class="artwork-room" src="{{ artwork.room_image|picture:1600 }}" alt="{{ artwork.alt_text }} Shown in a room." loading="lazy">
         {% endif %}
     </div>
 
@@ -141,7 +141,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <img src="{{ artwork.image.url }}" alt="{{ artwork.alt_text }}">
+                <img src="{{ artwork.image|picture:2400 }}" alt="{{ artwork.alt_text }}">
             </div>
         </div>
     </div>
