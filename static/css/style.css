@@ -1460,6 +1460,26 @@ h2 {
     margin: 0;
 }
 
+/* The ending's sunlight: a soft slanted band, added to the photo's own
+   light (screen), never moving on its own */
+.story-sweep {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(105deg,
+        rgba(255, 244, 226, 0) 30%,
+        rgba(255, 244, 226, 0.22) 45%,
+        rgba(255, 244, 226, 0.32) 50%,
+        rgba(255, 244, 226, 0.22) 55%,
+        rgba(255, 244, 226, 0) 70%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+    /* Faded out where the words sit, so they keep their contrast */
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, transparent 35%, #000000 65%);
+    mask-image: linear-gradient(to top, transparent 0%, transparent 35%, #000000 65%);
+}
+
 /* With how-it-works.js: three fine segments take the place of the line,
    one per step, filled in white as the visitor scrolls through them */
 .story-scroll .story-bar::before {
