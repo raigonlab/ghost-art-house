@@ -1139,6 +1139,7 @@ Checked on the development server in headless Chrome screenshots at 1440 px in W
 | The same with reduced motion turned on | The leaves stay still; the colour still follows the time of day | Pending |
 | Open the home page in Black and scroll past the story | Faint moonlight through leaves on the dark wall, neutral grey, behind the works | Pass on the development server (29 Dec) |
 | Small grey text over the brightest moonlit patch in Black | Readable, more than 4.5:1 (moonlight at 0.11 and the Black wall's grey lightened to #a8a8a4: 4.8:1) | Pass (computed) |
+| The same after the moonlight was raised on 29 December | More than 4.5:1 (moonlight at 0.16 and the grey lightened to #b0b0ac: 4.9:1, measured on the brightest patch by day, morning and evening) | Pass (headless Chrome, 1440 px) |
 | Small grey text over the deepest leaf shade in the evening | Readable, more than 4.5:1 (the White wall's grey darkened to #444442) | Pass (computed) |
 
 ### Black and White themes
