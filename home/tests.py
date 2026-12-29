@@ -526,6 +526,11 @@ class GalleryWallTests(TestCase):
         )
         self.assertContains(response, '2 works open for bids')
 
+    def test_sold_titles_are_never_in_italics(self):
+        # One rule for every caption: titles in the plain content voice
+        make_paid_order(make_buyer())
+        self.assertNotContains(self.client.get('/'), '<em>')
+
     def test_one_work_on_auction_reads_in_the_singular(self):
         self.on_sale('Ring')
         self.assertContains(self.client.get('/'), '1 work open for bids')

@@ -7,7 +7,7 @@
     {% for auction in auctions %}
         <li>
             <a class="work-card-picture" href="{% url 'artworks:detail' auction.artwork.pk %}" tabindex="-1" aria-hidden="true"><img src="{{ auction.artwork.image|picture:800 }}" alt="" loading="lazy"></a>
-            <p><a href="{% url 'artworks:detail' auction.artwork.pk %}"><em>{{ auction.artwork.title }}</em></a> by {{ auction.artwork.artist.display_name }}</p>
+            <p><a href="{% url 'artworks:detail' auction.artwork.pk %}">{{ auction.artwork.title }}</a> by {{ auction.artwork.artist.display_name }}</p>
             <p class="drift-data">€{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
         </li>
     {% endfor %}

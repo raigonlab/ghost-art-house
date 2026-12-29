@@ -9,7 +9,7 @@
     {% include 'includes/receipt_picture.html' with work=artwork %}
     <div class="door-form receipt-paper confirm-bid">
         <h1 id="confirm-bid-heading">Confirm your bid</h1>
-        <p class="door-other">on <em>{{ artwork.title }}</em> by {{ artwork.artist.display_name }}</p>
+        <p class="door-other">on {{ artwork.title }} by {{ artwork.artist.display_name }}</p>
 
         <p class="confirm-bid-amount">€{{ amount|floatformat:"-2g" }}</p>
         <p>
