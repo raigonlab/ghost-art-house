@@ -10,7 +10,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models import ProtectedError
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -967,3 +967,34 @@ class ApprovalNoticeTests(TestCase):
         self.assertNotContains(self.client.get('/'), 'was approved.')
         self.client.force_login(make_artist('other'))
         self.assertNotContains(self.client.get('/'), 'was approved.')
+
+
+class PictureFilterTests(SimpleTestCase):
+    """
+    The picture filter asks Cloudinary for a copy sized for its place,
+    laid on white, in the lightest format; other storage is left as is.
+    """
+
+    class FakeImage:
+        def __init__(self, url):
+            self.url = url
+
+    def test_cloudinary_image_is_sized_and_laid_on_white(self):
+        from artworks.templatetags.artwork_tags import picture
+        image = self.FakeImage(
+            'https://res.cloudinary.com/demo/image/upload/v1/media/work'
+        )
+        self.assertEqual(
+            picture(image, 800),
+            'https://res.cloudinary.com/demo/image/upload/'
+            'c_limit,w_800,b_white,f_auto,q_auto/v1/media/work',
+        )
+
+    def test_other_storage_keeps_its_url(self):
+        from artworks.templatetags.artwork_tags import picture
+        image = self.FakeImage('/media/artworks/work.jpg')
+        self.assertEqual(picture(image, 800), '/media/artworks/work.jpg')
+
+    def test_no_image_gives_an_empty_url(self):
+        from artworks.templatetags.artwork_tags import picture
+        self.assertEqual(picture(None, 800), '')
