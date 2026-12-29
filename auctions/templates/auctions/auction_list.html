@@ -59,7 +59,7 @@
                 <li class="auction-card">
                     <a href="{% url 'artworks:detail' auction.artwork.pk %}">
                         <span class="auction-picture">
-                            <img src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                            <img{% if auction.artwork.is_mono %} class="work-mono"{% endif %} src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
                         </span>
                         <!-- Title, price and time left: always visible, never only on hover -->
                         <span class="auction-caption">

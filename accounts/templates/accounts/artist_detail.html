@@ -25,7 +25,7 @@
                 {% for artwork in artworks %}
                     <li>
                         <a href="{% url 'artworks:detail' artwork.pk %}">
-                            <img src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}" loading="lazy">
+                            <img{% if artwork.is_mono %} class="work-mono"{% endif %} src="{{ artwork.image|picture:800 }}" alt="{{ artwork.alt_text }}" loading="lazy">
                             <span class="artist-artwork-title">{{ artwork.title }}</span>
                         </a>
                     </li>
