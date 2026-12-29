@@ -83,6 +83,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_deactivated_artist_is_not_found` | A deactivated artist's page is not found | #11 |
 | accounts | `test_portrait_is_shown_with_a_description` | The portrait is shown with "Portrait of …" as its description | #11 |
 | accounts | `test_page_without_portrait_shows_no_image` | No portrait means no empty image | #11 |
+| artworks | `test_page_hangs_in_the_soft_room` | The artwork page has the soft room behind it | Artwork page |
 | accounts | `test_page_hangs_in_the_soft_room` | The artist page has the soft room behind it | Artist page |
 | accounts | `test_works_hang_in_the_shared_grid` | The works sit in the shared Grid and frame, under a count | Artist page |
 | accounts | `test_each_work_says_where_its_sale_stands` | A caption gives the price and time left, or "Not at auction" | Artist page |
@@ -1193,6 +1194,9 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Open http://127.0.0.1:8001/accounts/artist/4/ | Name over "11 works on show", the bio, then the works in the shared Grid with prices, "Sold" or "Not at auction" | Pass (headless Chrome, 1440 px) |
 | As `rai` (site), add a portrait at http://127.0.0.1:8001/accounts/artist/edit/, then open the artist page | The portrait in a framed circle beside the name | Pending |
 | W3C Nu on the artist, artwork and auctions pages | No errors | Pass |
+| Open http://127.0.0.1:8001/artworks/7/ in White and Black | The soft room behind the page; the work in the thin frame; the bid block clear, set apart by its outline | Pass (headless Chrome, 1600 px) |
+| Open the home, artwork and login pages | The logo 32 px from the window's left edge on all three | Pass (measured in headless Chrome) |
+| Scroll 1500 px on the artwork, auctions and login pages | The menu stays at the top | Pass (measured in headless Chrome) |
 
 ### The auctions page in the soft room
 

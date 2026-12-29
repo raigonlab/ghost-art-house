@@ -1,9 +1,13 @@
 {% extends 'base.html' %}
-{% load auction_tags artwork_tags %}
+{% load static auction_tags artwork_tags %}
 
 {% block title %}{{ artwork.title }} by {{ artwork.artist.display_name }} | Ghost Art House{% endblock %}
 
+{# The same room as the lists of works, its light kept low #}
+{% block body_class %} class="page-wall page-soft page-artwork"{% endblock %}
+
 {% block content %}
+{% include 'includes/room.html' %}
 <article class="artwork-page">
     {% if artwork.status != 'approved' %}
         <!-- Only the artist reaches this page before approval -->
@@ -156,4 +160,8 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/wall-light.js' %}"></script>
 {% endblock %}
