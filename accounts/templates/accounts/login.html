@@ -1,18 +1,20 @@
-{% extends 'base.html' %}
+{% extends 'accounts/door.html' %}
+{% load static %}
 
 {% block title %}Log in | Ghost Art House{% endblock %}
 
-{% block content %}
-<section class="account-form" aria-labelledby="login-heading">
-    <h1 id="login-heading">Log in</h1>
+{% block door_photo %}{% static 'images/story-studio.jpg' %}{% endblock %}
+{% block door_line %}Every work here was made by hand.{% endblock %}
+{% block door_sub %}Log in to bid, to sell your work, and to follow your auctions.{% endblock %}
 
-    <form method="post" action="{% url 'accounts:login' %}" novalidate>
-        {% csrf_token %}
-        {% include 'accounts/includes/form_fields.html' %}
-        <input type="hidden" name="next" value="{{ next }}">
-        <button type="submit" class="btn btn-dark">Log in</button>
-    </form>
+{% block door_heading %}Log in{% endblock %}
+{% block door_other %}New here? <a href="{% url 'accounts:register' %}">Create an account</a>{% endblock %}
 
-    <p class="mt-4">New here? <a href="{% url 'accounts:register' %}">Create an account</a></p>
-</section>
+{% block door_form %}
+<form method="post" action="{% url 'accounts:login' %}" novalidate>
+    {% csrf_token %}
+    {% include 'accounts/includes/form_fields.html' %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-dark">Log in</button>
+</form>
 {% endblock %}

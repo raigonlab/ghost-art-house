@@ -206,6 +206,146 @@ h2 {
     max-width: 24rem;
 }
 
+/* The door: Log in and Create an account on one card over the wall. A
+   photo from the story, framed in the card, beside the form on light
+   paper, in both themes, like the upload folder */
+.door {
+    display: grid;
+    width: min(100%, 76rem);
+    margin: 2rem auto 5rem;
+    background-color: #f3f1ec;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.door-picture {
+    position: relative;
+    min-height: 15rem;
+    margin: 0.6rem 0.6rem 0;
+    overflow: hidden;
+}
+
+.door-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* In White the card rests on a pale page: a lighter shadow */
+[data-theme="white"] .door {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+}
+
+/* A shade from below, so the light words stay readable on any photo */
+.door-picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.1) 60%);
+}
+
+.door-words {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    z-index: 1;
+    color: #f3f1ec;
+}
+
+.door-line {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.door-sub {
+    max-width: 24rem;
+    margin: 0;
+    color: #d8d6d0;
+}
+
+/* The form side takes the light theme's colours, whatever the theme,
+   so fields, links and the button read on the paper (ink 17:1) */
+.door-form {
+    --background: #f3f1ec;
+    --ink: #111111;
+    --muted: #555555;
+    --danger: #a4161a;
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #111111;
+    --bs-border-color: #bdbab2;
+    --bs-link-color-rgb: 17, 17, 17;
+    --bs-link-hover-color-rgb: 17, 17, 17;
+    --bs-secondary-color: #555555;
+    padding: 2.5rem 1.5rem;
+    color: var(--ink);
+}
+
+.door-form h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2.25rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.door-other {
+    margin: 0 0 2rem;
+    color: var(--muted);
+}
+
+.door-form .form-label {
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.door-form .form-control {
+    padding: 0.75rem 0.85rem;
+}
+
+/* One clear action: the dark button across the form */
+.door-form .btn-dark {
+    --bs-btn-color: #f3f1ec;
+    --bs-btn-bg: #111111;
+    --bs-btn-border-color: #111111;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #000000;
+    --bs-btn-hover-border-color: #000000;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.85rem;
+}
+
+/* From tablets up, photo and form side by side, the card tall */
+@media (min-width: 768px) {
+    .door {
+        grid-template-columns: 1.1fr 1fr;
+        min-height: 42rem;
+    }
+
+    .door-picture {
+        margin: 0.75rem 0 0.75rem 0.75rem;
+    }
+
+    .door-words {
+        right: 2.5rem;
+        bottom: 2.5rem;
+        left: 2.5rem;
+    }
+
+    .door-form {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 4rem;
+    }
+}
+
 /* Artwork form: wider, for longer descriptions */
 .artwork-form {
     max-width: 36rem;
