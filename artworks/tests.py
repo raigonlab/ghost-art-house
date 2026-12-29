@@ -746,6 +746,15 @@ class ArtworkPageTests(TestCase):
         self.artwork.save()
         self.assertContains(self.client.get(self.url), 'Unsigned')
 
+    def test_page_hangs_in_the_soft_room(self):
+        # The same room as the lists of works, its light kept low
+        response = self.client.get(self.url)
+        self.assertContains(
+            response, 'class="page-wall page-soft page-artwork"'
+        )
+        self.assertContains(response, 'class="wall-leaves"')
+        self.assertContains(response, 'js/wall-light.js')
+
     def test_details_open_on_request(self):
         response = self.client.get(self.url)
         self.assertContains(
