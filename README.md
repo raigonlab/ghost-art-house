@@ -94,6 +94,9 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 
 - **A choice of plans for artists:** a fixed yearly fee as an alternative to the 5% commission. It needs the artist to be charged, a subscription with renewals, so the one simple rule comes first.
 - **Live Art ([#46](https://github.com/raigonlab/ghost-art-house/issues/46)):** collectors watch an artist paint a work live and bid on it while it takes shape; the auction closes when the artist finishes. It would need live video, a server that stays on and real-time bids, so it waits until after this project.
+- **Verified artists:** a mark beside an artist's name once the house has checked who they are. The house curates each work but does not yet check identities, so showing the mark now would be a false claim.
+- **An artist's track record:** a count such as "50 works sold" beside the name. It waits until there are real sales to show, so it never reads as empty or invented.
+- **Sign in with Google or Apple:** quicker sign-in. It needs a new package, keys from each provider and its own tests, so the house's own accounts come first.
 
 ## User Stories
 
