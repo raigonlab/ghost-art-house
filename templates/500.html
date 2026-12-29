@@ -7,13 +7,24 @@
     <title>Server error | Ghost Art House</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
+<body class="page-wall">
     <!-- Django renders this page without a request when the server fails,
-         so it stands alone: no menu, user or messages, only a way home -->
-    <main id="main-content" class="error-page">
-        <h1>Something went wrong on our side.</h1>
-        <p>Please try again in a moment. If you were bidding or paying, check your account page before trying again.</p>
-        <p><a href="/">Back to the home page</a></p>
+         so it stands alone: no menu, user or messages, only the door's
+         card and a way home -->
+    <main id="main-content">
+        <section class="door error-page" aria-labelledby="error-heading">
+            <div class="door-picture">
+                <img class="door-photo" src="{% static 'images/story-room.jpg' %}" alt="">
+                <div class="door-words">
+                    <p class="door-line">A short pause.</p>
+                </div>
+            </div>
+            <div class="door-form">
+                <h1 id="error-heading">Something went wrong on our side.</h1>
+                <p class="door-other">Please try again in a moment. If you were bidding or paying, check your account page before trying again.</p>
+                <p><a href="/">Back to the home page</a></p>
+            </div>
+        </section>
     </main>
 </body>
 </html>

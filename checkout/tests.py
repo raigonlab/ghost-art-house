@@ -490,6 +490,10 @@ class ShippingStepTests(TestCase):
         self.url = reverse('checkout:shipping', args=[self.order.pk])
         self.client.login(username='buyer', password=PASSWORD)
 
+    def test_step_is_a_card_with_the_work(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
+
     def test_page_shows_the_total_set_by_the_server(self):
         response = self.client.get(self.url)
         self.assertContains(response, 'Low Tide')
@@ -546,6 +550,13 @@ class PaymentStepTests(TestCase):
         self.assertRedirects(
             response, reverse('checkout:shipping', args=[self.order.pk])
         )
+
+    @patch('checkout.payments.stripe.PaymentIntent.create')
+    def test_step_is_a_card_with_the_work(self, create):
+        create.return_value = FAKE_INTENT
+        self.add_shipping()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
 
     @patch('checkout.payments.stripe.PaymentIntent.create')
     def test_payment_intent_is_created_for_the_server_amount(self, create):
@@ -836,6 +847,13 @@ class PurchasePageTests(TestCase):
         ):
             self.assertContains(response, text)
 
+    def test_purchase_is_a_card_with_the_work_and_a_certificate(self):
+        self.client.force_login(self.buyer)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
+        self.assertContains(response, 'class="receipt-picture"')
+        self.assertContains(response, 'class="door certificate"')
+
     def test_another_user_cannot_find_the_purchase(self):
         self.client.force_login(make_buyer('someone-else'))
         self.assertEqual(self.client.get(self.url).status_code, 404)
@@ -867,6 +885,12 @@ class SaleShippingTests(TestCase):
         self.assertRedirects(
             response, f'{reverse("accounts:login")}?next={self.url}'
         )
+
+    def test_sale_is_the_same_card_with_the_work(self):
+        self.client.force_login(self.artist)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
+        self.assertContains(response, 'class="receipt-picture"')
 
     def test_artist_sees_where_to_send_a_paid_sale(self):
         self.client.force_login(self.artist)

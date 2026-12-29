@@ -173,6 +173,11 @@ class SubmitArtworkTests(TestCase):
         self.url = reverse('artworks:submit')
         self.artist = make_artist()
 
+    def test_form_lies_on_a_paper_sheet(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door sheet"')
+
     def submit(self, image=None, **changes):
         data = valid_details(**changes)
         data['image'] = image or make_image()
@@ -282,6 +287,15 @@ class MyArtworksTests(TestCase):
         self.assertRedirects(
             response, f'{reverse("accounts:login")}?next={self.url}'
         )
+
+    def test_page_uses_the_shared_head_and_grid(self):
+        make_artwork(self.artist, title='Low Tide')
+        make_artwork(self.artist, title='Arch')
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="section-head')
+        self.assertContains(response, '2 works')
+        self.assertContains(response, 'class="auction-grid my-artworks"')
 
     def test_user_without_artist_profile_is_sent_to_activate_one(self):
         User.objects.create_user(username='buyer', password=PASSWORD)
@@ -455,6 +469,11 @@ class DeleteArtworkTests(TestCase):
         self.assertRedirects(
             response, f'{reverse("accounts:login")}?next={self.url}'
         )
+
+    def test_confirmation_is_a_card_with_the_work(self):
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="door receipt"')
 
     def test_owner_is_asked_to_confirm_first(self):
         self.client.login(username='artist', password=PASSWORD)

@@ -1,0 +1,6 @@
+{% load artwork_tags %}
+<!-- The left side of an action card: the work itself, whole, in its thin
+     frame, so the visitor always sees what they are acting on -->
+<div class="receipt-picture">
+    <img class="receipt-image" src="{{ work.image|picture:1200 }}" alt="{{ work.alt_text }}">
+</div>

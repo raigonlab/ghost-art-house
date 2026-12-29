@@ -4,28 +4,33 @@
 {% block title %}Payment | Ghost Art House{% endblock %}
 
 {% block content %}
-<section class="checkout" aria-labelledby="checkout-heading">
-    <h1 id="checkout-heading">Checkout</h1>
-    <p class="checkout-step">Step 2 of 2: payment</p>
+<!-- Step two, on the same card: the work beside the total, the address
+     and Stripe's card fields -->
+<section class="door receipt checkout" aria-labelledby="checkout-heading">
+    {% include 'includes/receipt_picture.html' with work=artwork %}
+    <div class="door-form receipt-paper">
+        <h1 id="checkout-heading">Checkout</h1>
+        <p class="door-other checkout-step">Step 2 of 2: payment</p>
 
-    {% include 'checkout/includes/summary.html' %}
+        {% include 'checkout/includes/summary.html' %}
 
-    <p class="checkout-address">
-        Sending to {{ order.full_name }}, {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}, {{ order.postcode }} {{ order.city }}, {{ order.country }}.
-        <a href="{% url 'checkout:shipping' order.pk %}">Change<span class="visually-hidden"> the address</span></a>
-    </p>
+        <p class="checkout-address">
+            Sending to {{ order.full_name }}, {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}, {{ order.postcode }} {{ order.city }}, {{ order.country }}.
+            <a href="{% url 'checkout:shipping' order.pk %}">Change<span class="visually-hidden"> the address</span></a>
+        </p>
 
-    <!-- Stripe draws the card fields inside #payment-element, so card
-         details never pass through this site -->
-    <form id="payment-form" data-public-key="{{ STRIPE_PUBLIC_KEY }}" data-client-secret="{{ client_secret }}" data-return-url="{{ return_url }}">
-        {% if stripe_test_mode %}
-            <!-- Only while Stripe runs in test mode, where real cards are declined -->
-            <p class="test-card-notice">Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC.</p>
-        {% endif %}
-        <div id="payment-element"></div>
-        <p id="payment-message" class="form-error" role="alert"></p>
-        <button id="pay-button" type="submit" class="btn btn-dark" data-processing-text="Processing…">Pay €{{ order.total|floatformat:"-2g" }}</button>
-    </form>
+        <!-- Stripe draws the card fields inside #payment-element, so card
+             details never pass through this site -->
+        <form id="payment-form" data-public-key="{{ STRIPE_PUBLIC_KEY }}" data-client-secret="{{ client_secret }}" data-return-url="{{ return_url }}">
+            {% if stripe_test_mode %}
+                <!-- Only while Stripe runs in test mode, where real cards are declined -->
+                <p class="test-card-notice">Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC.</p>
+            {% endif %}
+            <div id="payment-element"></div>
+            <p id="payment-message" class="form-error" role="alert"></p>
+            <button id="pay-button" type="submit" class="btn btn-dark" data-processing-text="Processing…">Pay €{{ order.total|floatformat:"-2g" }}</button>
+        </form>
+    </div>
 </section>
 {% endblock %}
 

@@ -1,22 +1,24 @@
 {% extends 'base.html' %}
-{% load artwork_tags %}
 
 {% block title %}Delete artwork | Ghost Art House{% endblock %}
 
 {% block content %}
-<!-- A separate confirmation page: nothing is deleted by a single click -->
-<section class="artwork-form" aria-labelledby="delete-heading">
-    <h1 id="delete-heading">Delete “{{ object.title }}”?</h1>
-    <img class="delete-preview" src="{{ object.image|picture:600 }}" alt="{{ object.alt_text }}">
-    <p>The artwork and its image will be removed. This cannot be undone.</p>
-    {% if object.has_live_auction %}
-        <p class="auction-warning"><strong>Its live auction will end too.</strong></p>
-    {% endif %}
+<!-- A separate confirmation page: nothing is deleted by a single click.
+     The work is shown whole, so the artist sees what they would lose -->
+<section class="door receipt" aria-labelledby="delete-heading">
+    {% include 'includes/receipt_picture.html' with work=object %}
+    <div class="door-form receipt-paper">
+        <h1 id="delete-heading">Delete “{{ object.title }}”?</h1>
+        <p>The artwork and its image will be removed. This cannot be undone.</p>
+        {% if object.has_live_auction %}
+            <p class="auction-warning"><strong>Its live auction will end too.</strong></p>
+        {% endif %}
 
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-danger">Delete artwork</button>
-        <a class="btn btn-link" href="{% url 'artworks:mine' %}">Keep it</a>
-    </form>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete artwork</button>
+            <a class="receipt-cancel" href="{% url 'artworks:mine' %}">Keep it</a>
+        </form>
+    </div>
 </section>
 {% endblock %}

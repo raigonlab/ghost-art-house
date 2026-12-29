@@ -237,6 +237,24 @@ h2 {
     padding: 0 1.5rem;
 }
 
+/* On the wall a message is a quiet note, not a coloured block: a fine
+   line, the wall's own ink, and room around it. The words carry the
+   meaning, so nothing depends on colour */
+.page-wall .messages {
+    margin-top: 1rem;
+}
+
+.page-wall .alert {
+    border: 1px solid var(--wall-line-strong);
+    background-color: transparent;
+    color: var(--wall-ink);
+    font-size: 0.9375rem;
+}
+
+[data-theme="black"] .page-wall .alert .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
 /* Account forms: one narrow column, easy to scan */
 .account-form {
     max-width: 24rem;
@@ -397,51 +415,11 @@ h2 {
     gap: 0.5rem 1.5rem;
 }
 
-/* Page heading with an action beside it, stacked on small screens */
-.page-heading {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 2rem;
-}
-
-.page-heading h1 {
-    margin: 0;
-}
-
-/* The artist's artworks: a quiet list, image beside its details */
-.my-artworks {
-    display: grid;
-    gap: 2rem;
-    max-width: 48rem;
-    padding: 0;
-    list-style: none;
-}
-
-.my-artwork {
-    display: grid;
-    grid-template-columns: 6rem 1fr;
-    gap: 1.25rem;
-    align-items: start;
-}
-
-.my-artwork img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: contain;
-    background-color: var(--surface-soft);
-}
-
-.my-artwork-title {
-    margin: 0 0 0.25rem;
-    font-size: 1.125rem;
-}
-
-.my-artwork-meta {
-    margin: 0 0 0.5rem;
-    color: var(--muted);
+/* The artist's artworks on the shared Grid: the status reads in the
+   caption, the actions sit under it */
+.my-artwork .status {
+    align-self: flex-start;
+    margin-top: 0.35rem;
 }
 
 /* Status label: a word in a thin outline; colour only reinforces it */
@@ -475,9 +453,8 @@ h2 {
     color: var(--ink);
 }
 
-/* Current image on the edit page, and the preview before deleting */
-.current-image img,
-.delete-preview {
+/* Current image on the edit page */
+.current-image img {
     max-width: 12rem;
     max-height: 12rem;
     margin-bottom: 1rem;
@@ -1017,15 +994,6 @@ h2 {
     margin-top: 0.5rem;
 }
 
-/* Start an auction: a narrow column, the artwork above the form */
-.start-auction {
-    max-width: 36rem;
-}
-
-.start-auction .my-artwork {
-    margin-bottom: 1.5rem;
-}
-
 /* The Grid, shared by every page that lists works: equal columns and
    wide air, like a catalogue of a collection. Never more than four
    works in a row, however wide the screen: each column is at least a
@@ -1176,10 +1144,6 @@ h2 {
     object-fit: cover;
 }
 
-.confirm-bid {
-    max-width: 36rem;
-}
-
 .confirm-bid-amount {
     font-size: 2rem;
     margin-bottom: 0;
@@ -1234,7 +1198,7 @@ h2 {
 }
 
 /* Checkout: one narrow column, the total always above the form */
-.checkout {
+.checkout:not(.door) {
     max-width: 32rem;
 }
 
@@ -1273,48 +1237,134 @@ h2 {
     margin: 1.5rem 0 1rem;
 }
 
-/* Purchase page: the order, the delivery and the certificate */
-.purchase section {
-    margin-top: 2.5rem;
+/* Purchase and sale: the door's card, with the work in place of the
+   photo. The work is never cropped: it hangs whole in its thin frame
+   on a calm wall, and the paper beside it holds the order */
+.receipt-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2.5px 2.5px 0;
+    padding: 3rem 2rem;
+    background-color: #dedbd4;
 }
 
-.purchase-image {
+.receipt-image {
     display: block;
     max-width: 100%;
-    max-height: 24rem;
-    margin: 2rem 0 0;
+    max-height: 32rem;
+    border: 2.5px solid rgba(42, 42, 40, 0.89);
 }
 
-.certificate {
-    padding: 1.5rem;
-    border: 1px solid var(--line-strong);
-    background-color: var(--surface);
+/* The paper's fine lines and the section names in the data voice, like
+   the account page */
+.receipt-paper,
+.certificate-paper {
+    --line: rgba(56, 54, 50, 0.16);
 }
 
-.certificate dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem 1.5rem;
-    margin: 0;
+.receipt-paper section {
+    margin-top: 2rem;
 }
 
-.certificate dt {
+.receipt-paper h2,
+.certificate-paper dt {
     color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.receipt-paper h2 {
+    margin: 0 0 0.75rem;
+}
+
+/* Bootstrap sets every dt in bold: on the paper only the total is */
+.receipt-paper .checkout-summary dt {
     font-weight: 400;
 }
 
-.certificate dd {
+.receipt-paper .checkout-summary .checkout-total {
+    font-weight: 600;
+}
+
+.receipt-paper address {
+    margin-bottom: 0.75rem;
+}
+
+/* Cancel or Keep it: a plain link beside the one dark action */
+.receipt-cancel {
+    display: inline-block;
+    margin-top: 1rem;
+}
+
+.receipt-paper .btn-danger {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.85rem;
+}
+
+.receipt-back {
+    margin: 2.5rem 0 0;
+}
+
+/* The certificate, and the artwork form: one sheet of paper, one
+   column */
+.door.certificate,
+.door.sheet {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    width: min(100%, 44rem);
+}
+
+.certificate-paper h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.certificate-paper dl {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    margin: 1.5rem 0 0;
+}
+
+.certificate-paper dt,
+.certificate-paper dd {
     margin: 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
 }
 
-/* Error pages (404 and 500): short and calm, with one way back home */
-.error-page {
-    max-width: 32rem;
+.certificate-paper dt {
+    line-height: 1.9;
 }
 
-.error-page h1 {
-    font-size: 1.25rem;
-    font-weight: 400;
+@media (min-width: 768px) {
+    .receipt-picture {
+        margin: 2.5px 0 2.5px 2.5px;
+        padding: 4rem;
+    }
+}
+
+/* Error pages (404 and 500): the door's card, short and calm, with one
+   way back home. A smaller card: there is little to say */
+.door.error-page {
+    width: min(100%, 60rem);
+    min-height: 0;
+}
+
+.error-page .door-form h1 {
+    font-size: 1.75rem;
+}
+
+@media (min-width: 768px) {
+    .door.error-page {
+        min-height: 28rem;
+    }
 }
 
 /* Home: the way on to every live auction, after the wall */
@@ -1829,6 +1879,7 @@ h2 {
 
 .section-count,
 .section-more summary,
+.section-button,
 .step-number,
 .sold-data {
     font-family: var(--font-data);
@@ -1842,8 +1893,10 @@ h2 {
     color: var(--wall-muted, var(--muted));
 }
 
-/* The button: a pill with a plus that turns into a cross when open */
-.section-more summary {
+/* The button: a pill with a plus that turns into a cross when open.
+   A plain link that leads on (Submit an artwork) wears the same pill */
+.section-more summary,
+.section-button {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
@@ -1859,7 +1912,13 @@ h2 {
     display: none;
 }
 
-.section-more summary:hover {
+.section-button {
+    color: var(--wall-ink, var(--ink));
+    text-decoration: none;
+}
+
+.section-more summary:hover,
+.section-button:hover {
     border-color: var(--wall-ink, var(--ink));
 }
 
@@ -2220,6 +2279,13 @@ h2 {
 @media (min-width: 768px) {
     .auction-head .section-more summary {
         top: 3.5rem;
+    }
+
+    .auction-head .section-button {
+        position: absolute;
+        top: 3.5rem;
+        right: 0;
+        margin-top: 0;
     }
 }
 
