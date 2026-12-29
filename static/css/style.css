@@ -177,25 +177,18 @@ button:focus-visible {
     padding-block: 0.35rem;
 }
 
-/* The band itself, behind the menu, lightly frosted. It never catches
-   a click */
+/* The band itself, behind the menu, lightly frosted, with no line
+   above or below: the band's own tone parts it from the page. It never
+   catches a click */
 .site-header::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    border-bottom: 1px solid var(--line);
     background-color: rgba(var(--header-glass), var(--header-alpha));
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-}
-
-/* On the home page the glass is dark in both themes, so the white menu
-   reads over the photos and the wall, and it ends on the same sharp
-   fine line as every other page */
-.site-header-over::before {
-    border-bottom-color: rgba(255, 255, 255, 0.14);
 }
 
 /* Links that lead down the page stop below the fixed header */
@@ -1621,6 +1614,30 @@ h2 {
     --frame: rgba(42, 42, 40, 0.89);
     --light: 255, 246, 226;
     --light-peak: 0.4;
+}
+
+/* White: the secondary voice steps back, the values stay firm. Labels
+   and notes in a warm grey that keeps 4.5:1 even under the evening
+   leaves; lines translucent, so they never turn lighter than the wall */
+[data-theme="white"] .page-wall {
+    --muted: #55534e;
+    --line: rgba(56, 54, 50, 0.13);
+}
+
+[data-theme="white"] .page-wall .artwork-facts dd,
+[data-theme="white"] .page-wall .artwork-spec dd {
+    color: #252525;
+}
+
+[data-theme="white"] .page-wall .artwork-more summary {
+    color: #383632;
+}
+
+/* The keyboard focus stays visible (WCAG 2.4.7), but as a fine line
+   at more than 3:1, so it no longer outweighs the content */
+[data-theme="white"] .page-wall .artwork-more summary:focus-visible {
+    outline: 1px solid var(--muted);
+    outline-offset: 4px;
 }
 
 [data-theme="white"] .wall-grain {
