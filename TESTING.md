@@ -479,6 +479,14 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_every_artwork_has_a_style_colour_and_mood` | Every demo artwork has a style, colour and mood; Heron is Line drawing, Black & white, Calm | Demo data |
 | home | `test_existing_artworks_get_their_missing_tags` | Demo artworks created before the tags get them on the next run | Demo data |
 | home | `test_tags_already_chosen_are_kept` | Only blank tags are filled; a changed one is kept | Demo data |
+| home | `test_page_speaks_to_artists` | The page opens for everyone with its heading | For artists |
+| home | `test_states_the_terms_honestly` | It states no commission and payment within 48 hours | For artists |
+| home | `test_shows_works_already_sold_as_ghosts` | A paid sale shows with its title, "Sold · €130" and the particles | For artists |
+| home | `test_no_sales_means_no_sold_section` | Without sales, the sold section and the particles are left out | For artists |
+| home | `test_lists_artists_with_their_public_works` | An artist shows with a link to their portfolio and "Ships from Portugal · 2 works"; a pending work is not counted, and an artist with only pending works is left out | For artists |
+| home | `test_start_selling_leads_to_submitting_a_work` | Both Start selling buttons lead to submitting a work | For artists |
+| home | `test_sell_in_the_menu_leads_here_for_visitors_and_buyers` | Sell in the menu leads visitors and buyers to this page | For artists |
+| home | `test_sell_marks_this_page_as_current` | On this page, Sell is marked as the current page | For artists |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -494,7 +502,7 @@ The four ghost tests that keep an image or a link passed before the ghost was bu
 
 The query test passed before the change: it guards the home page against one query per artwork.
 
-Result: 448 tests, all passing.
+Result: 456 tests, all passing.
 
 True simultaneous requests cannot be staged in a normal test, so the lock is proven in two parts: the SQL contains `FOR UPDATE`, and a bid from an out-of-date copy of the auction is checked again, and refused, after the lock.
 
@@ -1054,6 +1062,22 @@ Checked on the development server, logged out, after `seed_demo` added the tags 
 | Logged out, open https://ghost-art-house.onrender.com/auctions/?mood=calm | The calm works on sale: Violin in Blue, Calla Lilies, Heron, Tide, Ring (Hook is calm but waits for payment) | Pass |
 | Logged out, open https://ghost-art-house.onrender.com/ | No search in the header | Pass |
 | Read Render's build log for the deploy | "added tags to 22 artworks" | Pending |
+
+### For artists page
+
+Checked on the development server, logged out, with headless Chrome screenshots at 1440 px and 500 px wide.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ and select Sell | The For artists page opens, with Sell underlined | Pass |
+| Read the page at 1440 px | The studio photo with the heading, the charcoal stroke and two links; four facts in a row; four steps; the sold works as ghosts; the artists in frames; a last Start selling | Pass |
+| Read the page at 500 px | Facts and steps one under another; nothing cut off | Pass |
+| Check the page in the W3C Nu checker | No errors | Pass (vnu 20.6.30, run locally) |
+| As `rai` (site), select Sell | The submit form opens directly | Pending |
+| As `collector-a` (site), select Sell, then Start selling | The For artists page, then the artist profile form | Pending |
+| Switch to White on this page | The photo's words stay light; frames dark grey; the stroke dark | Pending |
+| Use the page with the keyboard and a screen reader | Links in order with visible focus; the ghosts and the stroke are skipped | Pending |
+| On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pending |
 
 ## User Story Testing
 

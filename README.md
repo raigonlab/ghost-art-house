@@ -356,6 +356,7 @@ erDiagram
 - **Search and filters:** on the auctions page only, where the results are, so the header stays quiet. Words match the start of a word in the title, artist, medium or description ("rai" finds Rai, never "portrait"). Style, colour and mood come from fixed lists, so every work is described in the same words. The choices stay in the address, so a filtered list can be shared.
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **Artist pages:** each artist's name, portrait, short bio and artworks.
+- **For artists:** the page Sell leads visitors and buyers to. It says why to sell here, with no commission, the artist's own price, shipping and frame, payment within 48 hours, and curation. It then shows a sale step by step from the artist's side, and proof from the real data: the works already sold, as ghosts, and the artists showing, each with a work, where they ship from and how many works they have. A charcoal stroke under the headings brings a trace of the studio. Artists who already have a profile go from Sell straight to submitting a work.
 - **Clear errors:** custom 404 and 500 pages, each with a way back home.
 - **Black or White:** a theme switch in the footer of every page, remembered on the next visit. Stripe's card fields follow it.
 
