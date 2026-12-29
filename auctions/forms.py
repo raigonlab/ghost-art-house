@@ -68,7 +68,11 @@ class AuctionFilterForm(forms.Form):
     The fixed choices refuse any value outside the lists.
     """
 
-    q = forms.CharField(label='Search', required=False, max_length=100)
+    # SearchInput renders type="search", so the browser offers to clear it
+    q = forms.CharField(
+        label='Search', required=False, max_length=100,
+        widget=forms.SearchInput,
+    )
     style = forms.ChoiceField(
         required=False, choices=any_of('style', Artwork.Style.choices)
     )
@@ -82,7 +86,7 @@ class AuctionFilterForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['q'].widget.attrs.update({
-            'class': 'form-control', 'type': 'search',
+            'class': 'form-control',
             'placeholder': 'Title, artist, medium…',
         })
         for name in ('style', 'colour', 'mood'):

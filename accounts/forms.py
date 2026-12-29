@@ -17,9 +17,10 @@ def add_bootstrap_classes(form, autocomplete):
     # 'form-control' is Bootstrap's input class:
     # https://getbootstrap.com/docs/5.3/forms/form-control/
     for name, field in form.fields.items():
-        field.widget.attrs.update(
-            {'class': 'form-control', 'autocomplete': autocomplete[name]}
-        )
+        field.widget.attrs['class'] = 'form-control'
+        # HTML allows no autocomplete hint on a file input
+        if not isinstance(field.widget, forms.FileInput):
+            field.widget.attrs['autocomplete'] = autocomplete[name]
 
 
 class LoginForm(AuthenticationForm):
@@ -71,7 +72,6 @@ class ArtistProfileForm(forms.ModelForm):
         add_bootstrap_classes(self, {
             'display_name': 'name',
             'bio': 'off',
-            'portrait': 'off',
         })
         # Lets the file picker show only the accepted formats
         self.fields['portrait'].widget.attrs['accept'] = ', '.join(

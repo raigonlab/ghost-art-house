@@ -830,3 +830,22 @@ class DeleteArtworkWithEmptyAuctionsTests(TestCase):
         with self.assertRaises(ProtectedError):
             self.artwork.delete_with_empty_auctions()
         self.assertTrue(Artwork.objects.filter(pk=self.artwork.pk).exists())
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ValidEndTimeTests(TestCase):
+    """The end time in the artwork page's <time> is a valid HTML date:
+    whole seconds and a time zone, never microseconds (W3C checker)."""
+
+    def test_end_time_is_a_valid_html_date_time(self):
+        artwork = make_artwork(
+            make_artist(), status=Artwork.Status.APPROVED
+        )
+        make_auction(artwork)
+        response = self.client.get(
+            reverse('artworks:detail', args=[artwork.pk])
+        )
+        self.assertRegex(
+            response.content.decode(),
+            r'<time datetime="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4}">',
+        )

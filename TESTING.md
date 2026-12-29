@@ -505,6 +505,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_artist_receives_the_rest_with_shipping_and_frame` | €130 − €6.50 + €25 shipping + €60 frame = €208.50 for the artist | Commission |
 | checkout | `test_the_buyer_pays_no_fee` | The buyer's total stays the bid plus shipping: no fee | Commission |
 | checkout | `test_sale_page_shows_the_artist_what_they_receive` | The sale page shows "Commission, 5%", "−€6.50" and "You receive €148.50" | Commission |
+| accounts | `test_file_input_has_no_autocomplete` | File inputs carry no `autocomplete` attribute, which HTML does not allow on them | Valid HTML |
+| accounts | `test_search_field_has_one_type` | The search field is written `type="search"` once, not twice | Valid HTML |
+| auctions | `test_end_time_is_a_valid_html_date_time` | The end time's `datetime` has no microseconds, so HTML accepts it | Valid HTML |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -1174,7 +1177,15 @@ Pending: paste each script into https://jshint.com/ for the screenshots.
 
 ### HTML and CSS
 
-Pending, by hand: the W3C validator refuses automated requests. Each page's source goes into https://validator.w3.org/#validate_by_input and `style.css` into https://jigsaw.w3.org/css-validator/#validate_by_input.
+Checked on 29 December 2026 with the W3C Nu checker (vnu 20.6.30, the engine behind validator.w3.org), run locally on saved copies of the home, auctions, artwork, For artists, account, submit, sale and checkout pages.
+
+| Result | Fix |
+| --- | --- |
+| The end time's `datetime` carried microseconds | Written as `Y-m-d\TH:i:sO`, without them: Pass |
+| The search field had `type="search"` twice | Django's own search widget, with no extra type: Pass |
+| File inputs carried `autocomplete`, which HTML does not allow there | The form helper skips file inputs: Pass |
+
+Pending, by hand for the screenshots: the W3C validator refuses automated requests. Each page's source goes into https://validator.w3.org/#validate_by_input and `style.css` into https://jigsaw.w3.org/css-validator/#validate_by_input.
 
 ## Lighthouse
 

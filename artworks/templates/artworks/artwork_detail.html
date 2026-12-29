@@ -35,7 +35,7 @@
                 </p>
                 <p>{% if auction.bid_count %}{{ auction.bid_count }} bid{{ auction.bid_count|pluralize }}{% else %}No bids yet{% endif %}</p>
                 <!-- datetime holds the exact end time from the server -->
-                <p><time datetime="{{ auction.ends_at|date:'c' }}">{{ auction.ends_at|time_left }}</time></p>
+                <p><time datetime="{{ auction.ends_at|date:'Y-m-d\TH:i:sO' }}">{{ auction.ends_at|time_left }}</time></p>
                 {% if not user.is_authenticated %}
                     <p><a class="btn btn-dark" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to bid</a></p>
                 {% elif user.pk == artwork.artist.user_id %}

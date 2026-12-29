@@ -602,3 +602,25 @@ class ArtistPortraitTests(TestCase):
         self.profile.refresh_from_db()
         self.assertNotEqual(self.profile.portrait.name, old_name)
         self.assertFalse(default_storage.exists(old_name))
+
+
+class ValidHtmlTests(TestCase):
+    """
+    Small fixes found by the W3C Nu HTML checker, kept by tests so they
+    do not come back.
+    """
+
+    def test_file_input_has_no_autocomplete(self):
+        # autocomplete is not allowed on a file input
+        user = User.objects.create_user(username=USERNAME, password=PASSWORD)
+        self.client.force_login(user)
+        response = self.client.get(reverse('accounts:become_artist'))
+        content = response.content.decode()
+        start = content.index('type="file"')
+        tag = content[content.rindex('<', 0, start):content.index('>', start)]
+        self.assertNotIn('autocomplete', tag)
+
+    def test_search_field_has_one_type(self):
+        response = self.client.get(reverse('auctions:list'))
+        self.assertContains(response, 'type="search" name="q"', count=1)
+        self.assertNotContains(response, 'type="text" name="q"')
