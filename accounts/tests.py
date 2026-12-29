@@ -303,7 +303,7 @@ class MainMenuTests(TestCase):
         response = self.client.get(reverse('home:index'))
         self.assertContains(
             response,
-            f'<a class="nav-link" href="{reverse("artworks:submit")}">'
+            f'<a class="nav-link" href="{reverse("home:for_artists")}">'
             'Sell</a>',
             html=True,
         )

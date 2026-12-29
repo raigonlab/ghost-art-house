@@ -13,7 +13,7 @@ from django.views.generic import DetailView, TemplateView, UpdateView
 
 from . import payments
 from .forms import ShippingForm
-from .models import Order
+from .models import COMMISSION_RATE, Order
 
 SHIPPING_FIELDS = ShippingForm.Meta.fields
 
@@ -163,6 +163,7 @@ class SaleShippingView(LoginRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['artwork'] = self.object.auction.artwork
+        context['commission_percent'] = int(COMMISSION_RATE * 100)
         return context
 
 

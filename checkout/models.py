@@ -1,6 +1,7 @@
 """Models for the checkout app: the winner's order and its deadline."""
 
 from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.db import models
@@ -8,6 +9,10 @@ from django.db.models import Q
 from django.utils import timezone
 
 from auctions.models import Auction
+
+# The house's share of the winning bid, the promise on the For artists
+# page: 5%, never more. Shipping and the frame go to the artist in full
+COMMISSION_RATE = Decimal('0.05')
 
 
 class OrderQuerySet(models.QuerySet):
@@ -121,6 +126,18 @@ class Order(models.Model):
     def total(self):
         """What the buyer pays: winning bid, shipping and any frame. No fee."""
         return self.amount + self.shipping_price + self.framing_price
+
+    @property
+    def commission(self):
+        """The house's 5% of the winning bid, rounded to the cent."""
+        return (self.amount * COMMISSION_RATE).quantize(
+            Decimal('0.01'), rounding=ROUND_HALF_UP
+        )
+
+    @property
+    def artist_receives(self):
+        """What the sale brings the artist: the total less commission."""
+        return self.total - self.commission
 
     def offers_framing(self):
         """True when the artist offers a frame for this artwork."""

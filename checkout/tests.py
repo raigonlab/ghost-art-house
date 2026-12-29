@@ -1183,3 +1183,44 @@ class ThousandsSeparatorTests(TestCase):
         order.save()
         response = self.client.get('/')
         self.assertContains(response, 'Sold · €1,500')
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class CommissionTests(TestCase):
+    """
+    The house keeps 5% of the winning bid, never more; shipping and the
+    frame go to the artist in full, and the buyer pays no fee. The rule
+    lives in the order, so every page shows the same figures.
+    """
+
+    def setUp(self):
+        self.order = make_paid_order(make_buyer())
+
+    def test_commission_is_five_percent_of_the_winning_bid(self):
+        self.assertEqual(self.order.amount, Decimal('130.00'))
+        self.assertEqual(self.order.commission, Decimal('6.50'))
+
+    def test_commission_is_rounded_to_the_cent(self):
+        self.order.amount = Decimal('133.33')
+        self.assertEqual(self.order.commission, Decimal('6.67'))
+
+    def test_artist_receives_the_rest_with_shipping_and_frame(self):
+        self.order.framing_price = Decimal('60.00')
+        # €130 − €6.50, plus €25 shipping and €60 for the frame
+        self.assertEqual(self.order.artist_receives, Decimal('208.50'))
+
+    def test_the_buyer_pays_no_fee(self):
+        self.assertEqual(
+            self.order.total,
+            self.order.amount + self.order.shipping_price,
+        )
+
+    def test_sale_page_shows_the_artist_what_they_receive(self):
+        self.client.force_login(self.order.auction.artwork.artist.user)
+        response = self.client.get(
+            reverse('checkout:sale', args=[self.order.pk])
+        )
+        self.assertContains(response, 'Commission, 5%')
+        self.assertContains(response, '−€6.50')
+        self.assertContains(response, 'You receive')
+        self.assertContains(response, '€148.50')
