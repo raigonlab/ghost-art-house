@@ -30,9 +30,10 @@ class AuctionListView(ListView):
         # Whether the list is narrowed, so the page can offer to clear it
         self.filtered = any(filters.values())
         words = filters.pop('q')
+        shape = filters.pop('shape')
         return (
             Auction.objects.live().search(words).described_as(**filters)
-            .select_related('artwork__artist')
+            .shaped(shape).select_related('artwork__artist')
         )
 
     def get_context_data(self, **kwargs):
