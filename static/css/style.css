@@ -1298,38 +1298,103 @@ h2 {
     margin: 1.5rem 0 1rem;
 }
 
-/* Purchase page: the order, the delivery and the certificate */
-.purchase section {
-    margin-top: 2.5rem;
+/* Purchase and sale: the door's card, with the work in place of the
+   photo. The work is never cropped: it hangs whole in its thin frame
+   on a calm wall, and the paper beside it holds the order */
+.receipt-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2.5px 2.5px 0;
+    padding: 3rem 2rem;
+    background-color: #dedbd4;
 }
 
-.purchase-image {
+.receipt-image {
     display: block;
     max-width: 100%;
-    max-height: 24rem;
-    margin: 2rem 0 0;
+    max-height: 32rem;
+    border: 2.5px solid rgba(42, 42, 40, 0.89);
 }
 
-.certificate {
-    padding: 1.5rem;
-    border: 1px solid var(--line-strong);
-    background-color: var(--surface);
+/* The paper's fine lines and the section names in the data voice, like
+   the account page */
+.receipt-paper,
+.certificate-paper {
+    --line: rgba(56, 54, 50, 0.16);
 }
 
-.certificate dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem 1.5rem;
-    margin: 0;
+.receipt-paper section {
+    margin-top: 2rem;
 }
 
-.certificate dt {
+.receipt-paper h2,
+.certificate-paper dt {
     color: var(--muted);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.receipt-paper h2 {
+    margin: 0 0 0.75rem;
+}
+
+/* Bootstrap sets every dt in bold: on the paper only the total is */
+.receipt-paper .checkout-summary dt {
     font-weight: 400;
 }
 
-.certificate dd {
+.receipt-paper .checkout-summary .checkout-total {
+    font-weight: 600;
+}
+
+.receipt-paper address {
+    margin-bottom: 0.75rem;
+}
+
+.receipt-back {
+    margin: 2.5rem 0 0;
+}
+
+/* The certificate: a second sheet under the card, one column */
+.door.certificate {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    width: min(100%, 44rem);
+}
+
+.certificate-paper h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.certificate-paper dl {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    margin: 1.5rem 0 0;
+}
+
+.certificate-paper dt,
+.certificate-paper dd {
     margin: 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.certificate-paper dt {
+    line-height: 1.9;
+}
+
+@media (min-width: 768px) {
+    .receipt-picture {
+        margin: 2.5px 0 2.5px 2.5px;
+        padding: 4rem;
+    }
 }
 
 /* Error pages (404 and 500): short and calm, with one way back home */

@@ -1,52 +1,62 @@
 {% extends 'base.html' %}
+{% load artwork_tags %}
 
 {% block title %}{{ artwork.title }}, sale | Ghost Art House{% endblock %}
 
 {% block content %}
-<article class="checkout purchase" aria-labelledby="sale-heading">
-    <h1 id="sale-heading">Send {{ artwork.title }}</h1>
-    <p class="checkout-step">Sold for €{{ order.amount|floatformat:"-2g" }} and paid on {{ order.paid_at|date:"j F Y" }}.</p>
+<article class="purchase" aria-labelledby="sale-heading">
+    <!-- The same card as the buyer's purchase: the work on the left,
+         what to send, where and what it earns on the paper -->
+    <section class="door receipt">
+        <div class="receipt-picture">
+            <img class="receipt-image" src="{{ artwork.image|picture:1200 }}" alt="{{ artwork.alt_text }}">
+        </div>
+        <div class="door-form receipt-paper">
+            <h1 id="sale-heading">Send {{ artwork.title }}</h1>
+            <p class="door-other">Sold for €{{ order.amount|floatformat:"-2g" }} and paid on {{ order.paid_at|date:"j F Y" }}.</p>
 
-    <!-- Where to send it: the address the buyer gave at checkout -->
-    <section aria-labelledby="sale-address-heading">
-        <h2 id="sale-address-heading">Shipping address</h2>
-        <address>
-            {{ order.full_name }}<br>
-            {{ order.address_line1 }}<br>
-            {% if order.address_line2 %}{{ order.address_line2 }}<br>{% endif %}
-            {{ order.postcode }} {{ order.city }}<br>
-            {{ order.country }}
-        </address>
+            <!-- Where to send it: the address the buyer gave at checkout -->
+            <section aria-labelledby="sale-address-heading">
+                <h2 id="sale-address-heading">Shipping address</h2>
+                <address>
+                    {{ order.full_name }}<br>
+                    {{ order.address_line1 }}<br>
+                    {% if order.address_line2 %}{{ order.address_line2 }}<br>{% endif %}
+                    {{ order.postcode }} {{ order.city }}<br>
+                    {{ order.country }}
+                </address>
+            </section>
+
+            <!-- What the sale brings the artist: the figures come from the order,
+                 so they always match the commission rule -->
+            <section aria-labelledby="sale-earnings-heading">
+                <h2 id="sale-earnings-heading">Your earnings</h2>
+                <dl class="checkout-summary">
+                    <dt>Final price</dt>
+                    <dd>€{{ order.amount|floatformat:"-2g" }}</dd>
+                    <dt>Commission, {{ commission_percent }}%</dt>
+                    <dd>−€{{ order.commission|floatformat:"2g" }}</dd>
+                    {% if order.shipping_price %}
+                        <dt>Shipping</dt>
+                        <dd>€{{ order.shipping_price|floatformat:"-2g" }}</dd>
+                    {% endif %}
+                    {% if order.framed %}
+                        <dt>Frame</dt>
+                        <dd>€{{ order.framing_price|floatformat:"-2g" }}</dd>
+                    {% endif %}
+                    <dt class="checkout-total">You receive</dt>
+                    <dd class="checkout-total">€{{ order.artist_receives|floatformat:"2g" }}</dd>
+                </dl>
+            </section>
+
+            <!-- When: the dispatch time the artist set, counted from payment -->
+            <section aria-labelledby="sale-dispatch-heading">
+                <h2 id="sale-dispatch-heading">Dispatch</h2>
+                <p>Please send the artwork{% if order.framed %}, framed,{% endif %} within {{ order.dispatch_days }} working day{{ order.dispatch_days|pluralize }} of payment. The buyer paid {% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2g" }}{% else %}nothing{% endif %} for shipping.</p>
+            </section>
+
+            <p class="receipt-back"><a href="{% url 'accounts:account' %}">Back to my account</a></p>
+        </div>
     </section>
-
-    <!-- What the sale brings the artist: the figures come from the order,
-         so they always match the commission rule -->
-    <section aria-labelledby="sale-earnings-heading">
-        <h2 id="sale-earnings-heading">Your earnings</h2>
-        <dl class="checkout-summary">
-            <dt>Final price</dt>
-            <dd>€{{ order.amount|floatformat:"-2g" }}</dd>
-            <dt>Commission, {{ commission_percent }}%</dt>
-            <dd>−€{{ order.commission|floatformat:"2g" }}</dd>
-            {% if order.shipping_price %}
-                <dt>Shipping</dt>
-                <dd>€{{ order.shipping_price|floatformat:"-2g" }}</dd>
-            {% endif %}
-            {% if order.framed %}
-                <dt>Frame</dt>
-                <dd>€{{ order.framing_price|floatformat:"-2g" }}</dd>
-            {% endif %}
-            <dt class="checkout-total">You receive</dt>
-            <dd class="checkout-total">€{{ order.artist_receives|floatformat:"2g" }}</dd>
-        </dl>
-    </section>
-
-    <!-- When: the dispatch time the artist set, counted from payment -->
-    <section aria-labelledby="sale-dispatch-heading">
-        <h2 id="sale-dispatch-heading">Dispatch</h2>
-        <p>Please send the artwork{% if order.framed %}, framed,{% endif %} within {{ order.dispatch_days }} working day{{ order.dispatch_days|pluralize }} of payment. The buyer paid {% if order.shipping_price %}€{{ order.shipping_price|floatformat:"-2g" }}{% else %}nothing{% endif %} for shipping.</p>
-    </section>
-
-    <p><a href="{% url 'accounts:account' %}">Back to my account</a></p>
 </article>
 {% endblock %}
