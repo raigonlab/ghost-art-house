@@ -1838,7 +1838,7 @@ h2 {
     height: auto;
     aspect-ratio: 4 / 5;
     margin-bottom: 1rem;
-    padding: 5px;
+    padding: 2.5px;
     object-fit: cover;
     background-color: var(--frame, rgba(217, 216, 212, 0.5));
 }
