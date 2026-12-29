@@ -61,7 +61,7 @@ class StoryHeroTests(TestCase):
         self.assertContains(response, 'images/story-hand.jpg')
         self.assertContains(response, 'A hand sweeps a broad brush')
         self.assertContains(response, 'images/story-room.jpg')
-        self.assertContains(response, 'A large charcoal portrait')
+        self.assertContains(response, 'A large charcoal work of stacked')
         self.assertNotContains(response, artwork.room_image.url)
 
     def test_headline_stays_one_main_heading(self):
