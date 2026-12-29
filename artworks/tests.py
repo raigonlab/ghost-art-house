@@ -1,6 +1,7 @@
 """Tests for the artworks app: submission, artist pages and curation."""
 
 import io
+from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -15,6 +16,7 @@ from django.utils import timezone
 from PIL import Image
 
 from accounts.models import ArtistProfile
+from auctions.models import Auction
 
 from .models import Artwork
 
@@ -910,3 +912,51 @@ class UploadFolderTests(TestCase):
         self.assertContains(
             response, '<details class="form-more" open>', count=1
         )
+
+
+@override_settings(STORAGES=IN_MEMORY_STORAGE)
+class ApprovalNoticeTests(TestCase):
+    """
+    Once the curator approves a work, its artist sees it at the top of
+    every page, with a way to start its auction, until they do.
+    """
+
+    def setUp(self):
+        self.artist = make_artist()
+        self.artwork = make_artwork(
+            self.artist, title='Knot', status=Artwork.Status.APPROVED
+        )
+        self.start = reverse('auctions:start', args=[self.artwork.pk])
+
+    def test_queryset_finds_approved_works_never_auctioned(self):
+        make_artwork(self.artist, title='Bust')
+        self.assertEqual(
+            list(Artwork.objects.awaiting_first_auction()), [self.artwork]
+        )
+
+    def test_artist_is_told_and_can_start_the_auction(self):
+        self.client.force_login(self.artist)
+        response = self.client.get('/')
+        self.assertContains(response, 'Knot was approved.')
+        self.assertContains(response, f'href="{self.start}"')
+
+    def test_no_notice_once_the_auction_has_started(self):
+        Auction.objects.create(
+            artwork=self.artwork, starting_price=100,
+            starts_at=timezone.now(),
+            ends_at=timezone.now() + timedelta(days=7),
+        )
+        self.client.force_login(self.artist)
+        self.assertNotContains(self.client.get('/'), 'was approved.')
+
+    def test_no_notice_for_a_work_still_waiting(self):
+        Artwork.objects.filter(pk=self.artwork.pk).update(
+            status=Artwork.Status.PENDING
+        )
+        self.client.force_login(self.artist)
+        self.assertNotContains(self.client.get('/'), 'was approved.')
+
+    def test_nobody_else_sees_it(self):
+        self.assertNotContains(self.client.get('/'), 'was approved.')
+        self.client.force_login(make_artist('other'))
+        self.assertNotContains(self.client.get('/'), 'was approved.')
