@@ -448,6 +448,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_recently_sold_shows_four_at_most` | Five sales show four | Recently sold |
 | home | `test_no_sales_means_no_recently_sold` | Without sales the section is left out | Recently sold |
 | home | `test_light_crosses_the_room_by_script` | The page loads the script that moves the light | Dark wall |
+| home | `test_sun_through_leaves_lies_on_the_wall` | The wall carries the layer of sun through leaves, and its image exists | Daylight |
 | home | `test_caption_links_the_artist_to_their_portfolio` | In a caption, the artist's name links to their portfolio | Artist link |
 | home | `test_story_links_the_artist_to_their_portfolio` | The story's caption links the artist too | Artist link |
 | home | `test_site_opens_in_black` | Every page opens in Black, with Bootstrap's dark mode | Theme |
@@ -1083,6 +1084,19 @@ Checked on the development server in headless Chrome screenshots at 1440 px (Bla
 | The same at 520 px wide | The photo becomes a band above the form | Pass on the development server (29 Dec) |
 | Log in with a wrong password | The error shows in the card, in red on the paper | Pending |
 | Tab through the card with the keyboard | Each field, the link and the button show a visible focus on the paper | Pending |
+
+### Sun through leaves and the time of day
+
+Checked on the development server in headless Chrome screenshots at 1440 px in White, with the time of day set by hand on the page (morning, afternoon, evening).
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| Open http://127.0.0.1:8001/ in White and scroll past the story | Soft shadows of leaves and patches of sun on the pale wall, behind the works | Pass on the development server (29 Dec) |
+| The same in the morning, afternoon and evening | Cool, neutral and amber light; the leaves stronger in the evening | Pass on the development server (29 Dec) |
+| Scroll slowly | The leaves drift a little with the scroll and stop when the scrolling stops | Pending |
+| The same with reduced motion turned on | The leaves stay still; the colour still follows the time of day | Pending |
+| Open the home page in Black | No leaves; the shaft of light tinted by the time of day | Pending |
+| Small grey text over the deepest leaf shade in the evening | Readable, more than 4.5:1 (the White wall's grey darkened to #444442) | Pass (computed) |
 
 ### Black and White themes
 
