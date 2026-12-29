@@ -512,6 +512,10 @@ class GalleryWallTests(TestCase):
         )
         self.assertIsNotNone(finders.find('images/wall-leaves.jpg'))
 
+    def test_moonlight_through_leaves_has_its_own_image(self):
+        # In Black the same layer shows light through leaves at night
+        self.assertIsNotNone(finders.find('images/wall-leaves-night.jpg'))
+
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
 class ArtistLinkTests(TestCase):
