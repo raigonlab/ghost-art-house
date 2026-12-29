@@ -77,15 +77,16 @@
         return clamp(scrolled / travel) * (panels.length - 1);
     }
 
-    // The pictures cut: each later step arrives over the one before in a
-    // short tenth of the stretch between two steps, a clean change, not
-    // a long dissolve. The words take turns: a sentence fades out before
-    // the next one fades in, so two sentences never show at once
+    // The pictures blend: each later step dissolves in over the one
+    // before across the middle half of the stretch between two steps, so
+    // for a moment the two photos are seen through each other. The words
+    // take turns: a sentence fades out before the next one fades in, so
+    // two sentences never show at once
     function update() {
         const now = progress();
         panels.forEach(function (panel, index) {
             if (index > 0) {
-                panel.style.opacity = clamp((now - (index - 1) - 0.45) / 0.1);
+                panel.style.opacity = clamp((now - (index - 1) - 0.25) / 0.5);
             }
             words[index].style.opacity = clamp(
                 1 - Math.abs(now - index) / 0.45

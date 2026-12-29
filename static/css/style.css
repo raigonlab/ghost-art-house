@@ -1514,10 +1514,10 @@ h2 {
 
 /* With how-it-works.js: one frame that stays on screen while the page
    scrolls past it, the steps laid over each other. Each step takes
-   about half a screen of scroll, so the story moves on briskly */
+   about a third of a screen of scroll, so the story moves on briskly */
 .story-scroll {
-    height: 210vh;
-    height: 210svh;
+    height: 170vh;
+    height: 170svh;
 }
 
 .story-scroll .story-frame {
