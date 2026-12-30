@@ -1792,6 +1792,48 @@ code {
     height: 140svh;
 }
 
+/* The snap stops the script lays along the story; they only take
+   effect on a phone, below */
+.story-scroll {
+    position: relative;
+}
+
+.story-stop {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+/* On a phone each step takes a full screen of scrolling, and the page
+   stops at each one: a swipe moves one picture, up or down. The stops
+   reach past the fixed header's padding, so each photo fills the
+   screen; the last one stops where Live auctions begins, and from there
+   the page scrolls freely */
+@media (max-width: 767.98px) {
+    .story-snap {
+        scroll-snap-type: y proximity;
+    }
+
+    .story-scroll {
+        height: 300vh;
+        height: 300svh;
+    }
+
+    .story-stop {
+        top: calc(var(--stop) * 100svh);
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        scroll-margin-top: 4.5rem;
+    }
+
+    .story-stop-end {
+        top: 100%;
+        scroll-margin-top: 0;
+    }
+}
+
 .story-scroll .story-frame {
     position: sticky;
     top: 0;
