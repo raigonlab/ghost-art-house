@@ -411,6 +411,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_footer_closes_every_page_quietly` | Every page ends with the footer, without the student note | Design |
 | home | `test_footer_offers_the_ways_in_by_group` | Explore, Account and House, with a link to the privacy page | Footer |
 | home | `test_menu_offers_search_on_every_page` | The menu's magnifier leads to the auctions search, named Search auctions | #58 |
+| home | `test_menu_button_is_two_lines_named_for_screen_readers` | The phone's menu button is two lines named Menu, with no Bootstrap icon | Phone |
 | auctions | `test_search_from_the_menu_opens_the_search` | Arriving from the magnifier opens the panel with the cursor in Search | #58 |
 | auctions | `test_list_alone_keeps_the_search_folded` | The list alone keeps the panel folded and takes no focus | #58 |
 | accounts | `test_menu_offers_one_door_marked_on_register` | The menu has one Log in, marked as current on the register page too | #65 |
@@ -458,6 +459,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
 | home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
 | home | `test_bar_names_the_work_that_ends_first` | The story's bar names the work on sale that ends first, as "Ending first:" | Story |
+| home | `test_a_phone_gets_two_ways_in` | On a phone the bar offers Live auctions, then Sell your work | Phone |
+| home | `test_ending_first_and_artists_wait_for_a_wider_screen` | Ending first and the word for artists show from a tablet up | Phone |
 | home | `test_three_steps_each_with_its_picture` | Three steps, each with its fixed photo: the artist in the studio, the hand with the brush, and a large work in a calm, sunlit living room | Story |
 | home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
 | home | `test_says_plainly_what_the_site_is` | With or without a story, the first screen says "Original art, sold at auction." | Story |
@@ -489,7 +492,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_theme_changes_only_by_post` | The theme cannot be changed by a link (GET is refused) | Theme |
 | home | `test_unknown_choice_changes_nothing` | An unknown theme sets no cookie | Theme |
 | home | `test_never_returns_to_another_site` | A way back to another site is not followed | Theme |
-| home | `test_switch_marks_the_theme_in_use` | The switch marks the theme in use as pressed | Theme |
+| home | `test_switch_marks_the_theme_in_use` | The switch marks the theme in use as pressed, named Dark (Black) and Light (White) | Theme |
+| home | `test_theme_is_chosen_in_the_menu_not_the_footer` | The half-filled circle named Theme opens the choices in the menu; the footer has none | Theme |
 | artworks | `test_room_image_is_optional` | An artwork is valid without a photo in a room | Room photo |
 | artworks | `test_room_image_is_saved_with_the_artwork` | The artist can add a photo in a room | Room photo |
 | artworks | `test_room_image_in_another_format_is_refused` | A room photo in another format is refused, as for the main image | Room photo |
@@ -1184,9 +1188,9 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open http://127.0.0.1:8001/accounts/login/ as a visitor | Black: dark ground, light text, a light "Log in" button, dark fields; "Black / White" in the footer with Black underlined | Pass on the development server |
+| Open http://127.0.0.1:8001/accounts/login/ as a visitor | Black: dark ground, light text, a light "Log in" button, dark fields; "Black / White" in the footer with Black underlined (on 30 December the choice moved to the menu, as Dark (Black) and Light (White): see Review fixes) | Pass on the development server |
 | Open Ring's page, http://127.0.0.1:8001/artworks/25/ | Black: the details, lines and "Log in to bid" button readable on the dark ground | Pass on the development server |
-| Click "White" in the footer | The same page returns in White, with White underlined | Pending |
+| Choose Light (White) from the half-filled circle in the menu | The same page returns in White, with Light underlined | Pass on the development server |
 | Close the browser, open the site again | It opens in the theme last chosen | Pending |
 | As a visitor, open the home page in White and scroll past the story | A pale wall, dark grey frames, the sold works under the wall, a warm light | Pending |
 | As `collector-a` (site), pay with the test card in Black | Stripe's card fields are dark and readable; the payment goes through | Pending |
@@ -1357,6 +1361,13 @@ Small changes from Rai's review, checked on the development server with headless
 | As `collector-b` (site), open http://127.0.0.1:8001/checkout/10/purchase/ at 768 px wide | The work above the paper, each order line on one line; side by side again from 1024 px (#67) | Pass on the development server; Rai checked and approved on 30 December |
 | As a visitor (site), open the main pages at 390 px wide: auctions, an artwork, log in, register, for artists, privacy, a purchase, my artworks | Nothing cut or overlapping; one column; menu folded; Filter and the view pill side by side | Pass on the development server (headless Chrome at 390 px, 30 December) |
 | As a visitor (site), Black theme, open http://127.0.0.1:8001/accounts/login/ and log in with a wrong password | The error note reads in dark ink on the light paper, in a fine-lined box with no fill, as in White | Pass on the development server |
+| As a visitor (site), open http://127.0.0.1:8001/ at 375 × 812 and 375 × 667 | The story's words stand above the bar at every step; nothing overlaps | Pass on the development server |
+| The same, at 375 px wide | Only Live auctions (light button) and Sell your work in the bar; Ending first and Artists show from 768 px up | Pass on the development server |
+| The same, press the menu button | Two fine lines with no box turn into a cross; Search, Auctions, Sell, Log in and Theme stand wide apart, on the logo's left edge | Pass on the development server |
+| As a visitor (site), scroll to Live auctions at 375 px wide | Two columns of works, the right one a step lower, each caption whole; nothing touches the screen's edges | Pass on the development server |
+| As a visitor (site), on a wide screen press the half-filled circle in the menu, then Light | A small panel shows Theme · Dark · Light, the current one underlined; Light reloads the same page in the light theme and the menu then marks Light | Pass on the development server |
+| The same on a phone, in the open menu | Theme opens Dark · Light under it; the footer has no theme switch | Pass on the development server |
+| With the keyboard only, Tab to the circle and press Enter, then Tab to Dark | The panel opens and closes with Enter; focus is visible on each choice | Pending |
 
 ## User Story Testing
 

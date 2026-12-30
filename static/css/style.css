@@ -2401,30 +2401,92 @@ code {
     grid-template-columns: 8rem 1fr;
 }
 
+/* The theme's choices, opened from the half-filled circle in the menu.
+   They take the menu's own colour, so they read on every header: the
+   chosen one is full and underlined, the other a little quieter */
+.nav-theme-menu summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.nav-theme-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .theme-switch {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0.25rem 0 0.75rem 1.4rem;
+    color: var(--ink);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.page-wall .theme-switch {
+    color: var(--wall-ink);
+}
+
+.site-header-over .theme-switch {
+    color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+    .theme-switch {
+        font-size: 0.875rem;
+    }
 }
 
 .theme-switch button {
-    padding: 0;
+    padding: 0.25rem 0;
     border: 0;
     background: none;
-    color: var(--muted);
+    color: inherit;
+    opacity: 0.75;
     font: inherit;
     letter-spacing: inherit;
     text-transform: inherit;
 }
 
+.theme-switch button:hover,
 .theme-switch button[aria-pressed="true"] {
-    color: var(--ink);
+    opacity: 1;
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: 0.3em;
 }
 
-.page-wall .theme-switch button[aria-pressed="true"] {
-    color: var(--wall-ink);
+.theme-label {
+    margin: 0;
+    opacity: 0.75;
+}
+
+/* From a tablet up the choices open in a small panel under the circle,
+   on the header's own band */
+@media (min-width: 768px) {
+    .nav-theme-item {
+        position: relative;
+    }
+
+    .theme-switch {
+        position: absolute;
+        top: calc(100% + 1rem);
+        right: 0;
+        z-index: 10;
+        gap: 1.25rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--wall-line, var(--line));
+        background-color: rgba(var(--header-glass), 0.98);
+        white-space: nowrap;
+    }
 }
 
 /* Search and filters on the auctions page: one quiet row of fields,
