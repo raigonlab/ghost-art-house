@@ -2377,6 +2377,36 @@ code {
     padding-top: 3rem;
 }
 
+/* Drift or Grid (#60): two quiet links in the data voice, on the count's
+   line, under the Filter button. The current one is in full ink */
+.view-switch {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.view-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--wall-muted, var(--muted));
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.view-option:hover,
+.view-option[aria-current="true"] {
+    color: var(--wall-ink, var(--ink));
+}
+
+.view-option[aria-current="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+}
+
 .filter-icon {
     flex: none;
 }
@@ -2389,6 +2419,17 @@ code {
 @media (min-width: 768px) {
     .auction-head .section-more summary {
         top: 3.5rem;
+    }
+
+    .auction-head .section-title {
+        position: relative;
+    }
+
+    .view-switch {
+        position: absolute;
+        right: 0;
+        bottom: 2rem;
+        margin-top: 0;
     }
 
     .auction-head .section-button {

@@ -15,6 +15,22 @@
             {% else %}
                 <p class="section-count">{{ auctions|length }} live auction{{ auctions|length|pluralize }}</p>
             {% endif %}
+            <!-- How to hang the works (#60): the Drift, to look at them
+                 as on a wall, or the Grid, to compare. Plain links that
+                 keep the search and filters; the server remembers -->
+            <nav class="view-switch" aria-label="View">
+                {% for option in view_options %}
+                    <a class="view-option" href="{{ option.href }}"{% if option.current %} aria-current="true"{% endif %}>
+                        {% if option.name == 'grid' %}
+                            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z" fill="currentColor"/></svg>
+                            Grid
+                        {% else %}
+                            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 1h3v4H1zM8 2h3v3H8zM4 7h4v4H4z" fill="currentColor"/></svg>
+                            Drift
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </nav>
         </div>
 
         <!-- Search and filters, folded behind one button so the works come
@@ -48,14 +64,38 @@
     </div>
 
     {% if auctions %}
-        <!-- The Drift, as on the home page (#59): a still composition on
-             an invisible grid, each work in its own place, never shuffled.
-             The first four load at once; the rest as the page scrolls -->
-        <ul class="drift" aria-label="Live auctions">
-            {% for auction in auctions %}
-                {% include 'includes/drift_item.html' with work=auction.artwork price=auction.current_price ends_at=auction.ends_at eager=4 %}
-            {% endfor %}
-        </ul>
+        {% if view == 'grid' %}
+            <!-- Grid: one 4:5 frame for every work, evenly spaced, so
+                 works compare easily. The whole image waits on the
+                 artwork page -->
+            <ul class="auction-grid">
+                {% for auction in auctions %}
+                    <li class="auction-card">
+                        <a href="{% url 'artworks:detail' auction.artwork.pk %}">
+                            <span class="auction-picture">
+                                <img{% if auction.artwork.is_mono %} class="work-mono"{% endif %} src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
+                            </span>
+                            <!-- Title, price and time left: always visible, never only on hover -->
+                            <span class="auction-caption">
+                                <!-- Two lines: the work in the text voice, the data in the mono voice -->
+                                <span class="auction-line"><span class="auction-title">{{ auction.artwork.title }}</span> <span class="auction-artist">by {{ auction.artwork.artist.display_name }}</span></span>
+                                <span class="auction-data">€{{ auction.current_price|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
+                            </span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <!-- The Drift, as on the home page (#59): a still composition
+                 on an invisible grid, each work in its own place, never
+                 shuffled. The first four load at once; the rest as the
+                 page scrolls -->
+            <ul class="drift" aria-label="Live auctions">
+                {% for auction in auctions %}
+                    {% include 'includes/drift_item.html' with work=auction.artwork price=auction.current_price ends_at=auction.ends_at eager=4 %}
+                {% endfor %}
+            </ul>
+        {% endif %}
     {% elif filtered %}
         <p class="auction-empty">No live auctions match your search. <a href="{% url 'auctions:list' %}">See every auction</a></p>
     {% else %}
