@@ -11,12 +11,15 @@ Only the demo artworks change, and only through the models' own rules:
    seed_demo gave them;
 4. Hook is always left waiting for collector-a's payment, with a fresh
    48 hours, so the assessor can try the "Pay now" notice and checkout.
-   If a real user has bid on it, its auction is only extended.
+   Once collector-a has paid for it, the demo purchase is removed and
+   Hook waits again, so anyone may try the payment. If a real user has
+   bid on it or bought it, it is left to them.
 5. A site seeded when Knot was the demo sale moves the sale to Pillar
    once: Knot's demo sale is removed and both are put in their demo
    state. Never if a real user bought Knot or bid on Pillar.
-Paid sales, payments still within their deadline, pending artworks and
-other users' auctions are left as they are.
+Paid sales (except collector-a's demo purchase of Hook), payments still
+within their deadline, pending artworks and other users' auctions are
+left as they are.
 
 Usage: python manage.py refresh_demo
 """
@@ -111,6 +114,7 @@ class Command(BaseCommand):
         Leave the artwork waiting for collector-a's payment, and say what
         was done. A real user's bid or win is never taken away.
         """
+        self.remove_demo_purchase(artwork, collectors)
         order = Order.objects.filter(
             auction__artwork=artwork,
             status=Order.Status.AWAITING_PAYMENT,
@@ -141,6 +145,27 @@ class Command(BaseCommand):
             seed.set_state(artwork, pay_now, collectors)
             return 'Waiting for payment'
         return 'Left as they are'
+
+    def remove_demo_purchase(self, artwork, collectors):
+        """
+        Remove collector-a's paid demo purchase of this artwork, so it can
+        wait for payment again. A purchase by a real user, or an auction
+        a real user bid on, is never touched.
+        """
+        order = Order.objects.filter(
+            auction__artwork=artwork,
+            status=Order.Status.PAID,
+            buyer=collectors[0],
+        ).first()
+        if order is None:
+            return
+        auction = order.auction
+        if auction.bids.exclude(bidder__in=collectors).exists():
+            return
+        # Order, then bids, then auction: each protects the next one
+        order.delete()
+        auction.bids.all().delete()
+        auction.delete()
 
     def move_old_sale(self, demo, collectors):
         """

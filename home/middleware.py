@@ -24,8 +24,9 @@ class DemoRefreshMiddleware:
     The live site is assessed weeks after its last deploy, when every demo
     auction would be over and Hook's 48 hours to pay long gone. Free hosting
     runs no scheduled tasks, so a visit does the work: at most once an hour,
-    if Hook's payment has less than a day left, refresh_demo runs, the same
-    command a deploy runs. It touches only the demo artworks.
+    if Hook's payment has less than a day left, or collector-a has paid for
+    it, refresh_demo runs, the same command a deploy runs. It touches only
+    the demo artworks.
     Off unless the DEMO_AUTO_REFRESH environment variable is True.
     Middleware pattern from Django's documentation:
     https://docs.djangoproject.com/en/5.2/topics/http/middleware/
