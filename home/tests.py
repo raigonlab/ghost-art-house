@@ -66,6 +66,15 @@ class StoryHeroTests(TestCase):
             html=True,
         )
 
+    def test_a_phone_caption_keeps_to_title_and_data(self):
+        # On a phone the artist's name steps out of the Drift's caption,
+        # so it keeps to two lines; the work's own page names the artist
+        self.on_sale('Ring')
+        response = self.client.get('/')
+        self.assertContains(
+            response, '<span class="drift-artist d-none d-md-inline">'
+        )
+
     def test_ending_first_and_artists_wait_for_a_wider_screen(self):
         self.on_sale('Ring')
         response = self.client.get('/')
@@ -498,16 +507,20 @@ class WayOnTests(TestCase):
     def test_footer_offers_the_house_email(self):
         # One way to reach the house, on every page (#57)
         response = self.client.get('/auctions/')
-        # The arrow and the hidden note say it opens the email app (#62)
+        # The arrow and the hidden note say it opens the email app (#62).
+        # The arrow is drawn, not the character, which an iPhone turns
+        # into a coloured emoji
         self.assertContains(
             response,
-            '<a href="mailto:create@raigonlab.com" '
-            'title="create@raigonlab.com">Contact '
-            '<span aria-hidden="true">↗</span>'
-            '<span class="visually-hidden"> (opens your email app)</span>'
-            '</a>',
-            html=True,
+            '<a class="footer-contact" href="mailto:create@raigonlab.com" '
+            'title="create@raigonlab.com">Contact',
         )
+        self.assertContains(response, 'class="contact-arrow"')
+        self.assertContains(
+            response,
+            '<span class="visually-hidden"> (opens your email app)</span>',
+        )
+        self.assertNotContains(response, '↗')
 
     def test_footer_offers_one_way_to_sell(self):
         response = self.client.get('/auctions/')
