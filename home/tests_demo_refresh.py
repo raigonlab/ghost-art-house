@@ -75,6 +75,17 @@ class DemoAutoRefreshTests(DemoTestCase):
         self.assertEqual(self.hook_waiting().payment_due_at, due)
 
     @override_settings(DEMO_AUTO_REFRESH=True)
+    @override_settings(DEMO_AUTO_REFRESH=True)
+    def test_hook_waits_again_once_collector_a_has_paid(self):
+        hook_orders().update(
+            status=Order.Status.PAID, paid_at=timezone.now()
+        )
+        self.client.get('/')
+        self.assertGreater(
+            self.hook_waiting().payment_due_at,
+            timezone.now() + timedelta(hours=40),
+        )
+
     def test_looks_once_an_hour_at_most(self):
         self.client.get('/')
         due = self.hook_due_in(1)

@@ -215,15 +215,46 @@ class RefreshDemoPayNowTests(DemoTestCase):
             Order.objects.filter(auction__artwork__title='Hook').exists()
         )
 
-    def test_paid_hook_is_left_as_it_is(self):
+    def pay_for_hook(self, buyer=None):
+        """Hook's order is paid, by collector-a unless a buyer is given."""
+        orders = Order.objects.filter(auction__artwork__title='Hook')
+        if buyer:
+            orders.update(buyer=buyer)
+        orders.update(status=Order.Status.PAID, paid_at=timezone.now())
+
+    def test_hook_paid_by_collector_a_waits_for_payment_again(self):
+        # Anyone may try the payment: the next assessor still finds it
         self.refresh()
-        Order.objects.filter(auction__artwork__title='Hook').update(
-            status=Order.Status.PAID
+        self.pay_for_hook()
+        self.refresh()
+        order = self.hook_order()
+        self.assertEqual(order.buyer.username, 'collector-a')
+        self.assertGreater(
+            order.payment_due_at, timezone.now() + timedelta(hours=40)
+        )
+        self.assertFalse(Order.objects.filter(
+            auction__artwork__title='Hook', status=Order.Status.PAID
+        ).exists())
+
+    def test_hook_bought_by_a_real_user_is_left_as_it_is(self):
+        self.refresh()
+        buyer = User.objects.create_user(username='assessor', password='x')
+        self.pay_for_hook(buyer)
+        self.refresh()
+        order = Order.objects.get(auction__artwork__title='Hook')
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertEqual(order.buyer, buyer)
+
+    def test_other_paid_sales_by_collector_a_are_left_as_they_are(self):
+        self.refresh()
+        self.pay_for_hook()
+        heat = Order.objects.get(auction__artwork__title='Heat')
+        Order.objects.filter(pk=heat.pk).update(
+            status=Order.Status.PAID, paid_at=timezone.now()
         )
         self.refresh()
-        self.assertEqual(
-            Auction.objects.filter(artwork__title='Hook').count(), 2
-        )
+        heat.refresh_from_db()
+        self.assertEqual(heat.status, Order.Status.PAID)
 
     def test_reports_the_payment_waiting(self):
         self.assertIn('Waiting for payment: Hook', self.refresh())
