@@ -245,6 +245,14 @@ class AuctionListTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'auctions/auction_list.html')
 
+    def test_works_hang_on_the_drift(self):
+        # The auctions hang like Live auctions on the home page (#59)
+        make_auction(self.artwork, starting_price=Decimal('120.00'))
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'includes/drift_item.html')
+        self.assertContains(response, '<ul class="drift"')
+        self.assertNotContains(response, 'class="auction-grid"')
+
     def test_search_from_the_menu_opens_the_search(self):
         # The menu's magnifier opens the panel, the cursor in the words
         response = self.client.get(self.url, {'search': '1'})
