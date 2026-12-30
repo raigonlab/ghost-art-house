@@ -447,10 +447,14 @@ class WayOnTests(TestCase):
     def test_footer_offers_the_house_email(self):
         # One way to reach the house, on every page (#57)
         response = self.client.get('/auctions/')
+        # The arrow and the hidden note say it opens the email app (#62)
         self.assertContains(
             response,
             '<a href="mailto:create@raigonlab.com" '
-            'title="create@raigonlab.com">Contact</a>',
+            'title="create@raigonlab.com">Contact '
+            '<span aria-hidden="true">↗</span>'
+            '<span class="visually-hidden"> (opens your email app)</span>'
+            '</a>',
             html=True,
         )
 
