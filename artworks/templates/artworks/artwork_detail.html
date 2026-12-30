@@ -16,7 +16,8 @@
     <!-- The image itself is the button that opens the larger view -->
     <div class="artwork-image">
         <button type="button" class="artwork-enlarge" data-bs-toggle="modal" data-bs-target="#artwork-enlarged">
-            <img src="{{ artwork.image|picture:1600 }}" alt="{{ artwork.alt_text }}">
+            <!-- The size in cm keeps the image's shape before it loads -->
+            <img src="{{ artwork.image|picture:1600 }}" alt="{{ artwork.alt_text }}" width="{{ artwork.width_cm }}" height="{{ artwork.height_cm }}" style="--ratio: {{ artwork.width_cm }} / {{ artwork.height_cm }}">
             <span class="artwork-enlarge-label">Enlarge</span>
         </button>
         {% if artwork.room_image %}

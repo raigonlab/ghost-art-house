@@ -823,6 +823,15 @@ class ArtworkPageTests(TestCase):
         self.assertContains(response, 'aria-label="Close"')
         self.assertContains(response, self.artwork.alt_text, count=2)
 
+    def test_main_image_keeps_its_shape_before_it_loads(self):
+        # The work's size in cm reserves its place, so the price and the
+        # bid below never jump when the image arrives (Lighthouse CLS)
+        response = self.client.get(self.url)
+        w, h = self.artwork.width_cm, self.artwork.height_cm
+        self.assertContains(
+            response, f'width="{w}" height="{h}" style="--ratio: {w} / {h}"'
+        )
+
     def test_artwork_page_links_to_the_artist(self):
         profile = self.artist.artist_profile
         response = self.client.get(self.url)

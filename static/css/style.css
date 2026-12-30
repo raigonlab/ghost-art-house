@@ -707,6 +707,14 @@ code {
     max-height: 80vh;
 }
 
+/* With its ratio known, the image takes its width before it loads: the
+   column's width, or less when 80vh of height would be passed. If a photo's
+   shape differs from its size in cm, it is fitted whole, never stretched */
+.artwork-enlarge img[style] {
+    width: min(100%, calc(80vh * var(--ratio)));
+    object-fit: contain;
+}
+
 /* In the room, the work hangs in the shared thin frame, sized to the
    image itself so the frame never fills the space beside it */
 .page-artwork .artwork-enlarge img {
