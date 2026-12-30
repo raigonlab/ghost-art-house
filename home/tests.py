@@ -785,15 +785,26 @@ class ThemeTests(TestCase):
         self.assertContains(
             response,
             '<button type="submit" name="theme" value="black" '
-            'aria-pressed="true">Black</button>',
+            'aria-pressed="true">Dark</button>',
             html=True,
         )
         self.assertContains(
             response,
             '<button type="submit" name="theme" value="white" '
-            'aria-pressed="false">White</button>',
+            'aria-pressed="false">Light</button>',
             html=True,
         )
+
+    def test_theme_is_chosen_in_the_menu_not_the_footer(self):
+        # A small half-filled circle in the menu opens Theme: Dark, Light
+        response = self.client.get('/')
+        content = response.content.decode()
+        menu = content[content.index('id="main-menu"'):content.index('</nav>')]
+        footer = content[content.index('<footer'):]
+        self.assertIn('<summary class="nav-link nav-theme"', menu)
+        self.assertIn('aria-label="Theme"', menu)
+        self.assertIn('class="theme-switch"', menu)
+        self.assertNotIn('theme-switch', footer)
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
