@@ -430,6 +430,13 @@ class WayOnTests(TestCase):
         self.assertContains(response, '<footer class="site-footer">')
         self.assertNotContains(response, 'A student project')
 
+    def test_footer_says_the_house_ships_worldwide(self):
+        # A fact for collectors and artists alike (#61); Stripe is named
+        # on the payment page, where it matters
+        response = self.client.get('/auctions/')
+        self.assertContains(response, "No buyer's fee · Shipped worldwide")
+        self.assertNotContains(response, 'Payments by Stripe')
+
     def test_footer_offers_the_ways_in_by_group(self):
         response = self.client.get('/auctions/')
         self.assertContains(response, '<nav class="footer-links"')
