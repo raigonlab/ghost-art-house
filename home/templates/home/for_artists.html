@@ -31,21 +31,36 @@
         <h2 id="steps-heading">How a sale works</h2>
         <p class="section-count">Four steps · 5% commission, never more</p>
     </div>
-    <details class="section-more">
-        <summary>Questions <span class="section-toggle" aria-hidden="true">+</span></summary>
-        <ol class="steps steps-four">
-            <li><span class="step-number">01</span><strong>What does it cost?</strong>5% of the final price, never more. Shipping and the frame are yours in full.</li>
-            <li><span class="step-number">02</span><strong>Who sets the price?</strong>You do: the starting price, the shipping and the frame.</li>
-            <li><span class="step-number">03</span><strong>What if the winner does not pay?</strong>The winner pays within 48 hours. If not, the sale is cancelled and you can relist the work.</li>
-            <li><span class="step-number">04</span><strong>Who chooses the works?</strong>A curator sees every work first. If it is not approved, you are told why.</li>
-        </ol>
-    </details>
     <ol class="steps steps-four artists-steps">
         <li><span class="step-number">01</span><strong>Hang it</strong>Upload a photo, the size, the price and where it ships from.</li>
         <li><span class="step-number">02</span><strong>The curator looks</strong>Approved works go to auction; if not, you are told why.</li>
         <li><span class="step-number">03</span><strong>Collectors bid</strong>Each bid must beat the last. You watch the price rise.</li>
         <li><span class="step-number">04</span><strong>It leaves the studio</strong>The winner pays, you see their address, and you send the work.</li>
     </ol>
+    <!-- Under the steps, the questions an artist asks before selling:
+         one button opens them, and each question opens its own answer.
+         No numbers, so they never read as more steps (#70) -->
+    <details class="faq">
+        <summary>FAQ <span class="section-toggle" aria-hidden="true">+</span></summary>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>What does it cost?</summary>
+                <p>5% of the final price, never more. Shipping and the frame are yours in full.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Who sets the price?</summary>
+                <p>You do: the starting price, the shipping and the frame.</p>
+            </details>
+            <details class="faq-item">
+                <summary>What if the winner does not pay?</summary>
+                <p>The winner pays within 48 hours. If not, the sale is cancelled and you can relist the work.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Who chooses the works?</summary>
+                <p>A curator sees every work first. If it is not approved, you are told why.</p>
+            </details>
+        </div>
+    </details>
 </section>
 
 <!-- 3. Proof from the real data: works sold here -->

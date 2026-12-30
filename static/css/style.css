@@ -2218,6 +2218,7 @@ code {
 
 .section-count,
 .section-more summary,
+.faq > summary,
 .section-button,
 .step-number,
 .sold-data {
@@ -2235,6 +2236,7 @@ code {
 /* The button: a pill with a plus that turns into a cross when open.
    A plain link that leads on (Submit an artwork) wears the same pill */
 .section-more summary,
+.faq > summary,
 .section-button {
     display: inline-flex;
     align-items: center;
@@ -2257,6 +2259,7 @@ code {
 }
 
 .section-more summary:hover,
+.faq > summary:hover,
 .section-button:hover {
     border-color: var(--wall-ink, var(--ink));
 }
@@ -2268,7 +2271,8 @@ code {
     transition: transform 0.2s ease;
 }
 
-.section-more[open] .section-toggle {
+.section-more[open] .section-toggle,
+.faq[open] > summary .section-toggle {
     transform: rotate(45deg);
 }
 
@@ -2966,6 +2970,64 @@ code {
 
 .artists-steps {
     margin-top: 1rem;
+}
+
+/* The FAQ under the steps: the shared round button, then a plain list
+   of questions, one line each, parted by fine rules, with no box and no
+   numbers. Each question opens its answer under it */
+.faq {
+    margin-top: 2.5rem;
+}
+
+.faq > summary {
+    margin-top: 0;
+}
+
+.faq > summary::-webkit-details-marker,
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-list {
+    max-width: 44rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--wall-line, var(--line));
+}
+
+.faq-item {
+    border-bottom: 1px solid var(--wall-line, var(--line));
+}
+
+.faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+/* A thin plus at the end of each question turns into a cross when open */
+.faq-item summary::after {
+    content: "+";
+    flex: none;
+    transition: transform 0.2s ease;
+}
+
+.faq-item[open] summary::after {
+    transform: rotate(45deg);
+}
+
+.faq-item p {
+    margin: 0;
+    padding: 0 0 1.25rem;
+    color: var(--wall-muted, var(--muted));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq-item summary::after {
+        transition: none;
+    }
 }
 
 /* 4. The artists: a tile each, its words on the left and one of the
