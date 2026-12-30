@@ -1434,7 +1434,18 @@ code {
     max-width: none;
 }
 
-@media (min-width: 768px) {
+/* On a tablet in portrait the paper beside the work was too narrow for
+   the order's lines (#67): the action cards stack, as on a phone, and
+   stand side by side only from 1024 px */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+    .door.receipt {
+        grid-template-columns: 1fr;
+        width: min(100%, 44rem);
+        min-height: 0;
+    }
+}
+
+@media (min-width: 1024px) {
     .receipt-picture {
         align-items: flex-start;
         margin: 2.5px 0 2.5px 2.5px;
