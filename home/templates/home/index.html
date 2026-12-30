@@ -41,18 +41,27 @@
         </ol>
         <!-- Always at hand, whatever step is showing -->
         <div class="story-bar">
+            <!-- From a tablet up: Explore and How it works, then the work
+                 ending first and a word for artists. On a phone only two
+                 ways in: the live auctions, then selling -->
             <p class="story-actions">
-                <a class="btn btn-light" href="#explore">Explore the works</a>
-                <a class="story-link" href="#how-it-works">How it works</a>
+                <a class="btn btn-light d-none d-md-inline-block" href="#explore">Explore the works</a>
+                <a class="story-link d-none d-md-inline" href="#how-it-works">How it works</a>
+                <a class="btn btn-light d-md-none" href="#explore">Live auctions</a>
+                {% if user.artist_profile %}
+                    <a class="story-link d-md-none" href="{% url 'artworks:submit' %}">Sell your work</a>
+                {% else %}
+                    <a class="story-link d-md-none" href="{% url 'home:for_artists' %}">Sell your work</a>
+                {% endif %}
             </p>
             {% if ending_first %}
                 <!-- A real work on sale, labelled so it is not taken for
                      the one in the photos -->
                 {% for auction in ending_first.live_auctions %}
-                    <p class="story-shown">Ending first: <a href="{% url 'artworks:detail' ending_first.pk %}">{{ ending_first.title }}</a> by <a href="{% url 'accounts:artist' ending_first.artist.pk %}">{{ ending_first.artist.display_name }}</a> · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
+                    <p class="story-shown d-none d-md-block">Ending first: <a href="{% url 'artworks:detail' ending_first.pk %}">{{ ending_first.title }}</a> by <a href="{% url 'accounts:artist' ending_first.artist.pk %}">{{ ending_first.artist.display_name }}</a> · €{{ auction.price_now|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</p>
                 {% endfor %}
             {% endif %}
-            <p class="story-artists">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
+            <p class="story-artists d-none d-md-block">Artists: <a href="{% url 'artworks:submit' %}">sell your work</a></p>
         </div>
     </div>
 </section>

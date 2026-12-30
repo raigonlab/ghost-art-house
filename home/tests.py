@@ -48,6 +48,32 @@ class StoryHeroTests(TestCase):
         self.assertEqual(response.context['ending_first'], first)
         self.assertContains(response, 'Ending first:')
 
+    def test_a_phone_gets_two_ways_in(self):
+        # On a phone the bar keeps only two buttons: Live auctions first,
+        # then Sell your work, which leads visitors to the For artists page
+        self.on_sale('Ring')
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            '<a class="btn btn-light d-md-none" href="#explore">'
+            'Live auctions</a>',
+            html=True,
+        )
+        self.assertContains(
+            response,
+            '<a class="story-link d-md-none" href="/for-artists/">'
+            'Sell your work</a>',
+            html=True,
+        )
+
+    def test_ending_first_and_artists_wait_for_a_wider_screen(self):
+        self.on_sale('Ring')
+        response = self.client.get('/')
+        self.assertContains(response, 'class="story-shown d-none d-md-block"')
+        self.assertContains(
+            response, 'class="story-artists d-none d-md-block"'
+        )
+
     def test_three_steps_each_with_its_picture(self):
         artwork = self.on_sale('Ring')
         response = self.client.get('/')
@@ -148,6 +174,15 @@ class NavigationTests(TestCase):
             'Ghost Art House</a>',
             html=True,
         )
+
+    def test_menu_button_is_two_lines_named_for_screen_readers(self):
+        # Two fine lines that turn into a cross while the menu is open
+        response = self.client.get('/')
+        self.assertContains(
+            response, '<span class="menu-icon" aria-hidden="true"></span>'
+        )
+        self.assertNotContains(response, 'navbar-toggler-icon')
+        self.assertContains(response, 'aria-label="Menu"')
 
     def test_menu_offers_search_on_every_page(self):
         # A magnifier leads to the auctions search (#58), named for
