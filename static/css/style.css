@@ -2014,11 +2014,10 @@ code {
     transform: rotate(45deg);
 }
 
-/* Open, the answers (or the filters) sit inside one fine outline, so
+/* Open, the answers sit inside one fine outline, so
    they read apart from the page's own content. The panel is clear: the
    wall and its light show through, as everywhere else in the room */
-.section-more .steps,
-.section-more .auction-filters {
+.section-more .steps {
     margin-top: 2rem;
     padding: 0 1.5rem;
     border: 1px solid var(--wall-line, var(--line));
@@ -2300,14 +2299,16 @@ code {
 }
 
 /* Search and filters on the auctions page: one quiet row of fields,
-   labelled in the data voice, that wraps on small screens. They lie on
-   the shared soft panel under the Filter button */
+   labelled in the data voice, that wraps on small screens. No box
+   around them (#64): each field has its own outline, and the fine rule
+   above already parts them from the title, so the fields start on the
+   page's left edge */
 .section-more .auction-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 1rem;
-    padding: 1.5rem;
+    margin-top: 2rem;
 }
 
 .auction-filter {
@@ -2348,6 +2349,14 @@ code {
 [data-theme="black"] .auction-filters .form-control,
 [data-theme="black"] .auction-filters .form-select {
     border-color: rgba(232, 232, 230, 0.55);
+}
+
+/* A list left on its first choice ("Any style") is not a choice yet:
+   its words wait in the muted voice, like the search's placeholder, and
+   take the full ink once a filter is chosen, so the active filters show
+   at a glance (#64) */
+.auction-filters .form-select:has(option[value=""]:checked) {
+    color: var(--wall-muted, var(--muted));
 }
 
 /* The open list of choices keeps a solid ground, or its words would
