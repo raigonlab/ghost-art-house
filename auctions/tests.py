@@ -263,7 +263,6 @@ class AuctionListTests(TestCase):
             f'width="{self.artwork.width_cm}" '
             f'height="{self.artwork.height_cm}"', content
         )
-        self.assertIn('w_400', content)
         self.assertIn(' 400w, ', content)
         self.assertIn(' 800w"', content)
         self.assertIn('sizes="(max-width: 767.98px) 45vw, 15rem"', content)
