@@ -1441,7 +1441,9 @@ Checked on 23 December 2026 with `pycodestyle` 2.15, the PEP8 checker behind the
 
 Checked again on 30 December 2026, after the review fixes, with the same command: no warnings, Pass.
 
-Pending: paste each custom Python file into the CI Python Linter (https://pep8ci.herokuapp.com/) for the screenshots.
+Checked again on 30 December 2026, after the mentor's fixes and the self-renewing demo: no issues in 69 Python files, Pass.
+
+![pycodestyle: no PEP8 issues in 69 Python files](documentation/validation/python.png)
 
 ### JavaScript
 
@@ -1454,7 +1456,7 @@ Checked on 23 December 2026 with JSHint 2 on the four scripts: `checkout.js`, `h
 
 Checked again on 30 December 2026 on all six scripts, now with `drop-zone.js` and `view-switch.js`, with the stricter settings: no warnings, Pass.
 
-Pending: paste each script into https://jshint.com/ for the screenshots.
+![JSHint: no problems found in 6 files](documentation/validation/js.png)
 
 ### HTML and CSS
 
@@ -1471,10 +1473,21 @@ Checked again on 30 December 2026 with the same checker, on saved copies of twen
 | Result | Fix |
 | --- | --- |
 | Nineteen pages: no errors | None needed: Pass |
-| The page that does not exist reported errors | The saved copy was Django's own debug page, shown locally because `DEBUG` is on, not our `404.html`. Our 404 is checked on the live site, where `DEBUG` is off: Pending |
+| The page that does not exist reported errors | The saved copy was Django's own debug page, shown locally because `DEBUG` is on, not our `404.html`. Our 404 was checked on the live site, where `DEBUG` is off, on 30 December: Pass |
 | `style.css` through the same checker's CSS mode reported errors only for modern properties it does not know (`overflow-x: clip`, `margin-inline`, `padding-block`, `inset`, `backdrop-filter`, `text-underline-offset`) and for colours built from CSS variables | Not errors in the stylesheet: browsers support them. The official Jigsaw validator, by the live site's URL, gives the result recorded for the assessment: Pending |
 
-Pending, by hand for the screenshots: the W3C validator refuses automated requests. Each page's source goes into https://validator.w3.org/#validate_by_input and `style.css` into https://jigsaw.w3.org/css-validator/#validate_by_input.
+The W3C's online validators have been offline since 20 December 2026, after an intrusion into W3C's systems through the HTML validator's code ([W3C status](https://status.w3.org/incidents/rldclvrkyfxb)); the CSS validator was suspended too. So the final check runs the same Nu checker locally, on the live site's pages.
+
+Checked on 30 December 2026 with vnu 20.6.30 on fifteen pages downloaded from https://ghost-art-house.onrender.com: home, auctions (Drift and Grid), an artwork, an artist, For artists, privacy, log in, create an account and the 404 page as a visitor; the account page and checkout as `collector-a`; My artworks, Submit an artwork and the artist profile form as `rai`.
+
+| Result | Fix |
+| --- | --- |
+| Fifteen pages: no errors | None needed: Pass |
+| Two warnings, "Possible misuse of aria-label", on the Drift's list on the home and auctions pages | Kept: a list may carry a name ("Live auctions"), which tells a screen reader what the list holds; the checker warns only because some readers ignore names on lists |
+
+![Nu Html Checker: no errors in fifteen live pages](documentation/validation/html.png)
+
+Pending: `style.css` through the Jigsaw CSS validator run locally, while the online one is offline.
 
 ## Lighthouse
 
