@@ -73,6 +73,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Renews the demo for the assessor, when DEMO_AUTO_REFRESH is True
+    'home.middleware.DemoRefreshMiddleware',
     # Closes ended auctions and expires unpaid orders on each request
     'checkout.middleware.AuctionClockMiddleware',
 ]
@@ -164,6 +166,12 @@ MEDIA_URL = '/media/'
 
 # Payments: Stripe in test mode. The keys come only from the environment;
 # the webhook secret proves that a notification really came from Stripe.
+
+# The live demo renews itself on visits (home/middleware.py). Off unless
+# set, so local work and tests never change the demo by surprise
+DEMO_AUTO_REFRESH = (
+    os.environ.get('DEMO_AUTO_REFRESH', 'False').lower() == 'true'
+)
 
 STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', '')
 STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')

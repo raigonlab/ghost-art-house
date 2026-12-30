@@ -475,6 +475,8 @@ Neon was chosen because its free database does not expire.
 
    `refresh_demo` then gives the demo auctions new end dates, so the site never shows every auction over. Open auctions keep their bids and get a later end; demo artworks that ended unsold are auctioned again. Hook is always left waiting for `collector-a`'s payment, with a fresh 48 hours, so the payment can be tried at any time. Paid sales, payments still within their 48 hours and other users' auctions are left as they are.
 
+   A deploy is not enough on its own: the site may be assessed weeks after the last one, when every demo auction would be over and Hook's 48 hours long gone. Free hosting runs no scheduled tasks, so with `DEMO_AUTO_REFRESH` set to `True`, a visit does the work: at most once an hour, if Hook's payment has less than a day left, the site runs `refresh_demo` itself. My mentor found the payment impossible to try, which led to this.
+
 4. Set the start command:
 
    ```bash
@@ -496,6 +498,7 @@ Neon was chosen because its free database does not expire.
    | `STRIPE_WEBHOOK_SECRET` | Signing secret of the live site's webhook, see below |
    | `DEMO_PASSWORD` | Password of the demo artists and collectors, shared below |
    | `DEMO_ADMIN_PASSWORD` | Password of the `curator` admin account; different from `DEMO_PASSWORD`, strong, and never written in the repository |
+   | `DEMO_AUTO_REFRESH` | `True` on the live site, so the demo renews itself between deploys (see below) |
 
 6. Select **Deploy web service**. Render then publishes every push to `main`.
 
