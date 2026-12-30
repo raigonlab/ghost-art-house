@@ -406,9 +406,13 @@ class WayOnTests(TestCase):
     auctions, and a footer closes each page."""
 
     def test_home_page_leads_to_all_auctions(self):
+        # The way on wears the shared pill, on the left edge (#56)
         response = self.client.get('/')
         self.assertContains(
-            response, '<a href="/auctions/">See all auctions</a>', html=True
+            response,
+            '<a class="section-button" href="/auctions/">See all auctions '
+            '<span aria-hidden="true">→</span></a>',
+            html=True,
         )
 
     def test_footer_closes_every_page_quietly(self):

@@ -97,7 +97,6 @@ body {
 .artwork-more summary,
 .checkout-step,
 .certificate dt,
-.home-more,
 .footer-base,
 .footer-links h2,
 .footer-cta {
@@ -1428,8 +1427,13 @@ code {
 }
 
 /* Home: the way on to every live auction, after the wall */
+/* The way on to every auction: the shared pill, on the left edge */
 .home-more {
     margin-top: 3rem;
+}
+
+.home-more .section-button {
+    margin-top: 0;
 }
 
 /* Footer: quiet, small and aligned with the content */
@@ -1805,10 +1809,6 @@ code {
 .page-wall .site-name,
 .page-wall .site-header .nav-link,
 .page-wall .drift-title,
-.page-wall .home-more a {
-    color: var(--wall-ink);
-}
-
 .page-wall .drift-artist,
 .page-wall .drift-data,
 .page-wall .site-footer {
