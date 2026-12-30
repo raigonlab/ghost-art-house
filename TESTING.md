@@ -1568,8 +1568,8 @@ Each main page is checked at phone, tablet and desktop widths. The responsive im
 | Phone width, Chrome | Lighthouse's mobile run on every main page, and screenshots at 500 px wide | Pass |
 | iPhone, Safari | Rai's own phone, on the live site (rows in Manual Tests, 30 December) | Pass |
 | Tablet width, Chrome | The device toolbar at 768 and 1024 px, on the home, auctions and artwork pages | Pending |
-| Safari on a Mac | The main pages on the live site | Pending |
-| Firefox on a Mac | The main pages on the live site | Pending |
+| Safari on a Mac | The main pages on the live site | Pass (Rai, 30 December) |
+| Firefox on a Mac | The main pages on the live site | Pass (Rai, 30 December) |
 
 ## Bugs
 
