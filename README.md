@@ -33,6 +33,16 @@ This is my Milestone Project 4 for the Code Institute Full Stack course, built f
 
 Curated auctions are not new. What sets Ghost Art House apart is the combination: emerging artists only, a small and carefully chosen selection, and the experience of an exhibition.
 
+## UX: The Five Planes
+
+The design followed the five planes of user experience, from the abstract to the visible. Each plane points to the section that holds its detail.
+
+1. **Strategy: why the site exists.** Emerging artists lack a place to sell originals without a gallery taking a large share; collectors want to discover new work and trust what they buy. The house answers both with curated auctions and a 5% commission, never more, and no buyer's fee. See [Target Audience](#target-audience) and [Market Research](#market-research).
+2. **Scope: what it does, and what it does not.** The core flow is submit, curate, bid, win and pay for one specific work, with no shopping cart. User stories were ranked with MoSCoW, and the stories set aside are listed with their reasons. See [Scope](#scope) and [User Stories](#user-stories).
+3. **Structure: how the parts fit together.** Five apps, one per natural part of the domain (home, accounts, artworks, auctions, checkout), and one account for everyone: anyone can bid, and an artist profile is added to sell. The menu offers the same few ways in on every page: search, Auctions, Sell, the account and the theme. See [How It Works](#how-it-works) and [Data Schema](#data-schema).
+4. **Skeleton: where things sit on the page.** Wireframes for phone, tablet and desktop fixed the order of the content before any styling: what a buyer needs to decide (image, title, price, time left, size, shipping) is always visible, and the rest opens on request. See [Wireframes](#wireframes).
+5. **Surface: how it looks and feels.** An almost empty interface where colour comes from the art: a dark or light wall, thin frames, two type voices (content and data), and the same few components on every page. See [Design Concept](#design-concept).
+
 ## Design Concept
 
 The interface is deliberately simple and almost empty, so that the art takes centre stage.
