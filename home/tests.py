@@ -63,6 +63,9 @@ class StoryHeroTests(TestCase):
         self.assertContains(response, 'images/story-room.jpg')
         self.assertContains(response, 'A large charcoal work of stacked')
         self.assertNotContains(response, artwork.room_image.url)
+        # The room in two sizes: a phone loads the small one (#64)
+        self.assertContains(response, 'images/story-room-1280.jpg 1280w')
+        self.assertContains(response, 'images/story-room.jpg 2560w')
 
     def test_headline_stays_one_main_heading(self):
         self.on_sale('Ring')
