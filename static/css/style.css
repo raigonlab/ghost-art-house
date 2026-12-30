@@ -224,6 +224,18 @@ h2 {
     color: var(--ink);
 }
 
+/* The magnifier sits on the menu's line, with the word beside it on
+   a phone */
+.nav-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.nav-search-icon {
+    flex: none;
+}
+
 .site-header .nav-link:hover,
 .site-header .nav-link[aria-current="page"] {
     text-decoration: underline;

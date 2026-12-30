@@ -26,6 +26,11 @@ class AuctionListView(ListView):
 
     def get_queryset(self):
         self.form = AuctionFilterForm(self.request.GET)
+        # Arriving from the menu's magnifier (#58): the panel opens with
+        # the cursor in the search, since the visitor came to search
+        self.searching = self.request.GET.get('search') == '1'
+        if self.searching:
+            self.form.fields['q'].widget.attrs['autofocus'] = True
         filters = self.form.filters()
         # Whether the list is narrowed, so the page can offer to clear it
         self.filtered = any(filters.values())
@@ -40,6 +45,7 @@ class AuctionListView(ListView):
         context = super().get_context_data(**kwargs)
         context['form'] = self.form
         context['filtered'] = self.filtered
+        context['searching'] = self.searching
         return context
 
 
