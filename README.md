@@ -483,7 +483,7 @@ Neon was chosen because its free database does not expire.
 
 ### Demo Accounts
 
-The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and twenty artworks, with auctions in every state. When artworks are added to the list later, `seed_demo` adds only the missing ones to an existing demo. All demo accounts use the password `ghost-demo-2027`.
+The live site is filled with demo data by `python manage.py seed_demo`: two artists, two collectors and twenty-five artworks, with auctions in every state. When artworks are added to the list later, `seed_demo` adds only the missing ones to an existing demo. All demo accounts use the password `ghost-demo-2027`.
 
 | Account | Role | What to try |
 | --- | --- | --- |
