@@ -553,8 +553,9 @@ class PrivacyPageTests(TestCase):
 
     def test_names_each_cookie_and_why(self):
         response = self.client.get(reverse('home:privacy'))
-        for name in ('sessionid', 'csrftoken', 'theme'):
+        for name in ('sessionid', 'csrftoken', 'theme', 'view'):
             self.assertContains(response, f'<code>{name}</code>')
+        self.assertContains(response, 'Four small cookies')
         self.assertContains(response, 'No tracking')
 
     def test_says_card_details_never_reach_the_house(self):
