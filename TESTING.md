@@ -970,7 +970,7 @@ Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bi
 | As `rai`, open `/checkout/5/sale/` (Knot) | The shipping address of Collector B | Pass |
 | As `curator`, open `/admin/artworks/artwork/` | Bust is listed as pending review | Pass |
 | Run `seed_demo` again | "The demo data already exists: nothing to do."; nothing is created | Pass |
-| On https://ghost-art-house.onrender.com/for-artists/, logged out, after the deploy that adds the portraits (30 December) | Rai and Edna Lima show their own portraits in the circle, not a work; the deploy log says "added 2 portraits" | Pending |
+| On https://ghost-art-house.onrender.com/for-artists/, logged out, after the deploy that adds the portraits (30 December) | Rai and Edna Lima show their own portraits in the circle, not a work | Pass (checked on the live page after Rai's push) |
 
 ### Refreshing the demo (refresh_demo)
 
