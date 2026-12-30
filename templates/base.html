@@ -39,6 +39,17 @@ template comment, so the page's own HTML never names a class it lacks{% endcomme
 
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="navbar-nav ms-auto">
+                        <!-- Search: a magnifier that opens the auctions search,
+                             named for screen readers; the word shows on a phone -->
+                        <li class="nav-item">
+                            <a class="nav-link nav-search" href="{% url 'auctions:list' %}?search=1" aria-label="Search auctions">
+                                <svg class="nav-search-icon" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                    <circle cx="6.75" cy="6.75" r="5" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                    <path d="M10.5 10.5 14.5 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                                <span class="d-md-none">Search</span>
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'auctions:list' %}"{% if request.resolver_match.view_name == 'auctions:list' %} aria-current="page"{% endif %}>Auctions</a>
                         </li>
