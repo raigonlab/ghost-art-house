@@ -27,7 +27,7 @@ From the project root, with the virtual environment set up as described in the R
 
 To run the tests of one app only, add its name, for example `.venv/bin/python manage.py test home`.
 
-Last full run, on 30 December 2026: 570 tests, all passing, in about 20 minutes.
+Last full run, on 30 December 2026: 573 tests, all passing, in about 20 minutes.
 
 ### Test list
 

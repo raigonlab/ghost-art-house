@@ -450,7 +450,7 @@ erDiagram
 
 ## Testing
 
-The 570 automated tests (run with `python manage.py test`), the manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
+The 573 automated tests (run with `python manage.py test`), the manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
 
 ## Deployment
 
