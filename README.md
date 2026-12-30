@@ -10,6 +10,16 @@ This is my Milestone Project 4 for the Code Institute Full Stack course, built f
 - [Project board](https://github.com/users/raigonlab/projects/9)
 - [Milestones](https://github.com/raigonlab/ghost-art-house/milestones)
 
+## For the Assessor
+
+Everything can be tried at once on the [live site](https://ghost-art-house.onrender.com), without waiting for an auction to end. The demo accounts share the password `ghost-demo-2027`; the first visit after a quiet period can take about a minute.
+
+1. **Pay for a won auction:** log in as `collector-a`. The notice at the top says Hook is waiting for payment; select **Pay now**, choose a frame or not, check the prefilled address and pay with Stripe's test card `4242 4242 4242 4242`, any future date and any CVC. The purchase page and its certificate open once Stripe confirms. The payment deadline renews itself, so Hook is waiting whenever the site is visited, until someone pays for it.
+2. **Bid:** log in as `collector-b`, open any live auction, enter more than the current bid and confirm it.
+3. **Sell:** log in as `rai`. Under **My artworks**, submit, edit and delete a work; works with bids are locked. The `curator` admin account, whose password comes with the submission, approves works in the admin panel.
+
+More accounts and what each one shows are in [Demo Accounts](#demo-accounts).
+
 ## Target Audience
 
 - **Emerging artists** who want to sell their work without depending on a gallery.
