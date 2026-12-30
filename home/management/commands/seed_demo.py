@@ -40,10 +40,12 @@ ARTISTS = {
         'display_name': 'Rai',
         'bio': 'Artist and designer. Digital charcoal drawings, printed on '
                'cotton rag paper.',
+        'portrait': 'portrait-rai.jpg',
     },
     'edna-lima': {
         'display_name': 'Edna Lima',
         'bio': 'Painter working in oil and acrylic on canvas.',
+        'portrait': 'portrait-edna-lima.jpg',
     },
 }
 COLLECTORS = ['collector-a', 'collector-b']
@@ -363,12 +365,16 @@ DEMO_ADDRESS = {
 }
 
 
-def image_names(entries):
-    """Every image file the entries need: the artworks and room photos."""
+def image_names(entries, artists=()):
+    """
+    Every image file the entries need: the artworks and room photos, and
+    the portraits of the artists named.
+    """
     names = [entry['image'] for entry in entries]
     names += [
         entry['room_image'] for entry in entries if 'room_image' in entry
     ]
+    names += [ARTISTS[username]['portrait'] for username in artists]
     return names
 
 
@@ -401,7 +407,7 @@ class Command(BaseCommand):
             )
         images = Path(options['images'])
         missing = [
-            name for name in image_names(ARTWORKS)
+            name for name in image_names(ARTWORKS, ARTISTS)
             if not (images / name).is_file()
         ]
         if missing:
@@ -413,7 +419,7 @@ class Command(BaseCommand):
                 User.objects.create_superuser(
                     username='curator', password=admin_password
                 )
-            artists = self.create_artists(password)
+            artists = self.create_artists(password, images)
             collectors = [
                 User.objects.create_user(username=name, password=password)
                 for name in COLLECTORS
@@ -432,8 +438,8 @@ class Command(BaseCommand):
     def add_missing_artworks(self, options):
         """
         The demo already exists: add only what it does not have yet, the
-        artworks, room photos and tags added to the list later, so they
-        reach the live site.
+        artworks, room photos, tags and portraits added to the list later,
+        so they reach the live site.
         """
         existing = {
             (artwork.artist.user.username, artwork.title): artwork
@@ -455,12 +461,21 @@ class Command(BaseCommand):
             artwork for artwork in existing.values()
             if artwork.title in TAGS and missing_tags(artwork)
         ]
-        if not missing and not no_room and not untagged:
+        # Artists with no portrait get theirs; one already chosen is kept
+        no_portrait = [
+            profile for profile in ArtistProfile.objects.filter(
+                user__username__in=ARTISTS, portrait=''
+            ).select_related('user')
+        ]
+        if not missing and not no_room and not untagged and not no_portrait:
             self.stdout.write('The demo data already exists: nothing to do.')
             return
         images = Path(options['images'])
         absent = [
-            name for name in image_names(missing + no_room)
+            name for name in image_names(
+                missing + no_room,
+                [profile.user.username for profile in no_portrait],
+            )
             if not (images / name).is_file()
         ]
         if absent:
@@ -482,6 +497,8 @@ class Command(BaseCommand):
                 Artwork.objects.filter(pk=artwork.pk).update(
                     **missing_tags(artwork)
                 )
+            for profile in no_portrait:
+                self.add_portrait(profile, images)
         # Only what was added is named, e.g. 'added 1 room photo'
         added = []
         if missing:
@@ -492,21 +509,38 @@ class Command(BaseCommand):
         if untagged:
             plural = '' if len(untagged) == 1 else 's'
             added.append(f'tags to {len(untagged)} artwork{plural}')
+        if no_portrait:
+            plural = '' if len(no_portrait) == 1 else 's'
+            added.append(f'{len(no_portrait)} portrait{plural}')
         self.stdout.write(self.style.SUCCESS(
             f'The demo data already exists: added {" and ".join(added)}.'
         ))
 
-    def create_artists(self, password):
-        """Each artist's account and profile, by username."""
+    def create_artists(self, password, images):
+        """Each artist's account and profile, with a portrait, by username."""
         artists = {}
-        for username, profile in ARTISTS.items():
+        for username, details in ARTISTS.items():
             user = User.objects.create_user(
                 username=username, password=password
             )
-            artists[username] = ArtistProfile.objects.create(
-                user=user, **profile
+            profile = ArtistProfile.objects.create(
+                user=user,
+                display_name=details['display_name'],
+                bio=details['bio'],
             )
+            self.add_portrait(profile, images)
+            artists[username] = profile
         return artists
+
+    def add_portrait(self, profile, images):
+        """Attach the artist's portrait, checked before the upload."""
+        name = ARTISTS[profile.user.username]['portrait']
+        with open(images / name, 'rb') as photo:
+            # Checked while the file keeps its name: Cloudinary stores it
+            # without an extension, which the image check would refuse
+            profile.portrait = File(photo, name=name)
+            profile.full_clean()
+            profile.save()
 
     def create_artwork(self, entry, artist, images):
         """One artwork with its image, checked by the model's validation."""
