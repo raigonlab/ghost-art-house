@@ -541,6 +541,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_search_field_has_one_type` | The search field is written `type="search"` once, not twice | Valid HTML |
 | accounts | `test_login_is_a_card_with_the_studio_photo` | Log in opens on the card, with the studio photo and "Every work here was made by hand." | The door |
 | accounts | `test_register_is_the_same_card_with_the_hand_photo` | Create an account uses the same card, with the photo of the hand | The door |
+| accounts | `test_both_doors_share_one_fixed_card` | Log in and Create an account carry the same fixed card class | The door, #53 |
 | accounts | `test_the_photo_is_decorative` | The photo has empty alt text, since the sentence says it in words | The door |
 | accounts | `test_the_other_door_is_offered_before_the_form` | "New here?" and "Already have an account?" come before the form | The door |
 | auctions | `test_end_time_is_a_valid_html_date_time` | The end time's `datetime` has no microseconds, so HTML accepts it | Valid HTML |
@@ -1306,6 +1307,16 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | The third step on a large screen ([#48](https://github.com/raigonlab/ghost-art-house/issues/48)) | The room photo is sharp, re-exported from its PNG source | Pass on the development server (crop compared side by side) |
 | Open http://127.0.0.1:8001/for-artists/ ([#51](https://github.com/raigonlab/ghost-art-house/issues/51)) | The artist tiles stand on their paper tone, without an outline; the photo starts right under the menu | Pass on the development server |
 | In White, open any artwork page and tab to "Framing and dispatch" | Labels and notes in a softer grey, values firm, a fine focus line; no line under the menu | Pending |
+
+### One fixed card for the doors (30 December, #53)
+
+Checked on the development server with headless Chrome, measuring the card.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As a visitor (site), open http://127.0.0.1:8001/accounts/login/, then Create an account | The card and its photo keep one size (752 px tall at 1024 and 1440 px wide, 832 px at 820 px); only the words and the form change | Pass on the development server |
+| The same on a phone (390 px) | Photo band above the form, the same height on both pages; the form keeps its own length | Pending |
+| Submit Create an account empty at http://127.0.0.1:8001/accounts/register/ | The error messages show and the card grows to hold them, nothing cut | Pending |
 
 ## User Story Testing
 
