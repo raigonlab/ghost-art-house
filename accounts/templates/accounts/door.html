@@ -6,10 +6,12 @@ The door into the house, shared by Log in and Create an account: one
 card over the site's wall. On the left, a photo from the story, framed
 in the card, with a short sentence; on the right, the form on light
 paper, with the other door offered first. Each page fills the blocks.
+The card keeps one size from door to door (door-entry): only the
+words and the form change.
 {% endcomment %}
 
 {% block content %}
-<section class="door" aria-labelledby="door-heading">
+<section class="door door-entry" aria-labelledby="door-heading">
     <!-- The photo is decorative: the sentence over it says it in words -->
     <div class="door-picture">
         <img class="door-photo" src="{% block door_photo %}{% endblock %}" alt="">

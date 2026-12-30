@@ -312,16 +312,17 @@ code {
 
 .door-line {
     margin: 0 0 0.75rem;
-    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-size: clamp(1.625rem, 3.2vw, 2.375rem);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.02em;
 }
 
 .door-sub {
-    max-width: 24rem;
+    max-width: 26rem;
     margin: 0;
     color: #d8d6d0;
+    font-size: 1.125rem;
 }
 
 /* The form side takes the light theme's colours, whatever the theme,
@@ -388,9 +389,11 @@ code {
         margin: 2.5px 0 2.5px 2.5px;
     }
 
+    /* The words sit a little above the card's edge, with room to
+       breathe under them */
     .door-words {
         right: 2.5rem;
-        bottom: 2.5rem;
+        bottom: 4rem;
         left: 2.5rem;
     }
 
@@ -399,6 +402,20 @@ code {
         flex-direction: column;
         justify-content: center;
         padding: 4rem;
+    }
+
+    /* Log in and Create an account: one fixed card, as tall as the
+       longer form, so moving between them changes only the words and
+       the form, never the card or its photo. A minimum, so an error
+       message can still make it grow */
+    .door-entry {
+        min-height: 52rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .door-entry {
+        min-height: 47rem;
     }
 }
 
