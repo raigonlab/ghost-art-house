@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from artworks.models import Artwork
 from artworks.tests import (
-    IN_MEMORY_STORAGE, make_artist, make_artwork, make_image,
+    IN_MEMORY_STORAGE, PASSWORD, make_artist, make_artwork, make_image,
 )
 from auctions.tests import make_auction, make_buyer
 from checkout.tests import make_paid_order, make_won_order
@@ -973,3 +973,22 @@ class ForArtistsTests(TestCase):
             'Sell</a>',
             html=True,
         )
+
+
+class QuietMessagesTests(TestCase):
+    """Messages float under the menu; good news leaves after ten seconds,
+    while errors stay until the visitor closes them."""
+
+    def test_good_news_leaves_after_ten_seconds(self):
+        make_buyer()
+        response = self.client.post(
+            reverse('accounts:login'),
+            {'username': 'buyer', 'password': PASSWORD},
+            follow=True,
+        )
+        self.assertContains(response, 'You are logged in.')
+        self.assertContains(response, 'data-dismiss-after="10"')
+
+    def test_messages_script_is_loaded(self):
+        response = self.client.get(reverse('home:index'))
+        self.assertContains(response, 'js/messages.js')

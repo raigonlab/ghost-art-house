@@ -205,6 +205,8 @@ class StartAuctionTests(TestCase):
         )
         self.assertRedirects(response, reverse('artworks:mine'))
         self.assertContains(response, 'cannot be auctioned right now')
+        # An error stays until the artist closes it
+        self.assertNotContains(response, 'data-dismiss-after')
 
     def test_artwork_already_live_is_refused(self):
         make_auction(self.artwork)
