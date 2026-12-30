@@ -2380,9 +2380,11 @@ code {
     padding-inline: 1.5rem;
 }
 
-/* The buy block on the wall: clear, like the answer panels, set apart
-   by its outline only, so the light shows through */
-.page-artwork .buy-block {
+/* The buy block and the artist's card on the wall: clear, like the
+   answer panels, set apart by their outline only, so the light shows
+   through */
+.page-artwork .buy-block,
+.page-artwork .artist-card-body {
     border-color: var(--wall-line-strong);
     background-color: transparent;
 }

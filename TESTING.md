@@ -1318,6 +1318,14 @@ Checked on the development server with headless Chrome, measuring the card.
 | The same on a phone (390 px) | Photo band above the form, the same height on both pages; the form keeps its own length | Pending |
 | Submit Create an account empty at http://127.0.0.1:8001/accounts/register/ | The error messages show and the card grows to hold them, nothing cut | Pending |
 
+### Review fixes (30 December)
+
+Small changes from Rai's review, checked on the development server with headless Chrome screenshots, in both themes.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As a visitor (site), open The Bow at http://127.0.0.1:8001/artworks/16/ and open "by Edna Lima (i)" | The artist's card is clear, set apart by a fine outline only, like the buy block below it (#54) | Pass on the development server |
+
 ## User Story Testing
 
 Each user story is verified against its acceptance criteria as it is completed, and recorded here.
