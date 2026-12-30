@@ -1356,6 +1356,7 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), open http://127.0.0.1:8001/auctions/ at 768 and 1024 px wide | The Drift's works keep their desktop size (about 168 px), in the same alternating pattern (#66) | Pass on the development server; Rai checked and approved on 30 December |
 | As `collector-b` (site), open http://127.0.0.1:8001/checkout/10/purchase/ at 768 px wide | The work above the paper, each order line on one line; side by side again from 1024 px (#67) | Pass on the development server; Rai checked and approved on 30 December |
 | As a visitor (site), open the main pages at 390 px wide: auctions, an artwork, log in, register, for artists, privacy, a purchase, my artworks | Nothing cut or overlapping; one column; menu folded; Filter and the view pill side by side | Pass on the development server (headless Chrome at 390 px, 30 December) |
+| As a visitor (site), Black theme, open http://127.0.0.1:8001/accounts/login/ and log in with a wrong password | The error note reads in dark ink on the light paper, in a fine-lined box with no fill, as in White | Pass on the development server |
 
 ## User Story Testing
 
