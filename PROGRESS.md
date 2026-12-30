@@ -303,3 +303,40 @@ Target: Distinction.
 2. Three new works by Rai in `seed_demo` (test first): Coil (365), Delta (360) and Shield (327), from `railso.art - 12/13/17.jpeg` (4961 × 7016), same medium and size as the others, a similar price.
 3. Phone and iPad checks, then the Pending manual tests in TESTING.md.
 4. During work, run only the changed app's tests; the full suite once, before each push.
+
+## 2026-12-30: phones, speed, the mentor's review and the validators
+
+### Done
+- Demo data: Rai's and Edna Lima's portraits added by `seed_demo`, also to an existing demo; seen on the live site.
+- Phone: the menu button is two fine lines that turn into a cross; the story's bar keeps Live auctions and Sell your work; the story moves one picture per swipe (scroll snap); the Drift is a zigzag, one work at a time, left then right; captions keep to the title and the data; Log in and Create an account are the form alone. Checked on Rai's iPhone.
+- Theme: chosen from a half-filled circle in the menu, shown as Dark and Light; the footer switch went. The privacy page names four cookies, `view` included.
+- Speed: story photos as WebP; the Drift's and the artwork page's images carry their size, so nothing jumps. Lighthouse on a phone 84 to 89 on every page (the artwork page went from 70 to 87), desktop 98 to 99, the rest 100. Ten reports in TESTING.md.
+- Contact's arrow is a drawn SVG, never an iPhone emoji. For artists: the four steps first, then a quiet FAQ (#70).
+- The mentor's review (email, about 19 Dec): sold works already shown whole under Recently sold; editing without a new image fixed for artworks and portraits (Cloudinary names have no extension), checked on the live site; the demo now renews itself (`DEMO_AUTO_REFRESH` on Render) so the payment can be tried at any time; a "For the Assessor" section opens the README.
+- Messages float under the menu on a translucent ground; good news leaves after ten seconds, errors stay.
+- Validators, with prints in TESTING.md: W3C's online validators are offline since 20 Dec (intrusion), so the W3C checkers ran locally. HTML: 15 live pages, no errors. CSS: five errors fixed, no errors. JSHint and PEP8 clean.
+- README: up to date with the site, the five planes of UX, a responsive screenshot, the AI Usage expanded (the SVG wireframes drafted with Claude, adjusted in Figma), and Rai's hand-drawn sketch.
+- TESTING.md: Pending checks verified, obsolete rows marked Superseded, today's bugs recorded.
+- Issues #68, #69 and #71 (a 3D gallery room) as future ideas; #46 (live painting room) noted again.
+- 568 tests, all passing, before the messages change; the full suite runs again before the push.
+
+### Decisions
+47. The theme lives in the menu as a half-filled circle; the words are Dark (Black) and Light (White).
+48. On a phone the Drift is a zigzag from Rai's sketch, and the story moves one picture per swipe.
+49. On a phone the caption leaves out the artist: the title, then the price and time left.
+50. On a phone, Log in and Create an account are the form alone, on the theme's own ground.
+51. Design freeze after #70: from now on only errors (broken, illegible, inaccessible); new ideas go to the backlog.
+52. The live demo renews itself on visits, at most once an hour, only with `DEMO_AUTO_REFRESH`. Hook can be paid only once: nobody pays it before the assessment.
+53. Messages: info and success leave after ten seconds, warnings and errors stay; the time pauses on hover and focus.
+54. Only the real photo of the hand sketch goes in the README; ChatGPT's redrawn version is not used.
+
+### Open
+- Rai's manual checks: reduced motion (story, light, messages), the keyboard and VoiceOver (#15), payment in both themes (not on Hook), the curator's approval notice, Safari and Firefox.
+- In two days: as `collector-a` on the live site, Hook still waits for payment (the renewal works).
+- The curator's password for the assessor, given privately, never in the README.
+- Reply to the mentor near the end: thank him, say what changed, and ask him not to pay for Hook unless he is the final assessor.
+
+### Next step
+1. Rai's manual checks from the list, recorded as Pass or Fail.
+2. Final README review against the Distinction criteria.
+3. Final deployment check and submission by 8 January.
