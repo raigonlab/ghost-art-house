@@ -562,6 +562,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_login_is_a_card_with_the_studio_photo` | Log in opens on the card, with the studio photo and "Every work here was made by hand." | The door |
 | accounts | `test_register_is_the_same_card_with_the_hand_photo` | Create an account uses the same card, with the photo of the hand | The door |
 | accounts | `test_both_doors_share_one_fixed_card` | Log in and Create an account carry the same fixed card class | The door, #53 |
+| accounts | `test_a_phone_sees_only_the_form` | On a phone Log in and Create an account hide the photo, so the form fills the first screen | Phone |
 | accounts | `test_the_photo_is_decorative` | The photo has empty alt text, since the sentence says it in words | The door |
 | accounts | `test_the_other_door_is_offered_before_the_form` | "New here?" and "Already have an account?" come before the form | The door |
 | auctions | `test_end_time_is_a_valid_html_date_time` | The end time's `datetime` has no microseconds, so HTML accepts it | Valid HTML |
@@ -1368,6 +1369,7 @@ Small changes from Rai's review, checked on the development server with headless
 | The same, at 375 px wide | Only Live auctions (light button) and Sell your work in the bar; Ending first and Artists show from 768 px up | Pass on the development server |
 | The same, press the menu button | Two fine lines with no box turn into a cross; Search, Auctions, Sell, Log in and Theme stand wide apart, on the logo's left edge | Pass on the development server |
 | As a visitor (site), scroll to Live auctions at 375 px wide | A zigzag: one work at a time, left then right, wide apart; each caption two lines inside its work's width, the title then "€1,170 · 2 days left" | Pass on the development server |
+| As a visitor (site), open http://127.0.0.1:8001/accounts/login/ and /accounts/register/ at 375 px, in Black and in Light, with and without a wrong password | No card and no photo; the form on the page's left edge fills the first screen with its button; fields with a clear edge; the error note readable in both themes | Pass on the development server |
 | As a visitor (site), on an iPhone, look at Contact in the footer | A thin drawn arrow in the text's colour, never a coloured emoji | Pending |
 | As a visitor (site), on a phone, swipe through the story at https://ghost-art-house.onrender.com/ | One swipe moves one picture, forward or back; after the third, the page stops at Live auctions and then scrolls freely | Pending |
 | The same with reduced motion turned on | No stops: the three steps stand one under the other | Pending |

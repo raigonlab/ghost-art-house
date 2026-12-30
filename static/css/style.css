@@ -399,6 +399,57 @@ code {
     padding: 0.85rem;
 }
 
+/* Log in and Create an account on a phone: no card, no photo. The form
+   stands on the page itself, on the logo's left edge, in the theme's
+   own colours, so the fields and the button fill the first screen */
+@media (max-width: 767.98px) {
+    .door-entry {
+        margin: 0 auto 3rem;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    [data-theme="white"] .door-entry {
+        box-shadow: none;
+    }
+
+    .door-entry .door-form {
+        --background: inherit;
+        --ink: inherit;
+        --muted: inherit;
+        --danger: inherit;
+        --wall-ink: inherit;
+        --wall-muted: inherit;
+        --wall-line-strong: inherit;
+        --bs-body-bg: inherit;
+        --bs-body-color: inherit;
+        --bs-border-color: inherit;
+        --bs-link-color-rgb: inherit;
+        --bs-link-hover-color-rgb: inherit;
+        --bs-secondary-color: inherit;
+        padding: 1.5rem 0 0;
+    }
+
+    /* The fields keep an edge of at least 3:1 on the page in both
+       themes; in Black the one button turns light */
+    .door-entry .form-control {
+        border-color: rgba(17, 17, 17, 0.55);
+    }
+
+    [data-theme="black"] .door-entry .form-control {
+        border-color: rgba(232, 232, 230, 0.55);
+    }
+
+    [data-theme="black"] .door-entry .btn-dark {
+        --bs-btn-color: #111111;
+        --bs-btn-bg: #e8e8e6;
+        --bs-btn-border-color: #e8e8e6;
+        --bs-btn-hover-color: #000000;
+        --bs-btn-hover-bg: #ffffff;
+        --bs-btn-hover-border-color: #ffffff;
+    }
+}
+
 /* From tablets up, photo and form side by side, the card tall */
 @media (min-width: 768px) {
     .door {

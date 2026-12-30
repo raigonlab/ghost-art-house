@@ -734,6 +734,15 @@ class DoorTests(TestCase):
             response = self.client.get(reverse(name))
             self.assertContains(response, 'class="door door-entry"')
 
+    def test_a_phone_sees_only_the_form(self):
+        # On a phone the photo and its words step aside, so the form,
+        # the task of the page, fills the first screen
+        for name in ('accounts:login', 'accounts:register'):
+            response = self.client.get(reverse(name))
+            self.assertContains(
+                response, '<div class="door-picture d-none d-md-block">'
+            )
+
     def test_the_photo_is_decorative(self):
         response = self.client.get(reverse('accounts:login'))
         self.assertContains(
