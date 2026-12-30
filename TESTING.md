@@ -1015,7 +1015,7 @@ Moving the demo sale from Knot to Pillar (21 Dec 2026), on the development datab
 | Logged out, open http://127.0.0.1:8001/ | Pillar hangs third as a ghost, "Sold · €208"; Knot hangs as itself | Pass |
 | After the deploy, read Render's build log | "Sale moved: Knot to Pillar" | Pending |
 | Logged out, open https://ghost-art-house.onrender.com/ | Pillar is the ghost; Knot is on sale | Pass: the ghosts are Pillar "Sold · €208" and Heat "Sold · €780"; Knot hangs as itself |
-| As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pending |
+| As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pass on the live site (30 December): the account lists Pillar with "View purchase"; the page shows "Your purchase" and the certificate of authenticity |
 
 ### The demo renews itself (mentor's review)
 
