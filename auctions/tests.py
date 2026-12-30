@@ -253,6 +253,21 @@ class AuctionListTests(TestCase):
         self.assertContains(response, '<ul class="drift"')
         self.assertNotContains(response, 'class="auction-grid"')
 
+    def test_drift_pictures_keep_their_place_and_size(self):
+        # The work's own size in cm reserves its shape before the image
+        # arrives, and a phone loads the smaller of two files
+        make_auction(self.artwork)
+        response = self.client.get(self.url)
+        content = response.content.decode()
+        self.assertIn(
+            f'width="{self.artwork.width_cm}" '
+            f'height="{self.artwork.height_cm}"', content
+        )
+        self.assertIn('w_400', content)
+        self.assertIn(' 400w, ', content)
+        self.assertIn(' 800w"', content)
+        self.assertIn('sizes="(max-width: 767.98px) 45vw, 15rem"', content)
+
     def test_grid_is_one_choice_away(self):
         # The visitor may switch to the Grid (#60, V7), kept in a cookie
         make_auction(self.artwork)
