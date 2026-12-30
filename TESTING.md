@@ -421,7 +421,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_footer_offers_account_ways_by_state` | Log in and Create an account for visitors; Your account once logged in | Footer |
 | home | `test_social_links_open_in_a_new_tab_with_a_name` | Instagram and YouTube open in a new tab, each named for screen readers | Footer |
 | home | `test_privacy_page_is_public` | The privacy page opens for everyone | Privacy |
-| home | `test_names_each_cookie_and_why` | It names sessionid, csrftoken and theme, and says there is no tracking | Privacy |
+| home | `test_names_each_cookie_and_why` | It names sessionid, csrftoken, theme and view, four cookies, and says there is no tracking | Privacy |
 | home | `test_says_card_details_never_reach_the_house` | It says card details go only to Stripe | Privacy |
 | home | `test_without_the_demo_it_stops_with_an_error` | `refresh_demo` stops with an error when there is no demo | Demo refresh |
 | home | `test_open_auction_gets_a_later_end` | An open demo auction ending soon gets a later end | Demo refresh |
@@ -1245,7 +1245,7 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Open http://127.0.0.1:8001/auctions/ logged out, in Black and White | The footer: the house, Sell your work, Explore / Account / House, Instagram and YouTube, the theme switch | Pass (headless Chrome, 1440 px) |
 | Select Instagram or YouTube in the footer | The site opens in a new tab | Pending |
 | From http://127.0.0.1:8001/auctions/, select How it works in the footer | The home page opens with How it works already open | Pending |
-| Open http://127.0.0.1:8001/privacy/ | What is kept, payments, the three cookies and how an account is closed | Pass (headless Chrome, 1440 px) |
+| Open http://127.0.0.1:8001/privacy/ | What is kept, payments, the cookies (four since the view cookie, #60) and how an account is closed | Pass (headless Chrome, 1440 px) |
 | W3C Nu on the auctions and privacy pages | No errors | Pass |
 | The full suite after the footer | 519 tests OK | Pass |
 
@@ -1368,6 +1368,7 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), on a wide screen press the half-filled circle in the menu, then Light | A small panel shows Theme · Dark · Light, the current one underlined; Light reloads the same page in the light theme and the menu then marks Light | Pass on the development server |
 | The same on a phone, in the open menu | Theme opens Dark · Light under it; the footer has no theme switch | Pass on the development server |
 | With the keyboard only, Tab to the circle and press Enter, then Tab to Dark | The panel opens and closes with Enter; focus is visible on each choice | Pending |
+| As a visitor (site), open http://127.0.0.1:8001/privacy/ | Four cookies: sessionid, csrftoken, theme (Dark or Light) and view (Drift or Grid) | Pass on the development server |
 
 ## User Story Testing
 

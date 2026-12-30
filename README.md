@@ -379,7 +379,7 @@ erDiagram
 - **Dark (Black) or Light (White):** a theme choice in the menu of every page, under a half-filled circle, remembered on the next visit. Stripe's card fields follow it.
 - **Search from anywhere:** a magnifier in the menu, on every page, opens the auctions page with the search ready, the filters open and the cursor in the field. It reuses the one search the site has, so there is never a second box that looks for something else. Screen readers hear "Search auctions", and on a phone the word Search shows beside it.
 - **The footer:** every page closes with the house in one line, one way to sell ("Sell your work"), the ways in by group (Explore, Account, House), a Contact link that opens an email to the house (create@raigonlab.com), and links to Instagram and YouTube that open in a new tab.
-- **Privacy and cookies:** a short page that says what the house keeps, who sees a buyer's address (only the artist of that sale), that card details never reach the house, and the three cookies it sets (`sessionid`, `csrftoken`, `theme`). All three are needed for the site to work, so there is no cookie banner. It ends with the house's email, so visitors know whom to write to about their data.
+- **Privacy and cookies:** a short page that says what the house keeps, who sees a buyer's address (only the artist of that sale), that card details never reach the house, and the four cookies it sets (`sessionid`, `csrftoken`, `theme`, `view`). All four are needed for the site to work, so there is no cookie banner. It ends with the house's email, so visitors know whom to write to about their data.
 
 ### For buyers
 
