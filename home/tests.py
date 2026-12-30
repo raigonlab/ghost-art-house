@@ -432,7 +432,9 @@ class HomeAuctionCaptionTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'Artist</a></span>')
         self.assertContains(
-            response, '<span class="drift-data">€100 · 7 days left</span>',
+            response,
+            '<span class="drift-data"><span class="drift-keep">€100</span>'
+            ' · <span class="drift-keep">7 days left</span></span>',
             html=True,
         )
 

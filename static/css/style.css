@@ -971,7 +971,7 @@ code {
 }
 
 /* On a phone the Drift is a zigzag: one work at a time, left then
-   right, each a little under half the width, and each beginning just
+   right, each under half the width, and each beginning just
    under the last one's caption, so no two works ever share a height.
    The caption keeps to its work's width and wraps when it must. The
    first work stands well clear of the buttons above it */
@@ -983,15 +983,30 @@ code {
 
     .drift-item:nth-child(odd),
     .drift-item:nth-child(even) {
-        width: 48%;
+        width: 44%;
     }
 
+    /* Left on the page's edge, right on the other: a wide corridor
+       of wall between them */
     .drift-item:nth-child(odd) {
-        margin: 0 auto 0 2%;
+        margin: 0 auto 0 0;
     }
 
     .drift-item:nth-child(even) {
-        margin: 0 2% 0 auto;
+        margin: 0 0 0 auto;
+    }
+
+    /* The caption never passes its work's edge: a long title or name
+       goes on to the next line */
+    .drift .drift-line,
+    .drift .drift-data {
+        white-space: normal;
+    }
+
+    /* ...but never inside a name, a price or the time left */
+    .drift .drift-artist,
+    .drift-keep {
+        white-space: nowrap;
     }
 }
 
