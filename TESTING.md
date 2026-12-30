@@ -595,6 +595,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_leaves_a_fresh_demo_alone` | With a day or more left, nothing changes | Demo for the assessor |
 | home | `test_looks_once_an_hour_at_most` | A second visit within the hour does not look again | Demo for the assessor |
 | home | `test_pages_still_open` | A site without demo data opens normally with the setting on | Demo for the assessor |
+| home | `test_good_news_leaves_after_ten_seconds` | "You are logged in." is marked to close itself after ten seconds | Messages |
+| home | `test_messages_script_is_loaded` | Every page loads `messages.js` | Messages |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -1023,6 +1025,16 @@ The mentor could not try the payment: an assessor must find it ready at any time
 | Two days after the deploy, as `collector-a` (site), open https://ghost-art-house.onrender.com/ | The "Pay now" notice for Hook, due in about 48 hours, never lapsed | Pending |
 | The same day, logged out, open https://ghost-art-house.onrender.com/auctions/ | The demo works are still live | Pending |
 | As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pending |
+
+### Messages that float and leave (30 December)
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| As `collector-b` (site), open http://127.0.0.1:8001/checkout/10/ (already paid) | "This order is already paid." floats under the menu, over the page, on a translucent ground in the theme's tone; the page below does not move | Pass on the development server |
+| Wait ten seconds | The message fades away | Pass on the development server |
+| As `rai` (site), try to start an auction for Bust, which waits for curation | The error stays until closed with × | Pass (test `test_pending_artwork_is_refused_with_a_message`) |
+| Hold the pointer over a message, or Tab to its ×, for more than ten seconds | It stays while the pointer or the focus is on it | Pending |
+| The same with reduced motion turned on | It goes after ten seconds without the fade | Pending |
 
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 

@@ -256,9 +256,21 @@ code {
     color: inherit;
 }
 
-/* Feedback messages sit under the header, aligned with the content */
+/* Feedback messages float just under the menu, over the page, so they
+   never push the first screen down. The container lets clicks through;
+   only the notes themselves take them */
 .messages {
+    position: fixed;
+    top: 4.5rem;
+    left: 0;
+    right: 0;
+    z-index: 1020;
     padding: 0 1.5rem;
+    pointer-events: none;
+}
+
+.messages .alert {
+    pointer-events: auto;
 }
 
 /* On the wall a message is a quiet note, not a coloured block: a fine
@@ -267,7 +279,9 @@ code {
 .page-wall .alert {
     margin-top: 1rem;
     border: 1px solid var(--wall-line-strong);
-    background-color: transparent;
+    /* Translucent in the theme's own tone: the page shows faintly through,
+       while the words keep their contrast over a bright photo too */
+    background-color: rgba(var(--header-glass), 0.88);
     color: var(--wall-ink);
     font-size: 0.9375rem;
 }
