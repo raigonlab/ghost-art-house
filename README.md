@@ -14,7 +14,7 @@ This is my Milestone Project 4 for the Code Institute Full Stack course, built f
 
 Everything can be tried at once on the [live site](https://ghost-art-house.onrender.com), without waiting for an auction to end. The demo accounts share the password `ghost-demo-2027`; the first visit after a quiet period can take about a minute.
 
-1. **Pay for a won auction:** log in as `collector-a`. The notice at the top says Hook is waiting for payment; select **Pay now**, choose a frame or not, check the prefilled address and pay with Stripe's test card `4242 4242 4242 4242`, any future date and any CVC. The purchase page and its certificate open once Stripe confirms. The payment deadline renews itself, so Hook is waiting whenever the site is visited, until someone pays for it.
+1. **Pay for a won auction:** log in as `collector-a`. The notice at the top says Hook is waiting for payment; select **Pay now**, choose a frame or not, check the prefilled address and pay with Stripe's test card `4242 4242 4242 4242`, any future date and any CVC. The purchase page and its certificate open once Stripe confirms. The payment deadline renews itself, and within the hour after a payment Hook waits again, so the payment can be tried at any time.
 2. **Bid:** log in as `collector-b`, open any live auction, enter more than the current bid and confirm it.
 3. **Sell:** log in as `rai`. Under **My artworks**, submit, edit and delete a work; works with bids are locked. The `curator` admin account, whose password comes with the submission, approves works in the admin panel.
 
@@ -450,7 +450,7 @@ erDiagram
 
 ## Testing
 
-The 570 automated tests (run with `python manage.py test`), the manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
+The 573 automated tests (run with `python manage.py test`), the manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
 
 ## Deployment
 
@@ -489,9 +489,9 @@ Neon was chosen because its free database does not expire.
 
    `seed_demo` fills the empty database with the demo data (see Demo Accounts below). It runs on every deploy, but only creates the data once: afterwards it says the data already exists and changes nothing.
 
-   `refresh_demo` then gives the demo auctions new end dates, so the site never shows every auction over. Open auctions keep their bids and get a later end; demo artworks that ended unsold are auctioned again. Hook is always left waiting for `collector-a`'s payment, with a fresh 48 hours, so the payment can be tried at any time. Paid sales, payments still within their 48 hours and other users' auctions are left as they are.
+   `refresh_demo` then gives the demo auctions new end dates, so the site never shows every auction over. Open auctions keep their bids and get a later end; demo artworks that ended unsold are auctioned again. Hook is always left waiting for `collector-a`'s payment, with a fresh 48 hours, so the payment can be tried at any time; once `collector-a` has paid for it, the demo purchase is removed and Hook waits again. Other paid sales, payments still within their 48 hours and other users' auctions are left as they are.
 
-   A deploy is not enough on its own: the site may be assessed weeks after the last one, when every demo auction would be over and Hook's 48 hours long gone. Free hosting runs no scheduled tasks, so with `DEMO_AUTO_REFRESH` set to `True`, a visit does the work: at most once an hour, if Hook's payment has less than a day left, the site runs `refresh_demo` itself. My mentor found the payment impossible to try, which led to this.
+   A deploy is not enough on its own: the site may be assessed weeks after the last one, when every demo auction would be over and Hook's 48 hours long gone. Free hosting runs no scheduled tasks, so with `DEMO_AUTO_REFRESH` set to `True`, a visit does the work: at most once an hour, if Hook's payment has less than a day left, or `collector-a` has paid for it, the site runs `refresh_demo` itself. My mentor found the payment impossible to try, which led to this.
 
 4. Set the start command:
 

@@ -27,7 +27,7 @@ From the project root, with the virtual environment set up as described in the R
 
 To run the tests of one app only, add its name, for example `.venv/bin/python manage.py test home`.
 
-Last full run, on 30 December 2026: 570 tests, all passing, in about 20 minutes.
+Last full run, on 30 December 2026: 573 tests, all passing, in about 20 minutes.
 
 ### Test list
 
@@ -448,7 +448,9 @@ Last full run, on 30 December 2026: 570 tests, all passing, in about 20 minutes.
 | home | `test_hook_old_auction_is_cancelled` | Hook's old auction is cancelled and a new one ends with collector-a's win | Demo refresh |
 | home | `test_running_again_renews_the_deadline_only` | Running again only renews Hook's deadline | Demo refresh |
 | home | `test_hook_with_a_real_bid_stays_live` | If a real user has bid on Hook, its auction is only extended | Demo refresh |
-| home | `test_paid_hook_is_left_as_it_is` | A paid Hook is never changed | Demo refresh |
+| home | `test_hook_paid_by_collector_a_waits_for_payment_again` | After collector-a's demo payment, Hook waits for collector-a's payment again, with a fresh 48 hours (replaced `test_paid_hook_is_left_as_it_is` on 30 Dec) | Demo refresh |
+| home | `test_hook_bought_by_a_real_user_is_left_as_it_is` | A real buyer's purchase of Hook is never changed | Demo refresh |
+| home | `test_other_paid_sales_by_collector_a_are_left_as_they_are` | Only Hook's demo purchase is removed: collector-a's paid Heat stays | Demo refresh |
 | home | `test_reports_the_payment_waiting` | The command reports "Waiting for payment: Hook" | Demo refresh |
 | auctions | `test_days_left` (TimeLeftShortTests) | In captions, time left reads "4 days left", without the end | Design |
 | auctions | `test_hours_left` (TimeLeftShortTests) | "5 hours left" | Design |
@@ -595,6 +597,7 @@ Last full run, on 30 December 2026: 570 tests, all passing, in about 20 minutes.
 | home | `test_renews_when_the_payment_has_under_a_day_left` | A visit renews Hook's 48 hours when less than a day is left | Demo for the assessor |
 | home | `test_renews_a_payment_already_past_its_deadline` | A lapsed payment is replaced by a fresh one, and the page still opens | Demo for the assessor |
 | home | `test_leaves_a_fresh_demo_alone` | With a day or more left, nothing changes | Demo for the assessor |
+| home | `test_hook_waits_again_once_collector_a_has_paid` | After collector-a pays for Hook, a visit puts Hook back to wait for payment | Demo for the assessor |
 | home | `test_looks_once_an_hour_at_most` | A second visit within the hour does not look again | Demo for the assessor |
 | home | `test_pages_still_open` | A site without demo data opens normally with the setting on | Demo for the assessor |
 | home | `test_good_news_leaves_after_ten_seconds` | "You are logged in." is marked to close itself after ten seconds | Messages |
@@ -1004,7 +1007,7 @@ Command run on the development database, after Cairn's auction had ended without
 | As `rai`, open `/artworks/mine/` | Knot Sold, Bust Pending, the others Live | Pass |
 | Run `refresh_demo` again (Hook was live, with no bids) | "Waiting for payment: Hook"; the other six are extended | Pass |
 | Log in as `collector-a` | The "Pay now" notice for Hook, due in about 45 hours | Pass on the live site: "Hook. Pay by Sun 20 Dec, 06:55 UTC." |
-| As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Not run on purpose: Hook is kept for the assessor; the same payment flow passed with Heat (see "Payment on the live site") |
+| As `collector-a`, pay for Hook with the test card 4242 4242 4242 4242 | Payment received; Hook becomes a ghost on the home page | Not run on purpose: Hook is kept for the assessor; the same payment flow passed with Heat (see "Payment on the live site"). Superseded (30 December): Hook now waits again after a demo payment, see the row below |
 
 Moving the demo sale from Knot to Pillar (21 Dec 2026), on the development database, which still had Knot sold: `.venv/bin/python manage.py refresh_demo`, run twice. Logged out for the page check.
 
@@ -1025,6 +1028,7 @@ The mentor could not try the payment: an assessor must find it ready at any time
 | --- | --- | --- |
 | On Render, add `DEMO_AUTO_REFRESH` = `True` and deploy | The site opens as before | Pass on the live site (30 December): `collector-a` sees "Pay now" for Hook, due Fri 1 Jan |
 | On the development server, with Hook's payment due in under a day (31 December, 08:25 UTC), start the server with `DEMO_AUTO_REFRESH=True` and open http://127.0.0.1:8002/ | Hook waits for payment again, due 48 hours after the visit | Pass on the development server (30 December): due Fri 1 January, 20:02 UTC |
+| As `collector-a` (site), pay for Hook with the test card on https://ghost-art-house.onrender.com/ | "Payment received"; the purchase page opens; within the hour Hook shows the "Pay now" notice again | Pending |
 | Two days after the deploy, as `collector-a` (site), open https://ghost-art-house.onrender.com/ | The "Pay now" notice for Hook, due in about 48 hours, never lapsed | Pending |
 | The same day, logged out, open https://ghost-art-house.onrender.com/auctions/ | The demo works are still live | Pending |
 | As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pass on the live site (30 December): "Your changes were saved. The artwork will be reviewed again." |

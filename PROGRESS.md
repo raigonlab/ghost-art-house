@@ -330,6 +330,7 @@ Target: Distinction.
 53. Messages: info and success leave after ten seconds, warnings and errors stay; the time pauses on hover and focus.
 54. Only the real photo of the hand sketch goes in the README; ChatGPT's redrawn version is not used.
 55. Screen readers are covered by the code, the automated tests and Lighthouse, not by a manual VoiceOver pass; the keyboard is tested by hand (passed 30 December).
+56. Hook waits for payment again after collector-a's demo purchase, so the mentor and the assessor can both pay; a real buyer's purchase is never touched.
 
 ### Open
 - Rai's manual checks: reduced motion (story, light, messages), payment in both themes (not on Hook), the curator's approval notice, Safari and Firefox.
