@@ -1620,10 +1620,9 @@ code {
 }
 
 /* With how-it-works.js: one frame that stays on screen while the page
-   scrolls past it, the steps laid over each other. Each step takes
-   about a third of a screen of scroll, so the story moves on briskly */
-/* A short travel: a fifth of a screen of scrolling moves on to the
-   next photo, so the story keeps pace with a quick scroll */
+   scrolls past it, the steps laid over each other. A short travel:
+   a fifth of a screen of scrolling moves on to the next photo, so the
+   story keeps pace with a quick scroll */
 .story-scroll {
     height: 140vh;
     height: 140svh;
