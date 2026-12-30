@@ -416,7 +416,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_search_from_the_menu_opens_the_search` | Arriving from the magnifier opens the panel with the cursor in Search | #58 |
 | auctions | `test_list_alone_keeps_the_search_folded` | The list alone keeps the panel folded and takes no focus | #58 |
 | accounts | `test_menu_offers_one_door_marked_on_register` | The menu has one Log in, marked as current on the register page too | #65 |
-| home | `test_footer_offers_the_house_email` | Every page's footer has a Contact link to the house's email | #57 |
+| home | `test_footer_offers_the_house_email` | Every page's footer has a Contact link to the house's email, with a drawn arrow, never the emoji-prone character | #57, #62 |
 | home | `test_says_whom_to_write_to` | The privacy page names the house's email | #57 |
 | home | `test_footer_offers_one_way_to_sell` | One "Sell your work" button, to For artists | Footer |
 | home | `test_footer_offers_account_ways_by_state` | Log in and Create an account for visitors; Your account once logged in | Footer |
@@ -462,6 +462,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_bar_names_the_work_that_ends_first` | The story's bar names the work on sale that ends first, as "Ending first:" | Story |
 | home | `test_story_photos_come_as_webp_with_a_jpeg_fallback` | The three story photos come as WebP, with the JPEG kept in the img | Lighthouse |
 | home | `test_a_phone_gets_two_ways_in` | On a phone the bar offers Live auctions, then Sell your work | Phone |
+| home | `test_a_phone_caption_keeps_to_title_and_data` | On a phone the Drift's caption leaves out the artist, keeping to two lines | Phone |
 | home | `test_ending_first_and_artists_wait_for_a_wider_screen` | Ending first and the word for artists show from a tablet up | Phone |
 | home | `test_three_steps_each_with_its_picture` | Three steps, each with its fixed photo: the artist in the studio, the hand with the brush, and a large work in a calm, sunlit living room | Story |
 | home | `test_headline_stays_one_main_heading` | The first sentence is the only main heading; the other two are in the page as text | Story |
@@ -1366,7 +1367,8 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), open http://127.0.0.1:8001/ at 375 × 812 and 375 × 667 | The story's words stand above the bar at every step; nothing overlaps | Pass on the development server |
 | The same, at 375 px wide | Only Live auctions (light button) and Sell your work in the bar; Ending first and Artists show from 768 px up | Pass on the development server |
 | The same, press the menu button | Two fine lines with no box turn into a cross; Search, Auctions, Sell, Log in and Theme stand wide apart, on the logo's left edge | Pass on the development server |
-| As a visitor (site), scroll to Live auctions at 375 px wide | A zigzag: one work at a time, left then right, wide apart; each caption inside its work's width, breaking only before "by" or at the dot | Pass on the development server |
+| As a visitor (site), scroll to Live auctions at 375 px wide | A zigzag: one work at a time, left then right, wide apart; each caption two lines inside its work's width, the title then "€1,170 · 2 days left" | Pass on the development server |
+| As a visitor (site), on an iPhone, look at Contact in the footer | A thin drawn arrow in the text's colour, never a coloured emoji | Pending |
 | As a visitor (site), on a phone, swipe through the story at https://ghost-art-house.onrender.com/ | One swipe moves one picture, forward or back; after the third, the page stops at Live auctions and then scrolls freely | Pending |
 | The same with reduced motion turned on | No stops: the three steps stand one under the other | Pending |
 | As a visitor (site), on a wide screen press the half-filled circle in the menu, then Light | A small panel shows Theme · Dark · Light, the current one underlined; Light reloads the same page in the light theme and the menu then marks Light | Pass on the development server |
