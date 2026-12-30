@@ -828,13 +828,13 @@ code {
     gap: 2rem;
 }
 
+/* The artist's portrait: a plain circle, with no frame, as on the
+   For artists tiles; the thin frame is kept for the works */
 .artist-portrait {
     flex: none;
     width: 9rem;
     aspect-ratio: 1;
-    padding: 2.5px;
     border-radius: 50%;
-    background-color: var(--frame, var(--line));
     object-fit: cover;
 }
 
