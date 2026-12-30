@@ -430,6 +430,13 @@ class WayOnTests(TestCase):
         self.assertContains(response, '<footer class="site-footer">')
         self.assertNotContains(response, 'A student project')
 
+    def test_footer_says_the_house_ships_worldwide(self):
+        # A fact for collectors and artists alike (#61); Stripe is named
+        # on the payment page, where it matters
+        response = self.client.get('/auctions/')
+        self.assertContains(response, "No buyer's fee · Shipped worldwide")
+        self.assertNotContains(response, 'Payments by Stripe')
+
     def test_footer_offers_the_ways_in_by_group(self):
         response = self.client.get('/auctions/')
         self.assertContains(response, '<nav class="footer-links"')
@@ -440,10 +447,14 @@ class WayOnTests(TestCase):
     def test_footer_offers_the_house_email(self):
         # One way to reach the house, on every page (#57)
         response = self.client.get('/auctions/')
+        # The arrow and the hidden note say it opens the email app (#62)
         self.assertContains(
             response,
             '<a href="mailto:create@raigonlab.com" '
-            'title="create@raigonlab.com">Contact</a>',
+            'title="create@raigonlab.com">Contact '
+            '<span aria-hidden="true">↗</span>'
+            '<span class="visually-hidden"> (opens your email app)</span>'
+            '</a>',
             html=True,
         )
 
