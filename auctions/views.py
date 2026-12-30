@@ -15,10 +15,19 @@ from .forms import AuctionFilterForm, BidForm, StartAuctionForm
 from .models import Auction, format_euros
 
 
+# The two ways to hang the auctions (#60, V7): the Drift, first, to look
+# at the works as on a wall; the Grid, to compare prices and times
+VIEWS = ('drift', 'grid')
+VIEW_COOKIE = 'view'
+# A year, like the theme, so the choice is there on the next visit
+VIEW_COOKIE_AGE = 60 * 60 * 24 * 365
+
+
 class AuctionListView(ListView):
     """
-    Every live auction, in a Grid, open to everyone, narrowed by the
-    search and filters in the address.
+    Every live auction, open to everyone, on the Drift or in a Grid as
+    the visitor chooses, narrowed by the search and filters in the
+    address.
     """
 
     template_name = 'auctions/auction_list.html'
@@ -41,12 +50,54 @@ class AuctionListView(ListView):
             .shaped(shape).select_related('artwork__artist')
         )
 
+    def chosen_view(self):
+        """The view asked for in the address, else the one kept in the
+        cookie, else the Drift. An unknown name is ignored."""
+        for choice in (
+            self.request.GET.get('view'),
+            self.request.COOKIES.get(VIEW_COOKIE),
+        ):
+            if choice in VIEWS:
+                return choice
+        return VIEWS[0]
+
+    def view_options(self, current):
+        """A link for each view that keeps the search and filters, so
+        switching never loses what the visitor narrowed."""
+        options = []
+        for name in VIEWS:
+            query = self.request.GET.copy()
+            # Arriving from the menu's magnifier is not kept
+            query.pop('search', None)
+            query['view'] = name
+            options.append({
+                'name': name,
+                'href': '?' + query.urlencode(),
+                'current': name == current,
+            })
+        return options
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['form'] = self.form
         context['filtered'] = self.filtered
         context['searching'] = self.searching
+        context['view'] = self.chosen_view()
+        context['view_options'] = self.view_options(context['view'])
         return context
+
+    def get(self, request, *args, **kwargs):
+        """Draw the list, and keep a view chosen in the address in a
+        cookie. Only how this page looks changes, and the address can
+        be shared, so a plain link is enough, unlike the theme."""
+        response = super().get(request, *args, **kwargs)
+        choice = request.GET.get('view')
+        if choice in VIEWS:
+            response.set_cookie(
+                VIEW_COOKIE, choice, max_age=VIEW_COOKIE_AGE,
+                samesite='Lax', secure=request.is_secure(),
+            )
+        return response
 
 
 class StartAuctionView(ArtistRequiredMixin, CreateView):

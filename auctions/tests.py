@@ -245,6 +245,47 @@ class AuctionListTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'auctions/auction_list.html')
 
+    def test_works_hang_on_the_drift(self):
+        # The auctions hang like Live auctions on the home page (#59)
+        make_auction(self.artwork, starting_price=Decimal('120.00'))
+        response = self.client.get(self.url)
+        self.assertTemplateUsed(response, 'includes/drift_item.html')
+        self.assertContains(response, '<ul class="drift"')
+        self.assertNotContains(response, 'class="auction-grid"')
+
+    def test_grid_is_one_choice_away(self):
+        # The visitor may switch to the Grid (#60, V7), kept in a cookie
+        make_auction(self.artwork)
+        response = self.client.get(self.url, {'view': 'grid'})
+        self.assertContains(response, 'class="auction-grid"')
+        self.assertNotContains(response, '<ul class="drift"')
+        self.assertEqual(response.cookies['view'].value, 'grid')
+
+    def test_the_choice_is_remembered(self):
+        make_auction(self.artwork)
+        self.client.cookies['view'] = 'grid'
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="auction-grid"')
+
+    def test_an_unknown_view_keeps_the_drift(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url, {'view': 'carousel'})
+        self.assertContains(response, '<ul class="drift"')
+        self.assertNotIn('view', response.cookies)
+
+    def test_switch_marks_the_current_view_and_keeps_the_filters(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url, {'q': 'tide'})
+        self.assertContains(
+            response,
+            '<a class="view-option" href="?q=tide&amp;view=drift" '
+            'aria-current="true">',
+        )
+        self.assertContains(
+            response,
+            '<a class="view-option" href="?q=tide&amp;view=grid">',
+        )
+
     def test_search_from_the_menu_opens_the_search(self):
         # The menu's magnifier opens the panel, the cursor in the words
         response = self.client.get(self.url, {'search': '1'})
@@ -271,10 +312,10 @@ class AuctionListTests(TestCase):
             ends_at=timezone.now() + timedelta(days=7, hours=1),
         )
         response = self.client.get(self.url)
-        self.assertContains(response, 'by Artist')
+        self.assertContains(response, '>Artist</a>')
         self.assertContains(
             response,
-            '<span class="auction-data">€120 · 7 days left</span>',
+            '<span class="drift-data">€120 · 7 days left</span>',
             html=True,
         )
 
@@ -314,11 +355,6 @@ class AuctionListTests(TestCase):
         self.assertContains(response, 'class="page-wall page-soft"')
         self.assertContains(response, 'class="wall-leaves"')
         self.assertContains(response, 'js/wall-light.js')
-
-    def test_every_work_shows_in_the_same_frame(self):
-        make_auction(self.artwork)
-        response = self.client.get(self.url)
-        self.assertContains(response, 'class="auction-picture"')
 
     def test_black_and_white_works_are_marked_to_soften(self):
         self.artwork.colour = Artwork.Colour.MONO
