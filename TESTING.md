@@ -1113,7 +1113,7 @@ Checked on the development server in headless Chrome screenshots at 1440 px, in 
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Open http://127.0.0.1:8001/ and look at the menu over the story | White, a little bolder, on dark frosted glass, readable over the photo | Pass on the development server (29 Dec) |
+| Open http://127.0.0.1:8001/ and look at the menu over the story | White, a little bolder, on a steady dark band, readable over the photo, with no pale halo under it while the photos change | Pass on the development server (29 Dec) |
 | Scroll down to the wall, in Black and in White | The menu stays at the top on the dark glass, white text readable over the pale wall | Pass on the development server (29 Dec) |
 | Open an artwork page, for example http://127.0.0.1:8001/artworks/6/, and scroll, in Black and in White | A solid band in the theme's colour with a fine line under it; the page scrolls under a clear edge | Pass on the development server (29 Dec) |
 | Open http://127.0.0.1:8001/auctions/ and scroll | The same solid band in the theme's colour | Pending |
