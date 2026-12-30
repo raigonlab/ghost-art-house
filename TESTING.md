@@ -206,6 +206,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_empty_list_shows_a_clear_message` | An empty list shows a clear message | #8 |
 | auctions | `test_list_hangs_in_the_soft_room` | The auctions list has the room behind it, with its light kept low | Auctions page |
 | auctions | `test_works_hang_on_the_drift` | The auctions hang on the Drift, from the same include as the home page | Auctions page, #59 |
+| home | `test_footer_says_the_house_ships_worldwide` | The footer's last line says Shipped worldwide, not Payments by Stripe | #61 |
 | auctions | `test_grid_is_one_choice_away` | `?view=grid` shows the Grid and keeps the choice in a cookie | #60, V7 |
 | auctions | `test_the_choice_is_remembered` | The cookie brings back the Grid on the next visit | #60, V7 |
 | auctions | `test_an_unknown_view_keeps_the_drift` | An unknown view is ignored and sets no cookie | #60 |
@@ -1305,7 +1306,7 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | Action | Expected | Result |
 | --- | --- | --- |
 | Scroll the story at http://127.0.0.1:8001/ | Each photo melts into the next; at the end one soft band of light crosses the last photo once, and the words keep their contrast | Pending |
-| The same with reduced motion turned on in the system | The three steps stand one under the other; no light crosses | Pending |
+| The same with reduced motion turned on in the system | The three steps stand one under the other; no light crosses | Pass (Rai, in the browser, 30 December) |
 | As `collector-b` (site), open the purchase of Pillar at http://127.0.0.1:8001/checkout/10/purchase/ | The work whole in its frame beside the order and delivery; the certificate on a second sheet | Pass on the development server |
 | As `rai` (site), open the same sale at http://127.0.0.1:8001/checkout/10/sale/ | The same card, with the shipping address, the earnings and the dispatch time | Pass on the development server |
 | As `rai` (site), open http://127.0.0.1:8001/accounts/artist/edit/ | The door's card with the studio photo; the current portrait in a circle, no raw file path | Pending |
@@ -1325,7 +1326,7 @@ Checked on the development server with headless Chrome, measuring the card.
 | --- | --- | --- |
 | As a visitor (site), open http://127.0.0.1:8001/accounts/login/, then Create an account | The card and its photo keep one size (752 px tall at 1024 and 1440 px wide, 832 px at 820 px); only the words and the form change | Pass on the development server |
 | The same on a phone (390 px) | Photo band above the form, the same height on both pages; the form keeps its own length | Pending |
-| Submit Create an account empty at http://127.0.0.1:8001/accounts/register/ | The error messages show and the card grows to hold them, nothing cut | Pending |
+| Submit Create an account empty at http://127.0.0.1:8001/accounts/register/ | The error messages show and the card grows to hold them, nothing cut | Pass (Rai, in the browser, 30 December) |
 
 ### Review fixes (30 December)
 
@@ -1334,15 +1335,16 @@ Small changes from Rai's review, checked on the development server with headless
 | Action | Expected | Result |
 | --- | --- | --- |
 | As a visitor (site), open The Bow at http://127.0.0.1:8001/artworks/16/ and open "by Edna Lima (i)" | The artist's card is clear, set apart by a fine outline only, like the buy block below it (#54) | Pass on the development server |
-| As a visitor (site), open http://127.0.0.1:8001/auctions/ and press Filter | The search and the four lists are clear, with an outline that still shows each field; an open list keeps a solid ground (#55) | Pass on the development server (the open list: Pending) |
+| As a visitor (site), open http://127.0.0.1:8001/auctions/ and press Filter | The search and the four lists are clear, with an outline that still shows each field; an open list keeps a solid ground (#55) | Pass on the development server; the open list: Pass (Rai, in the browser, 30 December) |
 | As a visitor (site), scroll to the end of http://127.0.0.1:8001/ | See all auctions is a pill with an arrow on the left edge, under Recently sold, and leads to /auctions/ (#56) | Pass on the development server |
-| As a visitor (site), open any page and press Contact in the footer, then open http://127.0.0.1:8001/privacy/ | The mail app opens a new email to create@raigonlab.com; the privacy page names the same address (#57) | Pending |
+| As a visitor (site), open any page and press Contact in the footer, then open http://127.0.0.1:8001/privacy/ | The mail app opens a new email to create@raigonlab.com; the privacy page names the same address (#57) | Pass (Rai, in the browser, 30 December) |
 | As a visitor (site), press the magnifier in the menu on any page | The auctions page opens with Filter open and the cursor in Search; on a phone the open menu shows the magnifier with the word Search (#58) | Pass on the development server |
 | As a visitor (site), open http://127.0.0.1:8001/auctions/ | The works hang on the Drift, ending soonest first; Drift is filled in the view pill beside Filter (#59, #60) | Pass on the development server |
-| Press Grid, then reload the page | The fill slides to Grid, the works line up in the Grid, and the Grid stays after the reload (#60) | Pending (the slide needs a real browser) |
+| Press Grid, then reload the page | The fill slides to Grid, the works line up in the Grid, and the Grid stays after the reload (#60) | Pass (Rai, in the browser, 30 December) |
 | Search "tide", then press Drift | The search is kept in the new view (#60) | Pass on the development server |
-| The same with reduced motion turned on in the system | Nothing slides; the view changes at once (#60) | Pending |
+| The same with reduced motion turned on in the system | Nothing slides; the view changes at once (#60) | Pass (Rai, in the browser, 30 December) |
 | On a phone (390 px) | Filter and the view pill side by side under the rule, with room before the first work (#60) | Pass on the development server |
+| As a visitor (site), look at the last line of any page's footer | "No buyer's fee · Shipped worldwide"; Stripe is named only on the payment page (#61) | Pass on the development server |
 
 ## User Story Testing
 
