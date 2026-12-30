@@ -1,12 +1,11 @@
 """Models for the accounts app."""
 
 from django.conf import settings
-from django.core.validators import FileExtensionValidator
 from django.db import models
 
 from ghost_art_house.validators import (
-    IMAGE_FORMATS,
     MAX_IMAGE_MB,
+    validate_image_extension,
     validate_image_size,
 )
 
@@ -37,7 +36,7 @@ class ArtistProfile(models.Model):
         upload_to='ghost-art-house/artists/',
         blank=True,
         validators=[
-            FileExtensionValidator(IMAGE_FORMATS),
+            validate_image_extension,
             validate_image_size,
         ],
         help_text=f'Optional. JPG, PNG or WebP, up to {MAX_IMAGE_MB} MB.',
