@@ -583,7 +583,7 @@ Python 3.12 and a Neon database are required.
 - Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
 - Artist portraits: Rai's own photo, and Edna Lima's photo, used with her consent (confirmed on 29 December).
 
-- The first two photos of the home page's story (the artist at a long table, the hand with the brush): images I made with ChatGPT, under my direction. The third (a large work in a calm, sunlit living room) I also made with ChatGPT, under my direction, replacing an earlier room photo on 29 December. See AI Usage.
+- The first two photos of the home page's story (the artist at a long table, the hand with the brush): images I made with ChatGPT, under my direction. The third (Shield, a large work of mine, in a calm, sunlit living room) I made with ChatGPT and finished in Photopea, under my direction, on 30 December, replacing two earlier room photos; it is served at 2560 and 1280 px wide, so phones load the smaller one. See AI Usage.
 - The photo at the top of the For artists page (a covered work on a plinth in an empty room): an image I made with ChatGPT, under my direction. See AI Usage.
 - The sunlight through leaves on the White wall of the home page (`wall-leaves.jpg`): an image I made with ChatGPT, under my direction, then turned into a soft light map. See AI Usage.
 - The moonlight through leaves on the Black wall (`wall-leaves-night.jpg`): an image I made with Gemini, under my direction, then turned into a neutral light map so its warm brown does not tint the site's graphite. See AI Usage.
