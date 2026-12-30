@@ -93,6 +93,17 @@ class StoryHeroTests(TestCase):
         self.assertContains(response, 'images/story-room-1280.jpg 1280w')
         self.assertContains(response, 'images/story-room.jpg 2560w')
 
+    def test_story_photos_come_as_webp_with_a_jpeg_fallback(self):
+        # Browsers that read WebP take the lighter file; the rest keep
+        # the JPEG in the img
+        self.on_sale('Ring')
+        response = self.client.get('/')
+        self.assertContains(response, '<source type="image/webp"', count=3)
+        for name in ('studio', 'hand'):
+            self.assertContains(response, f'images/story-{name}.webp')
+        self.assertContains(response, 'images/story-room-1280.webp 1280w')
+        self.assertContains(response, 'images/story-room.webp 2560w')
+
     def test_headline_stays_one_main_heading(self):
         self.on_sale('Ring')
         response = self.client.get('/')

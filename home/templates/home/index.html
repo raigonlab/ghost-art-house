@@ -16,7 +16,12 @@
     <div class="story-frame">
         <ol class="story-panels">
             <li class="story-panel story-made">
-                <img class="story-picture" src="{% static 'images/story-studio.jpg' %}" alt="An artist at work at a long table in a sunlit studio.">
+                <!-- WebP where the browser reads it, a third of the JPEG's
+                     weight; the JPEG stays for the rest -->
+                <picture>
+                    <source type="image/webp" srcset="{% static 'images/story-studio.webp' %}">
+                    <img class="story-picture" src="{% static 'images/story-studio.jpg' %}" alt="An artist at work at a long table in a sunlit studio.">
+                </picture>
                 <div class="story-words">
                     <p class="story-step">01 · Made</p>
                     <h1 id="story-heading">From the artist to your wall.</h1>
@@ -25,14 +30,20 @@
                 </div>
             </li>
             <li class="story-panel story-finished">
-                <img class="story-picture" src="{% static 'images/story-hand.jpg' %}" alt="A hand sweeps a broad brush of black paint in a curve." loading="lazy">
+                <picture>
+                    <source type="image/webp" srcset="{% static 'images/story-hand.webp' %}">
+                    <img class="story-picture" src="{% static 'images/story-hand.jpg' %}" alt="A hand sweeps a broad brush of black paint in a curve." loading="lazy">
+                </picture>
                 <div class="story-words">
                     <p class="story-step">02 · Finished</p>
                     <p class="story-headline">Finished by hand. Priced by you.</p>
                 </div>
             </li>
             <li class="story-panel story-room">
-                <img class="story-picture" src="{% static 'images/story-room.jpg' %}" srcset="{% static 'images/story-room-1280.jpg' %} 1280w, {% static 'images/story-room.jpg' %} 2560w" sizes="100vw" alt="A large charcoal work of stacked stones with drawn geometry, hung in a calm, sunlit living room." loading="lazy">
+                <picture>
+                    <source type="image/webp" srcset="{% static 'images/story-room-1280.webp' %} 1280w, {% static 'images/story-room.webp' %} 2560w" sizes="100vw">
+                    <img class="story-picture" src="{% static 'images/story-room.jpg' %}" srcset="{% static 'images/story-room-1280.jpg' %} 1280w, {% static 'images/story-room.jpg' %} 2560w" sizes="100vw" alt="A large charcoal work of stacked stones with drawn geometry, hung in a calm, sunlit living room." loading="lazy">
+                </picture>
                 <div class="story-words">
                     <p class="story-step">03 · On your wall</p>
                     <p class="story-headline">Bid. Win. The artist ships it.</p>
