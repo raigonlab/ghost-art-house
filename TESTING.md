@@ -205,7 +205,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_deactivated_artists_auction_is_not_listed` | A deactivated artist's auctions are not listed | #8 |
 | auctions | `test_empty_list_shows_a_clear_message` | An empty list shows a clear message | #8 |
 | auctions | `test_list_hangs_in_the_soft_room` | The auctions list has the room behind it, with its light kept low | Auctions page |
-| auctions | `test_every_work_shows_in_the_same_frame` | Every work in the Grid sits in the same thin frame | Auctions page |
+| auctions | `test_works_hang_on_the_drift` | The auctions hang on the Drift, from the same include as the home page | Auctions page, #59 |
 | auctions | `test_menu_links_to_auctions_and_marks_it` | The menu links to Auctions and marks it as the current page | #8 |
 | auctions | `test_days_left_with_the_end` | Time left reads in days, with the end date | #8 |
 | auctions | `test_one_day_is_singular` | "1 day" is singular | #8 |

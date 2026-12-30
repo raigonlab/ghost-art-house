@@ -279,10 +279,10 @@ class AuctionListTests(TestCase):
             ends_at=timezone.now() + timedelta(days=7, hours=1),
         )
         response = self.client.get(self.url)
-        self.assertContains(response, 'by Artist')
+        self.assertContains(response, '>Artist</a>')
         self.assertContains(
             response,
-            '<span class="auction-data">€120 · 7 days left</span>',
+            '<span class="drift-data">€120 · 7 days left</span>',
             html=True,
         )
 
@@ -322,11 +322,6 @@ class AuctionListTests(TestCase):
         self.assertContains(response, 'class="page-wall page-soft"')
         self.assertContains(response, 'class="wall-leaves"')
         self.assertContains(response, 'js/wall-light.js')
-
-    def test_every_work_shows_in_the_same_frame(self):
-        make_auction(self.artwork)
-        response = self.client.get(self.url)
-        self.assertContains(response, 'class="auction-picture"')
 
     def test_black_and_white_works_are_marked_to_soften(self):
         self.artwork.colour = Artwork.Colour.MONO

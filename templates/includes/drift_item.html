@@ -1,0 +1,24 @@
+{% load artwork_tags auction_tags %}
+{% comment %}
+One work on the Drift, shared by the home page and the auctions page.
+Given: work (the Artwork), price and ends_at (from its live auction),
+and eager: how many works at the top of the loop that includes it load
+at once instead of lazily (the loop's forloop reaches this template).
+{% endcomment %}
+<li class="drift-item{% if work.is_landscape %} drift-wide{% endif %}">
+    <!-- The picture repeats the title's link: hidden from the
+         keyboard and screen readers, so each work is one stop -->
+    <a class="drift-picture" href="{% url 'artworks:detail' work.pk %}" tabindex="-1" aria-hidden="true">
+        <img{% if work.is_mono %} class="work-mono"{% endif %} src="{{ work.image|picture:800 }}" alt="{{ work.alt_text }}"{% if forloop.counter > eager %} loading="lazy"{% endif %}>
+    </a>
+    <!-- Caption always visible, never only on hover -->
+    <span class="drift-caption">
+        <!-- Two lines: the work in the text voice, the data in the mono
+             voice. The title leads to the work, the name to the
+             artist's portfolio -->
+        <span class="drift-line"><a class="drift-title" href="{% url 'artworks:detail' work.pk %}">{{ work.title }}</a> <span class="drift-artist">by <a href="{% url 'accounts:artist' work.artist.pk %}">{{ work.artist.display_name }}</a></span></span>
+        {% if price %}
+            <span class="drift-data">€{{ price|floatformat:"-2g" }} · {{ ends_at|time_left_short }}</span>
+        {% endif %}
+    </span>
+</li>

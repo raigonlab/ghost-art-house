@@ -48,23 +48,12 @@
     </div>
 
     {% if auctions %}
-        <!-- Grid: one 4:5 frame for every work, evenly spaced, so works
-             compare easily. The whole image waits on the artwork page -->
-        <ul class="auction-grid">
+        <!-- The Drift, as on the home page (#59): a still composition on
+             an invisible grid, each work in its own place, never shuffled.
+             The first four load at once; the rest as the page scrolls -->
+        <ul class="drift" aria-label="Live auctions">
             {% for auction in auctions %}
-                <li class="auction-card">
-                    <a href="{% url 'artworks:detail' auction.artwork.pk %}">
-                        <span class="auction-picture">
-                            <img{% if auction.artwork.is_mono %} class="work-mono"{% endif %} src="{{ auction.artwork.image|picture:800 }}" alt="{{ auction.artwork.alt_text }}"{% if forloop.counter > 4 %} loading="lazy"{% endif %}>
-                        </span>
-                        <!-- Title, price and time left: always visible, never only on hover -->
-                        <span class="auction-caption">
-                            <!-- Two lines: the work in the text voice, the data in the mono voice -->
-                            <span class="auction-line"><span class="auction-title">{{ auction.artwork.title }}</span> <span class="auction-artist">by {{ auction.artwork.artist.display_name }}</span></span>
-                            <span class="auction-data">€{{ auction.current_price|floatformat:"-2g" }} · {{ auction.ends_at|time_left_short }}</span>
-                        </span>
-                    </a>
-                </li>
+                {% include 'includes/drift_item.html' with work=auction.artwork price=auction.current_price ends_at=auction.ends_at eager=4 %}
             {% endfor %}
         </ul>
     {% elif filtered %}
