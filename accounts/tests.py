@@ -183,11 +183,15 @@ class RegisterTests(TestCase):
         self.assertTrue(response.context['form'].errors['password2'])
         self.assertFalse(User.objects.filter(username='newcollector').exists())
 
-    def test_visitor_sees_register_link_in_menu(self):
-        response = self.client.get(reverse('home:index'))
+    def test_menu_offers_one_door_marked_on_register(self):
+        # One Log in in the menu (#65); the register page is the same
+        # door, so the menu marks Log in as the current page there too
+        response = self.client.get(self.url)
+        self.assertNotContains(response, '>Register</a>')
         self.assertContains(
             response,
-            f'<a class="nav-link" href="{self.url}">Register</a>',
+            f'<a class="nav-link" href="{reverse("accounts:login")}" '
+            'aria-current="page">Log in</a>',
             html=True,
         )
 
@@ -341,7 +345,7 @@ class MainMenuTests(TestCase):
             username=USERNAME, password=PASSWORD
         )
 
-    def test_visitor_sees_sell_and_register(self):
+    def test_visitor_sees_sell_and_log_in(self):
         response = self.client.get(reverse('home:index'))
         self.assertContains(
             response,
@@ -349,7 +353,8 @@ class MainMenuTests(TestCase):
             'Sell</a>',
             html=True,
         )
-        self.assertContains(response, '>Register</a>')
+        self.assertContains(response, '>Log in</a>')
+        self.assertNotContains(response, '>Register</a>')
         self.assertNotContains(response, '>Account</a>')
 
     def test_logged_in_user_sees_account_link(self):
