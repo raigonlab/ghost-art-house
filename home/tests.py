@@ -925,17 +925,27 @@ class ForArtistsTests(TestCase):
             )
         self.assertNotContains(response, 'step-icon')
 
-    def test_questions_open_on_request(self):
-        # The artist's terms, as short answers behind the round button
+    def test_faq_opens_under_the_steps(self):
+        # The steps come first and always show; under them a FAQ button
+        # opens the questions, each a line of its own that opens its
+        # answer, with no numbers, so they never read as more steps (#70)
         response = self.client.get(self.url)
-        self.assertContains(response, '<details class="section-more">')
+        content = response.content.decode()
+        self.assertLess(
+            content.index('class="steps steps-four artists-steps"'),
+            content.index('<details class="faq">'),
+        )
         self.assertContains(
             response,
-            '<summary>Questions <span class="section-toggle" '
+            '<summary>FAQ <span class="section-toggle" '
             'aria-hidden="true">+</span></summary>',
             html=True,
         )
-        self.assertContains(response, '<strong>What does it cost?</strong>')
+        self.assertContains(
+            response, '<summary>What does it cost?</summary>', html=True
+        )
+        self.assertContains(response, '<details class="faq-item">', count=4)
+        self.assertNotContains(response, 'Questions <span')
 
     def test_the_room_lies_behind_the_page(self):
         # The same light and leaves as the home page
