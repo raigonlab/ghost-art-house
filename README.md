@@ -197,6 +197,12 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 
 Low-fidelity wireframes define the order, size and spacing of the content before any visual styling. These were first drafted with Claude from my brief and hand sketches, then adjusted by me in Figma (see AI Usage).
 
+### First sketches, by hand
+
+The design began in my notebook: the home page's story in three steps ("History 3×"), the auctions as a room of works hung freely (the Drift), with a button beside Filter to change the view, the same auctions in a grid, and the login card with a picture beside the form.
+
+![My hand-drawn sketches: Home, Auction room, Auction grid and Log in](documentation/wireframes/sketches/home-auctions-login.jpg)
+
 ### Artwork
 
 | Mobile | Tablet | Desktop |
