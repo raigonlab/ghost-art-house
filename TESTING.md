@@ -1366,7 +1366,9 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), open http://127.0.0.1:8001/ at 375 × 812 and 375 × 667 | The story's words stand above the bar at every step; nothing overlaps | Pass on the development server |
 | The same, at 375 px wide | Only Live auctions (light button) and Sell your work in the bar; Ending first and Artists show from 768 px up | Pass on the development server |
 | The same, press the menu button | Two fine lines with no box turn into a cross; Search, Auctions, Sell, Log in and Theme stand wide apart, on the logo's left edge | Pass on the development server |
-| As a visitor (site), scroll to Live auctions at 375 px wide | Two columns of works, the right one a step lower, each caption whole; nothing touches the screen's edges | Pass on the development server |
+| As a visitor (site), scroll to Live auctions at 375 px wide | A zigzag: one work at a time, left then right, wide apart; each caption inside its work's width, breaking only before "by" or at the dot | Pass on the development server |
+| As a visitor (site), on a phone, swipe through the story at https://ghost-art-house.onrender.com/ | One swipe moves one picture, forward or back; after the third, the page stops at Live auctions and then scrolls freely | Pending |
+| The same with reduced motion turned on | No stops: the three steps stand one under the other | Pending |
 | As a visitor (site), on a wide screen press the half-filled circle in the menu, then Light | A small panel shows Theme · Dark · Light, the current one underlined; Light reloads the same page in the light theme and the menu then marks Light | Pass on the development server |
 | The same on a phone, in the open menu | Theme opens Dark · Light under it; the footer has no theme switch | Pass on the development server |
 | With the keyboard only, Tab to the circle and press Enter, then Tab to Dark | The panel opens and closes with Enter; focus is visible on each choice | Pending |
