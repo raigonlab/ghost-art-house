@@ -253,6 +253,39 @@ class AuctionListTests(TestCase):
         self.assertContains(response, '<ul class="drift"')
         self.assertNotContains(response, 'class="auction-grid"')
 
+    def test_grid_is_one_choice_away(self):
+        # The visitor may switch to the Grid (#60, V7), kept in a cookie
+        make_auction(self.artwork)
+        response = self.client.get(self.url, {'view': 'grid'})
+        self.assertContains(response, 'class="auction-grid"')
+        self.assertNotContains(response, '<ul class="drift"')
+        self.assertEqual(response.cookies['view'].value, 'grid')
+
+    def test_the_choice_is_remembered(self):
+        make_auction(self.artwork)
+        self.client.cookies['view'] = 'grid'
+        response = self.client.get(self.url)
+        self.assertContains(response, 'class="auction-grid"')
+
+    def test_an_unknown_view_keeps_the_drift(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url, {'view': 'carousel'})
+        self.assertContains(response, '<ul class="drift"')
+        self.assertNotIn('view', response.cookies)
+
+    def test_switch_marks_the_current_view_and_keeps_the_filters(self):
+        make_auction(self.artwork)
+        response = self.client.get(self.url, {'q': 'tide'})
+        self.assertContains(
+            response,
+            '<a class="view-option" href="?q=tide&amp;view=drift" '
+            'aria-current="true">',
+        )
+        self.assertContains(
+            response,
+            '<a class="view-option" href="?q=tide&amp;view=grid">',
+        )
+
     def test_search_from_the_menu_opens_the_search(self):
         # The menu's magnifier opens the panel, the cursor in the words
         response = self.client.get(self.url, {'search': '1'})
