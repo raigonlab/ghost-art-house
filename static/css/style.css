@@ -337,11 +337,15 @@ code {
 }
 
 /* The form side takes the light theme's colours, whatever the theme,
-   so fields, links and the button read on the paper (ink 17:1) */
+   so fields, links, the button and an error note read on the paper
+   (ink 17:1); the wall's own colours are the light wall's here too */
 .door-form {
     --background: #f3f1ec;
     --ink: #111111;
     --muted: #555555;
+    --wall-ink: #111111;
+    --wall-muted: #444442;
+    --wall-line-strong: rgba(17, 17, 17, 0.3);
     --danger: #a4161a;
     --bs-body-bg: #ffffff;
     --bs-body-color: #111111;
