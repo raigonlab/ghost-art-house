@@ -329,9 +329,10 @@ Target: Distinction.
 52. The live demo renews itself on visits, at most once an hour, only with `DEMO_AUTO_REFRESH`. Hook can be paid only once: nobody pays it before the assessment.
 53. Messages: info and success leave after ten seconds, warnings and errors stay; the time pauses on hover and focus.
 54. Only the real photo of the hand sketch goes in the README; ChatGPT's redrawn version is not used.
+55. Screen readers are covered by the code, the automated tests and Lighthouse, not by a manual VoiceOver pass; the keyboard is tested by hand (passed 30 December).
 
 ### Open
-- Rai's manual checks: reduced motion (story, light, messages), the keyboard and VoiceOver (#15), payment in both themes (not on Hook), the curator's approval notice, Safari and Firefox.
+- Rai's manual checks: reduced motion (story, light, messages), payment in both themes (not on Hook), the curator's approval notice, Safari and Firefox.
 - In two days: as `collector-a` on the live site, Hook still waits for payment (the renewal works).
 - The curator's password for the assessor, given privately, never in the README.
 - Reply to the mentor near the end: thank him, say what changed, and ask him not to pay for Hook unless he is the final assessor.

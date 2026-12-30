@@ -1033,7 +1033,7 @@ The mentor could not try the payment: an assessor must find it ready at any time
 | As `collector-b` (site), open http://127.0.0.1:8001/checkout/10/ (already paid) | "This order is already paid." floats under the menu, over the page, on a translucent ground in the theme's tone; the page below does not move | Pass on the development server |
 | Wait ten seconds | The message fades away | Pass on the development server |
 | As `rai` (site), try to start an auction for Bust, which waits for curation | The error stays until closed with × | Pass (test `test_pending_artwork_is_refused_with_a_message`) |
-| Hold the pointer over a message, or Tab to its ×, for more than ten seconds | It stays while the pointer or the focus is on it | Pending |
+| Hold the pointer over a message, or Tab to its ×, for more than ten seconds | It stays while the pointer or the focus is on it | Pass with the keyboard only, live site (Rai, 30 December) |
 | The same with reduced motion turned on | It goes after ten seconds without the fade | Pending |
 
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
@@ -1085,6 +1085,16 @@ Each colour pair was measured with the WCAG 2.2 contrast formula against the pag
 | Danger button (white on #dc3545) | 4.5:1 | unchanged | Pass |
 
 The ghost's grey outline (2.0:1) is decorative: the word "Sold" carries the meaning, so the 3:1 rule for meaningful graphics does not apply.
+
+### Screen readers (#15)
+
+The site was not tested by hand with a screen reader such as VoiceOver. Screen reader support comes from the code and is checked by tools:
+
+- Semantic HTML: one `h1` per page (checked on seven live pages), `nav`, `main` and `footer` landmarks, native `<details>` for the layers of information.
+- Every artwork image has alternative text, every field a label, and every icon-only button or link an `aria-label`; decorative images have empty alt text. Automated tests check these (see the unit tests above).
+- Lighthouse scores Accessibility 100 on every page, and the HTML validator finds no errors.
+
+The keyboard test, which shares the same structure, was done by hand on the live site (rows above, 30 December).
 
 ### Error pages
 
@@ -1158,7 +1168,7 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | The same with reduced motion turned on in the system | The light stays still | Pending |
 | Click "How it works" in the story's bar | The page moves to the collection and the facts open | Pending |
 | Click an artist's name under a work | The artist's portfolio opens | Pass on the development server (30 December): the name links to the artist's page; on a phone the caption leaves the name out (decided 30 December) |
-| Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
+| Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pass with the keyboard only, live site (Rai, 30 December) |
 | Logo, story words and "Live auctions" | All start on one left edge | Pass on the development server |
 | The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room (since 29 Dec, a large work in a calm, sunlit living room), each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
 | The same on the live site and a phone | One column on the phone, the wall still dark | Superseded (30 December): on a phone the Drift is a zigzag, row 1375 and Review fixes |
@@ -1187,7 +1197,7 @@ Checked on the development server as `collector-b` (site), on Cairn's page, in a
 | Look under the block | Size, Signature, Shipping and Fees as four labelled pairs | Pass on the development server (29 Dec) |
 | Click "Rai (i)" | A card opens: the artist's words, "11 works · 1 sold", "Every work is approved by our team of curators", "See all works by Rai" | Pending |
 | Scroll under the work | More by Rai (Ring, Eclipse, Folded, Arch) and Similar works (Tide, Blue Portrait, Yellow Burst), each with price and time left | Pass on the development server (29 Dec) |
-| Tab through the page with the keyboard | The card opens with Enter; each related work is one stop, on its title | Pending |
+| Tab through the page with the keyboard | The card opens with Enter; each related work is one stop, on its title | Pass with the keyboard only, live site (Rai, 30 December) |
 | The same on a phone | The block takes the full width; the rows show two per line | Pending |
 
 ### The door: Log in and Create an account
@@ -1201,7 +1211,7 @@ Checked on the development server in headless Chrome screenshots at 1440 px (Bla
 | The same in White | The card on the pale page with a lighter shadow; fields and button unchanged | Pass on the development server (29 Dec) |
 | The same at 520 px wide | The photo becomes a band above the form | Pass on the development server (29 Dec) |
 | Log in with a wrong password | The error shows in the card, in red on the paper | Superseded (30 December): the error is a quiet note with a fine line, checked in both themes in Review fixes |
-| Tab through the card with the keyboard | Each field, the link and the button show a visible focus on the paper | Pending |
+| Tab through the card with the keyboard | Each field, the link and the button show a visible focus on the paper | Pass with the keyboard only, live site (Rai, 30 December) |
 
 ### Sun through leaves and the time of day
 
@@ -1244,7 +1254,7 @@ Checked on the development server, logged out, after `seed_demo` added the tags 
 | Open http://127.0.0.1:8001/auctions/?mood=calm at 500 px wide | The fields wrap into rows with nothing cut off; "5 auctions match your search" | Pass (headless Chrome) |
 | Choose Style "Line drawing" and select Show | Only Heron | Pass on the development server (30 December) |
 | Search "volcano" | "No live auctions match your search." and a link to every auction | Pass on the development server (30 December) |
-| Use the form with the keyboard only | Each field has a label; focus is visible; Enter submits | Pending |
+| Use the form with the keyboard only | Each field has a label; focus is visible; Enter submits | Pass with the keyboard only, live site (Rai, 30 December) |
 | As `rai` (site), edit an artwork without a mood | The form asks for the mood | Pending |
 | As `curator` (admin), filter artworks by colour | The list narrows; the tags can be corrected | Pending |
 | Logged out, open https://ghost-art-house.onrender.com/auctions/?style=line | Only Heron: "1 auction matches your search" | Pass |
@@ -1296,7 +1306,7 @@ Rebuilt on 29 December from the shared components, after Rai's review of the old
 | Open http://127.0.0.1:8001/auctions/?shape=vertical | The filter panel loads open with Shape "Vertical" chosen and Clear shown; "13 match your search" | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/auctions/?shape=horizontal | Only the horizontal works: Calla Lilies, Blue Piano; "2 match your search" | Pass |
 | Open http://127.0.0.1:8001/auctions/ at 390 px wide | One column; the Filter button under the title; nothing cut off | Pass (headless Chrome, 390 px frame) |
-| Open and close Filter with the keyboard only | Enter or Space opens the panel; focus is visible on each field | Pending |
+| Open and close Filter with the keyboard only | Enter or Space opens the panel; focus is visible on each field | Pass with the keyboard only, live site (Rai, 30 December) |
 | A long title in the Grid | The caption wraps inside the work's width, never past it | Pending |
 | Logged out, open https://ghost-art-house.onrender.com/auctions/ after the deploy | The same page as on the development server | Pass on the live site (30 December): the Drift, 21 live auctions |
 | W3C Nu on the page, filtered and with no match | No errors | Pass |
@@ -1314,7 +1324,7 @@ Checked on the development server, logged out, with headless Chrome screenshots 
 | As `rai` (site), select Sell | The submit form opens directly | Pass on the development server (30 December) |
 | As `collector-a` (site), select Sell, then Start selling | The For artists page, then the artist profile form | Pass on the development server (30 December): Start selling leads on to the artist profile form |
 | Switch to White on this page | The photo's words stay light; frames dark grey; the stroke dark | Pending |
-| Use the page with the keyboard and a screen reader | Links in order with visible focus; the ghosts and the stroke are skipped | Pending |
+| Use the page with the keyboard | Links in order with visible focus; the FAQ opens with Enter; decorations are skipped | Pass with the keyboard only, live site (Rai, 30 December) |
 | On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pass on the live site (30 December) |
 | As `rai` (site), open the sale page of Pillar on the development server | "Final price €208 · Commission, 5% −€10.40 · Shipping €25 · You receive €222.60"; no errors in the W3C Nu checker | Pass |
 | Open http://127.0.0.1:8001/for-artists/ at 1440 px | The covered work in an empty room, the words light and readable over it | Pass |
@@ -1332,7 +1342,7 @@ Checked on the development server as `rai`, through a saved copy of the page in 
 | Open the submit page | The light paper folder with "Drag your work here, or choose a file"; The work and Shipping as groups; framing and a room photo folded | Pass |
 | Check the page in the W3C Nu checker | No errors | Pass |
 | As `rai` (site), drag an image onto the folder at http://127.0.0.1:8001/artworks/submit/ | The folder darkens while the file is held over it; then the preview and the file name appear | Pending |
-| Choose the file with the keyboard: Tab to the folder, then Enter | The focus outline shows around the folder; the file picker opens | Pending |
+| Choose the file with the keyboard: Tab to the folder, then Enter | The focus outline shows around the folder; the file picker opens | Pass with the keyboard only, live site (Rai, 30 December) |
 | Submit with a negative framing price | The framing group opens with the error | Pending |
 | On a phone | The folder fills the width; the size and tag fields stack | Pending |
 
@@ -1360,7 +1370,7 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | Scroll the story quickly at http://127.0.0.1:8001/ ([#49](https://github.com/raigonlab/ghost-art-house/issues/49)) | About a fifth of a screen of scrolling moves on to the next photo | Pending |
 | The third step on a large screen ([#48](https://github.com/raigonlab/ghost-art-house/issues/48)) | The room photo is sharp, re-exported from its PNG source | Pass on the development server (crop compared side by side) |
 | Open http://127.0.0.1:8001/for-artists/ ([#51](https://github.com/raigonlab/ghost-art-house/issues/51)) | The artist tiles stand on their paper tone, without an outline; the photo starts right under the menu | Pass on the development server |
-| In White, open any artwork page and tab to "Framing and dispatch" | Labels and notes in a softer grey, values firm, a fine focus line; no line under the menu | Pending |
+| In White, open any artwork page and tab to "Framing and dispatch" | Labels and notes in a softer grey, values firm, a fine focus line; no line under the menu | Pass with the keyboard only, live site (Rai, 30 December) |
 
 ### One fixed card for the doors (30 December, #53)
 
@@ -1408,7 +1418,7 @@ Small changes from Rai's review, checked on the development server with headless
 | The same with reduced motion turned on | No stops: the three steps stand one under the other | Pending |
 | As a visitor (site), on a wide screen press the half-filled circle in the menu, then Light | A small panel shows Theme · Dark · Light, the current one underlined; Light reloads the same page in the light theme and the menu then marks Light | Pass on the development server; on Rai's iPhone, live site (30 December) |
 | The same on a phone, in the open menu | Theme opens Dark · Light under it; the footer has no theme switch | Pass on the development server |
-| With the keyboard only, Tab to the circle and press Enter, then Tab to Dark | The panel opens and closes with Enter; focus is visible on each choice | Pending |
+| With the keyboard only, Tab to the circle and press Enter, then Tab to Dark | The panel opens and closes with Enter; focus is visible on each choice | Pass with the keyboard only, live site (Rai, 30 December) |
 | As a visitor (site), open http://127.0.0.1:8001/privacy/ | Four cookies: sessionid, csrftoken, theme (Dark or Light) and view (Drift or Grid) | Pass on the development server |
 
 ## User Story Testing
@@ -1436,6 +1446,7 @@ Each user story is verified against its acceptance criteria as it is completed, 
 | B5: See that I won and the payment deadline (#29), with A8 (#23) | A notice on every page while a payment is pending, with the deadline; 48 hours from the end of the auction; an artwork can be relisted after an auction without bids or an expired order, never once sold. The Pay now button arrives with #30 | Automated tests above and manual tests in the browser and the admin panel | Pass |
 | B4: See my bids and sales on the account page (#28), with A6 (#21) | The account page lists the auctions the user bid on, each as Winning, Outbid, Won or Lost; the artist sees the final price and result of their own auctions; an auction past its end is shown as closed | Automated tests above, including two proving other users' bids and sales never show, and manual tests in the browser | Pass |
 | B1: Log in and out (#25) | A user can log in and out; errors are clear; the login page is for visitors only; the menu shows the right action | Automated tests above and manual tests in the browser | Pass |
+| V9: Use the site with a keyboard or screen reader (#15) | Every page works with the keyboard only, with visible focus; semantic HTML, labels and alternative text for screen readers | Manual keyboard tests on the live site; screen reader support through the code, the automated tests and Lighthouse (see Screen readers) | Pass |
 
 The menu grows with the site: each later feature adds its own link and test, so the site never shows a broken link.
 
