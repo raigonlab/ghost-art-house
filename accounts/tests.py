@@ -260,7 +260,7 @@ class BecomeArtistTests(TestCase):
         response = self.client.get(self.url)
         self.assertTemplateUsed(response, 'accounts/door.html')
         self.assertContains(response, 'story-studio.jpg')
-        self.assertContains(response, 'class="door"')
+        self.assertContains(response, 'class="door door-entry"')
 
     def test_bio_box_is_short(self):
         self.client.login(username=USERNAME, password=PASSWORD)
@@ -713,14 +713,21 @@ class DoorTests(TestCase):
     def test_login_is_a_card_with_the_hand_photo(self):
         # Both doors share the hand with the brush (Rai, 29 Dec)
         response = self.client.get(reverse('accounts:login'))
-        self.assertContains(response, 'class="door"')
+        self.assertContains(response, 'class="door door-entry"')
         self.assertContains(response, 'images/story-hand.jpg')
         self.assertContains(response, 'Every work here was made by hand.')
 
     def test_register_is_the_same_card_with_the_hand_photo(self):
         response = self.client.get(reverse('accounts:register'))
-        self.assertContains(response, 'class="door"')
+        self.assertContains(response, 'class="door door-entry"')
         self.assertContains(response, 'images/story-hand.jpg')
+
+    def test_both_doors_share_one_fixed_card(self):
+        # The card keeps one size from Log in to Create an account
+        # (#53): only the words and the form change
+        for name in ('accounts:login', 'accounts:register'):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, 'class="door door-entry"')
 
     def test_the_photo_is_decorative(self):
         response = self.client.get(reverse('accounts:login'))
