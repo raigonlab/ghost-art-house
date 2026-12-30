@@ -15,6 +15,7 @@ from django.test import TestCase, override_settings
 from django.utils import timezone
 from PIL import Image
 
+from accounts.models import ArtistProfile
 from artworks.models import Artwork
 from artworks.tests import IN_MEMORY_STORAGE
 from auctions.models import Auction
@@ -32,6 +33,9 @@ DEMO_ENV = {
 IMAGE_NAMES = [entry['image'] for entry in seed_demo.ARTWORKS] + [
     entry['room_image'] for entry in seed_demo.ARTWORKS
     if 'room_image' in entry
+] + [
+    profile['portrait'] for profile in seed_demo.ARTISTS.values()
+    if 'portrait' in profile
 ]
 
 
@@ -207,6 +211,30 @@ class SeedDemoTests(TestCase):
         out = self.seed()
         self.assertTrue(Artwork.objects.get(title='Arch').room_image)
         self.assertIn('added 1 room photo', out)
+
+    def test_both_artists_have_their_portrait(self):
+        self.seed()
+        for profile in ArtistProfile.objects.all():
+            self.assertTrue(profile.portrait, profile.display_name)
+
+    def test_missing_portraits_are_added_to_an_existing_demo(self):
+        # The live site was seeded before the portraits were in the list
+        self.seed()
+        ArtistProfile.objects.update(portrait='')
+        out = self.seed()
+        self.assertTrue(all(p.portrait for p in ArtistProfile.objects.all()))
+        self.assertIn('added 2 portraits', out)
+
+    def test_a_portrait_already_chosen_is_kept(self):
+        self.seed()
+        ArtistProfile.objects.filter(user__username='rai').update(
+            portrait='ghost-art-house/artists/chosen.jpg'
+        )
+        self.seed()
+        self.assertEqual(
+            ArtistProfile.objects.get(user__username='rai').portrait.name,
+            'ghost-art-house/artists/chosen.jpg',
+        )
 
     def test_every_artwork_has_a_style_colour_and_mood(self):
         self.seed()
