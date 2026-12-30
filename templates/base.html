@@ -76,11 +76,10 @@ template comment, so the page's own HTML never names a class it lacks{% endcomme
                                 </form>
                             </li>
                         {% else %}
+                            <!-- One door in: the log-in card offers Create an
+                                 account first, so both pages mark Log in -->
                             <li class="nav-item">
-                                <a class="nav-link" href="{% url 'accounts:login' %}"{% if request.resolver_match.view_name == 'accounts:login' %} aria-current="page"{% endif %}>Log in</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'accounts:register' %}"{% if request.resolver_match.view_name == 'accounts:register' %} aria-current="page"{% endif %}>Register</a>
+                                <a class="nav-link" href="{% url 'accounts:login' %}"{% if request.resolver_match.view_name == 'accounts:login' or request.resolver_match.view_name == 'accounts:register' %} aria-current="page"{% endif %}>Log in</a>
                             </li>
                         {% endif %}
                     </ul>

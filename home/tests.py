@@ -473,8 +473,10 @@ class WayOnTests(TestCase):
 
     def test_footer_offers_account_ways_by_state(self):
         anonymous = self.client.get('/auctions/')
+        # Only the footer links to Create an account: the menu has one
+        # Log in for both doors (#65)
         self.assertContains(
-            anonymous, f'href="{reverse("accounts:register")}"', count=2
+            anonymous, f'href="{reverse("accounts:register")}"', count=1
         )
         self.client.force_login(make_buyer())
         signed_in = self.client.get('/auctions/')
