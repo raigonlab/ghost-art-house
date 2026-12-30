@@ -593,8 +593,28 @@ Demo images are small copies, without location or camera data.
 
 ## AI Usage
 
-This project is developed with Claude, an AI assistant by Anthropic.
+The code in this project was generated with Claude (Anthropic), working under my direction. I did not write it line by line; I directed it, reviewed every block and made sure I could explain it before it was committed.
 
-- **My work:** the idea and strategy, the UX and visual direction, the architecture and business decisions, the review of every block of code and the manual testing.
-- **AI images:** the first two photos of the home page's story, the story's third photo (a work in a living room), the plinth photo of the For artists page and the sunlight through leaves on the White wall were made with ChatGPT, and the moonlight through leaves on the Black wall with Gemini, all directed by me; they show the idea of an artist at work, of a work at home and of a place waiting for a work, not a real person or place.
-- **Claude's work:** proposing and explaining technical options, researching comparable platforms, suggesting design ideas such as the ghost outline, helping to plan the project and set up the project board, drafting this README, the user stories, the data schema and the wireframes, and generating the code under my direction.
+### My work
+
+- **Idea and strategy:** an auction house for emerging artists, without a gallery in between, and the flow from auction to winner to payment.
+- **UX and design:** the user stories, the wireframes, which I drew in Figma, the design concept (the Drift, the ghost, the dark wall, the two type voices) and every visual decision, often from my own sketches.
+- **Architecture and business rules:** the apps, the models and their relationships, the 48-hour payment window, the 5% commission, curation, framing and shipping.
+- **Review:** every block of code was explained to me before it was committed, and I approved each merge.
+- **Manual testing:** in the browser, on my iPhone and with the keyboard, recorded in TESTING.md.
+- **Content:** my own artworks in the demo data, and the permission from Edna Lima to use hers.
+
+### Claude's work (Anthropic)
+
+- Generating the Python, HTML, CSS and JavaScript code, and the automated tests, which were written before the code (test first, then the feature).
+- Explaining each technical option and its alternatives, so I could decide.
+- Running the validators, Lighthouse and the test suites, and helping to find and fix the bugs recorded in TESTING.md.
+- Drafting the README, TESTING.md, the user stories and the data schema, which I reviewed and corrected.
+- Researching comparable platforms and suggesting design ideas, such as the ghost outline.
+
+### Other AI tools
+
+- **ChatGPT (OpenAI):** the images I directed for the home page's story, the For artists page and the sunlit White wall (see Credits > Media); I finished the story's third photo in Photopea. Also used to help with debugging.
+- **Gemini (Google):** the moonlight on the Black wall (see Credits > Media). Also used to help with debugging.
+
+The AI images show an idea (an artist at work, a work at home, a place waiting for a work), never a real person or place.
