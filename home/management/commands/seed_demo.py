@@ -275,6 +275,34 @@ ARTWORKS = [
         'medium': 'Giclée print of a digital ink drawing, on cotton rag '
                   'paper',
     },
+    {
+        'artist': 'rai', 'image': 'rai-13.jpg', 'title': 'Coil',
+        'price': 220, 'state': 'live',
+        'description': 'One broad band of charcoal winds down the sheet '
+                       'and turns back on itself.',
+        'alt_text': 'A wide grey and black charcoal band twisting into '
+                    'a spiral on pale paper.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-14.jpg', 'title': 'Delta',
+        'price': 240, 'state': 'live_with_bids',
+        'description': 'A thick band folds into a triangle; a tiny '
+                       'figure and a bird stand at its scale.',
+        'alt_text': 'A heavy charcoal band folded into a triangle, with '
+                    'a small figure inside and a bird above, on pale '
+                    'paper.',
+        **RAI_PRINT,
+    },
+    {
+        'artist': 'rai', 'image': 'rai-15.jpg', 'title': 'Shield',
+        'price': 260, 'state': 'live',
+        'description': 'Three dark bands stacked like a shield, crossed '
+                       'by fine white lines and signs.',
+        'alt_text': 'Three stacked black charcoal bands covered in thin '
+                    'white drawn lines and symbols, on pale paper.',
+        **RAI_PRINT,
+    },
 ]
 
 # Each artwork's style, colour and mood, for the auctions' filters
@@ -301,6 +329,9 @@ TAGS = {
     'Folded': ('figurative', 'mono', 'sombre'),
     'Arch': ('figurative', 'mono', 'intense'),
     'Heron': ('line', 'mono', 'calm'),
+    'Coil': ('abstract', 'mono', 'calm'),
+    'Delta': ('abstract', 'mono', 'contemplative'),
+    'Shield': ('abstract', 'mono', 'intense'),
 }
 TAG_FIELDS = ('style', 'colour', 'mood')
 

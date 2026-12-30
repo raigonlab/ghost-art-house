@@ -366,7 +366,8 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_artists_have_their_display_names` | The two demo artists show as "Rai" and "Edna Lima" | Demo data |
 | home | `test_curator_is_staff_with_its_own_password` | The curator is staff and uses `DEMO_ADMIN_PASSWORD`, never the public demo password | Demo data |
 | home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
-| home | `test_twenty_two_artworks_with_images_and_alt_text` | Twenty-two artworks, each with an image and alternative text | Demo data |
+| home | `test_twenty_five_artworks_with_images_and_alt_text` | Twenty-five artworks, each with an image and alternative text | Demo data |
+| home | `test_coil_delta_and_shield_are_prints_by_rai` | Coil, Delta and Shield are Rai's prints, same medium and size, on auction | Demo data |
 | home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
 | home | `test_pillar_is_sold_and_paid` | Pillar's auction has ended and its order is paid by `collector-b` | Demo data |
 | home | `test_knot_is_on_sale_without_bids` | Knot is live, with no bids | Demo data |

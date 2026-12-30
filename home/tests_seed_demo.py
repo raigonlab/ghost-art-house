@@ -93,12 +93,28 @@ class SeedDemoTests(TestCase):
         curator = User.objects.get(username='curator')
         self.assertTrue(curator.check_password('my-own-password'))
 
-    def test_twenty_two_artworks_with_images_and_alt_text(self):
+    def test_twenty_five_artworks_with_images_and_alt_text(self):
         self.seed()
-        self.assertEqual(Artwork.objects.count(), 22)
+        self.assertEqual(Artwork.objects.count(), 25)
         for artwork in Artwork.objects.all():
             self.assertTrue(artwork.image, artwork.title)
             self.assertTrue(artwork.alt_text, artwork.title)
+
+    def test_coil_delta_and_shield_are_prints_by_rai(self):
+        # Three later works: the same medium and size as Rai's others
+        self.seed()
+        for title in ('Coil', 'Delta', 'Shield'):
+            artwork = Artwork.objects.get(title=title)
+            self.assertEqual(artwork.artist.user.username, 'rai', title)
+            self.assertEqual(
+                artwork.medium, seed_demo.RAI_PRINT['medium'], title
+            )
+            self.assertEqual(
+                (artwork.height_cm, artwork.width_cm), (59, 42), title
+            )
+            self.assertEqual(
+                self.auction_of(title).status, Auction.Status.LIVE, title
+            )
 
     def test_bust_waits_for_curation(self):
         self.seed()
@@ -156,7 +172,7 @@ class SeedDemoTests(TestCase):
     def test_running_it_again_changes_nothing(self):
         self.seed()
         out = self.seed()
-        self.assertEqual(Artwork.objects.count(), 22)
+        self.assertEqual(Artwork.objects.count(), 25)
         self.assertEqual(User.objects.filter(username='rai').count(), 1)
         self.assertIn('already', out)
 
@@ -165,8 +181,8 @@ class SeedDemoTests(TestCase):
         with patch.object(seed_demo, 'ARTWORKS', seed_demo.ARTWORKS[:10]):
             self.seed()
         out = self.seed()
-        self.assertEqual(Artwork.objects.count(), 22)
-        self.assertIn('added 12 new artworks', out)
+        self.assertEqual(Artwork.objects.count(), 25)
+        self.assertIn('added 15 new artworks', out)
         self.assertEqual(User.objects.filter(username='rai').count(), 1)
 
     @patch.dict(os.environ, {'DEMO_PASSWORD': ''})
@@ -209,7 +225,7 @@ class SeedDemoTests(TestCase):
         Artwork.objects.update(style='', colour='', mood='')
         out = self.seed()
         self.assertFalse(Artwork.objects.filter(style='').exists())
-        self.assertIn('added tags to 22 artworks', out)
+        self.assertIn('added tags to 25 artworks', out)
 
     def test_tags_already_chosen_are_kept(self):
         self.seed()
