@@ -72,6 +72,18 @@
     });
     if (bar) {
         bar.insertBefore(meter, bar.firstChild);
+        // The bar now lies over the photos, so each step's words stand
+        // on top of it: they keep a gap above its real height, which
+        // grows on a phone, where its lines wrap
+        const fitBar = function () {
+            story.style.setProperty('--bar', bar.offsetHeight + 'px');
+        };
+        fitBar();
+        if ('ResizeObserver' in window) {
+            new window.ResizeObserver(fitBar).observe(bar);
+        } else {
+            window.addEventListener('resize', fitBar);
+        }
     }
 
     function clamp(value) {
