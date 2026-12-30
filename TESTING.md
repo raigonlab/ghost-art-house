@@ -1370,7 +1370,7 @@ Small changes from Rai's review, checked on the development server with headless
 | The same, press the menu button | Two fine lines with no box turn into a cross; Search, Auctions, Sell, Log in and Theme stand wide apart, on the logo's left edge | Pass on the development server |
 | As a visitor (site), scroll to Live auctions at 375 px wide | A zigzag: one work at a time, left then right, wide apart; each caption two lines inside its work's width, the title then "€1,170 · 2 days left" | Pass on the development server |
 | As a visitor (site), open http://127.0.0.1:8001/accounts/login/ and /accounts/register/ at 375 px, in Black and in Light, with and without a wrong password | No card and no photo; the form on the page's left edge fills the first screen with its button; fields with a clear edge; the error note readable in both themes | Pass on the development server |
-| As a visitor (site), open http://127.0.0.1:8001/for-artists/ on a wide screen and at 375 px, press FAQ, then What does it cost? | The four steps first; FAQ under them opens four questions, one line each, parted by fine rules, no box and no numbers; the question opens its answer and its plus turns into a cross (#70) | Pass on the development server |
+| As a visitor (site), open http://127.0.0.1:8001/for-artists/ on a wide screen and at 375 px, press FAQ, then What does it cost? | The four steps first; FAQ under them opens four questions, one line each, parted by fine rules, no box and no numbers; the question opens its answer and its plus turns into a cross (#70) | Pass on the development server; on the live site the four questions are served (30 December) |
 | As a visitor (site), on an iPhone, look at Contact in the footer | A thin drawn arrow in the text's colour, never a coloured emoji | Pending |
 | As a visitor (site), on a phone, swipe through the story at https://ghost-art-house.onrender.com/ | One swipe moves one picture, forward or back; after the third, the page stops at Live auctions and then scrolls freely | Pending |
 | The same with reduced motion turned on | No stops: the three steps stand one under the other | Pending |
@@ -1462,13 +1462,13 @@ Performance, accessibility, best practices and SEO are measured on the deployed 
 
 Run on 30 December 2026 with Lighthouse 12 from the command line (`npx lighthouse`, headless Chrome) on https://ghost-art-house.onrender.com, logged out. Mobile is Lighthouse's own phone with a slow network and processor; desktop uses its desktop preset. The free server sleeps when unused, so a first visit can be slow and scores move a few points between runs.
 
-| Page | Mobile, first run | Mobile, after the phone fixes | Desktop | Accessibility | Best practices | SEO |
-| --- | --- | --- | --- | --- | --- | --- |
-| Home | 71 | 83 | 98 | 100 | 100 | 100 |
-| Auctions | 82 | 74 | 98 | 100 | 100 | 100 |
-| Artwork (Cairn, `/artworks/3/`) | 71 | 91 | 99 | 100 | 100 | 100 |
-| For artists | 84 | 87 | 99 | 100 | 100 | 100 |
-| Log in | 86 | 86 | 98 | 100 | 100 | 100 |
+| Page | Mobile, first run | Mobile, after the phone fixes | Mobile, after the image fixes | Desktop | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Home | 71 | 83 | 88 | 98 | 100 | 100 | 100 |
+| Auctions | 82 | 74 | 89 | 98 | 100 | 100 | 100 |
+| Artwork (Cairn, `/artworks/3/`) | 71 | 91 | 88 | 99 | 100 | 100 | 100 |
+| For artists | 84 | 87 | 87 | 99 | 100 | 100 | 100 |
+| Log in | 86 | 86 | 90 | 98 | 100 | 100 | 100 |
 
 | Finding | Fix |
 | --- | --- |
@@ -1477,7 +1477,9 @@ Run on 30 December 2026 with Lighthouse 12 from the command line (`npx lighthous
 | Auctions, mobile: the page shifted as pictures arrived (CLS 0.19) after the Drift became two columns, and each phone loaded 800 px files for 160 px places | Each picture carries the work's size in cm as `width` and `height`, so its place is kept before it arrives, and a phone loads a 400 px file through `srcset` |
 | Bootstrap's stylesheet and the Google fonts delay the first paint by under a second | Kept: hosting them ourselves would change the whole set-up for a small gain |
 
-Pending: a run after these two fixes are deployed, and Rai's screenshots from Chrome's DevTools (Lighthouse tab) for the README.
+The third run, after the image fixes were deployed (30 December): every page between 87 and 90 on a phone, with a layout shift of 0.015 at most; the auctions page went from CLS 0.19 to 0. The rest of the wait is Bootstrap's stylesheet and the fonts, kept as decided above.
+
+Pending: Rai's screenshots from Chrome's DevTools (Lighthouse tab) for the README.
 
 ## Responsiveness and Browsers
 
