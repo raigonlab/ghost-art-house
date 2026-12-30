@@ -318,7 +318,9 @@ Target: Distinction.
 - README: up to date with the site, the five planes of UX, a responsive screenshot, the AI Usage expanded (the SVG wireframes drafted with Claude, adjusted in Figma), and Rai's hand-drawn sketch.
 - TESTING.md: Pending checks verified, obsolete rows marked Superseded, today's bugs recorded.
 - Issues #68, #69 and #71 (a 3D gallery room) as future ideas; #46 (live painting room) noted again.
-- 568 tests, all passing, before the messages change; the full suite runs again before the push.
+- Hook waits for payment again after collector-a's demo purchase, so the mentor and the assessor can both pay. Renewal checked on the development server.
+- Final review of the README and TESTING.md against the criteria; keyboard, Safari and Firefox passed (Rai); screen readers covered by the code and Lighthouse.
+- 573 tests, all passing.
 
 ### Decisions
 47. The theme lives in the menu as a half-filled circle; the words are Dark (Black) and Light (White).
@@ -336,9 +338,10 @@ Target: Distinction.
 - Rai's manual checks: reduced motion (story, light, messages), payment in both themes (not on Hook), the curator's approval notice, Safari and Firefox.
 - In two days: as `collector-a` on the live site, Hook still waits for payment (the renewal works).
 - The curator's password for the assessor, given privately, never in the README.
-- Reply to the mentor near the end: thank him, say what changed, and ask him not to pay for Hook unless he is the final assessor.
+- The mentor's email is drafted; send it after the deploy.
 
 ### Next step
-1. Rai's manual checks from the list, recorded as Pass or Fail.
-2. Final README review against the Distinction criteria.
-3. Final deployment check and submission by 8 January.
+31 December is the day for the last fixes and debugging; the hand-in comes later, calmly, before 8 January.
+1. Rai pushes `main`; after the deploy, send the mentor's email and pay for Hook on the live site as `collector-a` (it should wait again within the hour).
+2. Rai's remaining manual checks (about 40 rows: reduced motion, story and light, themes, artist forms, curator notice, payment, tablet), recorded as Pass or Fail.
+3. Fix whatever fails, then a final deployment check.
