@@ -161,8 +161,7 @@ button:focus-visible {
 
 /* Header and main navigation: it stays at the top while the page
    scrolls. On most pages it sits on a near-solid band in the theme's
-   own colour, closed by one fine line, so it reads like part of the
-   page. The band and the menu span the window, the logo on the same
+   own colour, with no line, so it reads like part of the page. The band and the menu span the window, the logo on the same
    left edge as on the home page, whatever the page */
 .site-header {
     --header-alpha: 0.9;
