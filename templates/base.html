@@ -33,8 +33,10 @@ template comment, so the page's own HTML never names a class it lacks{% endcomme
             <div class="container-fluid px-0">
                 <a class="site-name" href="{% url 'home:index' %}"{% if request.resolver_match.view_name == 'home:index' %} aria-current="page"{% endif %}>Ghost Art House</a>
 
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Toggle menu">
-                    <span class="navbar-toggler-icon"></span>
+                <!-- On a phone: two fine lines that become a cross while
+                     the menu is open; aria-expanded tells screen readers -->
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Menu">
+                    <span class="menu-icon" aria-hidden="true"></span>
                 </button>
 
                 <div class="collapse navbar-collapse" id="main-menu">
