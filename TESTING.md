@@ -1022,7 +1022,7 @@ The mentor could not try the payment: an assessor must find it ready at any time
 | On Render, add `DEMO_AUTO_REFRESH` = `True` and deploy | The site opens as before | Pass on the live site (30 December): `collector-a` sees "Pay now" for Hook, due Fri 1 Jan |
 | Two days after the deploy, as `collector-a` (site), open https://ghost-art-house.onrender.com/ | The "Pay now" notice for Hook, due in about 48 hours, never lapsed | Pending |
 | The same day, logged out, open https://ghost-art-house.onrender.com/auctions/ | The demo works are still live | Pending |
-| As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pending |
+| As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pass on the live site (30 December): "Your changes were saved. The artwork will be reviewed again." |
 
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 
