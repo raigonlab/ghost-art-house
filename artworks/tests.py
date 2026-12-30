@@ -431,6 +431,21 @@ class EditArtworkTests(TestCase):
         self.artwork.refresh_from_db()
         self.assertEqual(self.artwork.image.name, old_name)
 
+    def test_edit_without_a_new_image_keeps_one_stored_without_extension(self):
+        # Cloudinary stores the image under a name with no extension; an
+        # edit that keeps it must not check that name as a new upload
+        stored = default_storage.save(
+            'ghost-art-house/artworks/rai-05_flqgbi',
+            make_image('ignored.png'),
+        )
+        Artwork.objects.filter(pk=self.artwork.pk).update(image=stored)
+        self.client.login(username='artist', password=PASSWORD)
+        response = self.client.post(self.url, edit_details(title='Kept'))
+        self.assertRedirects(response, reverse('artworks:mine'))
+        self.artwork.refresh_from_db()
+        self.assertEqual(self.artwork.title, 'Kept')
+        self.assertEqual(self.artwork.image.name, stored)
+
     def test_new_image_replaces_and_removes_the_old_one(self):
         old_name = self.artwork.image.name
         self.client.login(username='artist', password=PASSWORD)

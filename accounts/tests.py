@@ -676,6 +676,22 @@ class ArtistPortraitTests(TestCase):
         self.profile.refresh_from_db()
         self.assertFalse(self.profile.portrait)
 
+    def test_saving_again_keeps_a_portrait_stored_without_extension(self):
+        # Cloudinary stores the portrait under a name with no extension
+        stored = default_storage.save(
+            'ghost-art-house/artists/portrait_ab12cd', make_image()
+        )
+        ArtistProfile.objects.filter(pk=self.profile.pk).update(
+            portrait=stored
+        )
+        response = self.client.post(
+            self.url, {'display_name': 'Rai', 'bio': 'New words.'}
+        )
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.bio, 'New words.')
+        self.assertEqual(self.profile.portrait.name, stored)
+
     def test_new_portrait_replaces_and_deletes_the_old_one(self):
         self.upload(make_image('first.png'))
         self.profile.refresh_from_db()

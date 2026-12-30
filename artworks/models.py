@@ -2,7 +2,6 @@
 
 from django.core.exceptions import ValidationError
 from django.core.validators import (
-    FileExtensionValidator,
     MaxValueValidator,
     MinValueValidator,
 )
@@ -12,8 +11,8 @@ from django.utils import timezone
 
 from accounts.models import ArtistProfile
 from ghost_art_house.validators import (
-    IMAGE_FORMATS,
     MAX_IMAGE_MB,
+    validate_image_extension,
     validate_image_size,
 )
 
@@ -130,7 +129,7 @@ class Artwork(models.Model):
     image = models.ImageField(
         upload_to='ghost-art-house/artworks/',
         validators=[
-            FileExtensionValidator(IMAGE_FORMATS),
+            validate_image_extension,
             validate_image_size,
         ],
         help_text=f'JPG, PNG or WebP, up to {MAX_IMAGE_MB} MB.',
@@ -142,7 +141,7 @@ class Artwork(models.Model):
         upload_to='ghost-art-house/rooms/',
         blank=True,
         validators=[
-            FileExtensionValidator(IMAGE_FORMATS),
+            validate_image_extension,
             validate_image_size,
         ],
         help_text=(
