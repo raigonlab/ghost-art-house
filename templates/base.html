@@ -128,11 +128,14 @@ template comment, so the page's own HTML never names a class it lacks{% endcomme
     {% endif %}
 
     <!-- Feedback messages, announced by screen readers when they appear.
+         They float under the menu without pushing the page. Good news
+         (info and success) leaves after ten seconds; warnings and errors
+         stay until closed (messages.js).
          Dismissible alert markup from Bootstrap's documentation:
          https://getbootstrap.com/docs/5.3/components/alerts/#dismissing -->
     <div class="messages" aria-live="polite">
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="status">
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="status"{% if message.level < 30 %} data-dismiss-after="10"{% endif %}>
                 {{ message }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
@@ -204,6 +207,7 @@ template comment, so the page's own HTML never names a class it lacks{% endcomme
          https://getbootstrap.com/docs/5.3/getting-started/introduction/ -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     <script src="{% static 'js/processing.js' %}"></script>
+    <script src="{% static 'js/messages.js' %}"></script>
     <script src="{% static 'js/wall-light.js' %}"></script>
     {% block scripts %}{% endblock %}
 </body>
