@@ -1393,6 +1393,8 @@ Checked on 23 December 2026 with `pycodestyle` 2.15, the PEP8 checker behind the
 | --- | --- |
 | Five warnings: too many blank lines in `home/tests.py` and `checkout/tests.py`, a missing one in `home/tests.py`, and a blank last line in `accounts/tests.py` and `accounts/views.py` | Blank lines corrected. A second run reports nothing: Pass |
 
+Checked again on 30 December 2026, after the review fixes, with the same command: no warnings, Pass.
+
 Pending: paste each custom Python file into the CI Python Linter (https://pep8ci.herokuapp.com/) for the screenshots.
 
 ### JavaScript
@@ -1403,6 +1405,8 @@ Checked on 23 December 2026 with JSHint 2 on the four scripts: `checkout.js`, `h
 | --- | --- |
 | With the default settings, JSHint read `const` and `let` as errors, because it assumes old JavaScript | Each script now starts with `/* jshint esversion: 11 */`, and `checkout.js` also declares Stripe's global with `/* global Stripe */`. No warnings with the default settings: Pass |
 | Stricter settings (undeclared and unused variables, browser globals) | No warnings: Pass |
+
+Checked again on 30 December 2026 on all six scripts, now with `drop-zone.js` and `view-switch.js`, with the stricter settings: no warnings, Pass.
 
 Pending: paste each script into https://jshint.com/ for the screenshots.
 
@@ -1415,6 +1419,14 @@ Checked on 29 December 2026 with the W3C Nu checker (vnu 20.6.30, the engine beh
 | The end time's `datetime` carried microseconds | Written as `Y-m-d\TH:i:sO`, without them: Pass |
 | The search field had `type="search"` twice | Django's own search widget, with no extra type: Pass |
 | File inputs carried `autocomplete`, which HTML does not allow there | The form helper skips file inputs: Pass |
+
+Checked again on 30 December 2026 with the same checker, on saved copies of twenty pages: home (Black and White), auctions (Drift, Grid and with search open), artwork, artwork as the buyer, artist, For artists, privacy, log in, register, account, purchase, my artworks, submit, sale, edit artist page, delete, and a page that does not exist.
+
+| Result | Fix |
+| --- | --- |
+| Nineteen pages: no errors | None needed: Pass |
+| The page that does not exist reported errors | The saved copy was Django's own debug page, shown locally because `DEBUG` is on, not our `404.html`. Our 404 is checked on the live site, where `DEBUG` is off: Pending |
+| `style.css` through the same checker's CSS mode reported errors only for modern properties it does not know (`overflow-x: clip`, `margin-inline`, `padding-block`, `inset`, `backdrop-filter`, `text-underline-offset`) and for colours built from CSS variables | Not errors in the stylesheet: browsers support them. The official Jigsaw validator, by the live site's URL, gives the result recorded for the assessment: Pending |
 
 Pending, by hand for the screenshots: the W3C validator refuses automated requests. Each page's source goes into https://validator.w3.org/#validate_by_input and `style.css` into https://jigsaw.w3.org/css-validator/#validate_by_input.
 
