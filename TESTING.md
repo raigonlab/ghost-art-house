@@ -1347,7 +1347,7 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), look at the last line of any page's footer | "No buyer's fee · Shipped worldwide"; Stripe is named only on the payment page (#61) | Pass on the development server |
 | The same footer, Contact | "Contact ↗"; a screen reader hears "Contact (opens your email app)" (#62) | Pass on the development server |
 | As a visitor (site), open http://127.0.0.1:8001/auctions/?style=abstract and press Filter | No box around the fields, which start on the left edge; Abstract in full ink, the lists left on "Any …" in the muted voice (#63) | Pass on the development server |
-| As a visitor (site), scroll to the story's third step at http://127.0.0.1:8001/ on a phone and on a wide screen | The room with Shield is sharp; the phone loads the 1280 px photo, the wide screen the 2560 px one (#64) | Pending |
+| As a visitor (site), scroll to the story's third step at http://127.0.0.1:8001/ on a phone and on a wide screen | The room with Shield is sharp; the phone loads the 1280 px photo, the wide screen the 2560 px one (#64) | Pass (Rai, in the browser, 30 December) |
 
 ## User Story Testing
 
