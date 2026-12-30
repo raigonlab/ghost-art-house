@@ -2377,19 +2377,24 @@ code {
     padding-top: 3rem;
 }
 
-/* Drift or Grid (#60): two quiet links in the data voice, on the count's
-   line, under the Filter button. The current one is in full ink */
+/* Drift or Grid (#60): one pill holding both choices, on the Filter
+   button's line, the current one filled with the ink, like a pressed
+   key. The same size as the Filter pill beside it */
 .view-switch {
-    display: flex;
-    gap: 1.25rem;
+    display: inline-flex;
     margin-top: 1rem;
+    padding: 0.2rem;
+    border: 1px solid var(--wall-line-strong, var(--line-strong));
+    border-radius: 999px;
 }
 
 .view-option {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--wall-muted, var(--muted));
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    color: var(--wall-ink, var(--ink));
     font-family: var(--font-data);
     font-size: 0.75rem;
     letter-spacing: 0.08em;
@@ -2397,14 +2402,13 @@ code {
     text-transform: uppercase;
 }
 
-.view-option:hover,
-.view-option[aria-current="true"] {
-    color: var(--wall-ink, var(--ink));
+.view-option:hover {
+    background-color: var(--wall-line, var(--line));
 }
 
 .view-option[aria-current="true"] {
-    text-decoration: underline;
-    text-underline-offset: 0.35em;
+    background-color: var(--wall-ink, var(--ink));
+    color: var(--wall, var(--background));
 }
 
 .filter-icon {
@@ -2417,18 +2421,22 @@ code {
 }
 
 @media (min-width: 768px) {
-    .auction-head .section-more summary {
-        top: 3.5rem;
+    /* The Filter pill keeps one width, so the view pill can sit just
+       left of it on the same line */
+    .auction-head {
+        --filter-width: 8rem;
     }
 
-    .auction-head .section-title {
-        position: relative;
+    .auction-head .section-more summary {
+        top: 3.5rem;
+        justify-content: center;
+        width: var(--filter-width);
     }
 
     .view-switch {
         position: absolute;
-        right: 0;
-        bottom: 2rem;
+        top: 3.5rem;
+        right: calc(var(--filter-width) + 0.75rem);
         margin-top: 0;
     }
 
