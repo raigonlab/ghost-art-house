@@ -514,7 +514,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | artworks | `test_no_notice_for_a_work_still_waiting` | A pending work gives no notice | Approval notice |
 | artworks | `test_nobody_else_sees_it` | Visitors and other artists never see it | Approval notice |
 | home | `test_a_sale_reads_as_four_numbered_steps` | The four steps of a sale use the shared numbered steps, with no icons | For artists |
-| home | `test_questions_open_on_request` | Questions opens the artist's terms as short answers | For artists |
+| home | `test_faq_opens_under_the_steps` | Under the always-open steps, FAQ opens four questions, each a line that opens its own answer, with no numbers | For artists, #70 |
 | home | `test_the_room_lies_behind_the_page` | The page has the home page's light and leaves, and its script | For artists |
 | home | `test_artist_tile_shows_the_portrait_when_there_is_one` | An artist's tile shows their portrait, or one of their works if they have none | For artists |
 | artworks | `test_artist_chooses_style_colour_and_mood` | The artist's form saves a style, colour and mood | Tags |
@@ -1370,6 +1370,7 @@ Small changes from Rai's review, checked on the development server with headless
 | The same, press the menu button | Two fine lines with no box turn into a cross; Search, Auctions, Sell, Log in and Theme stand wide apart, on the logo's left edge | Pass on the development server |
 | As a visitor (site), scroll to Live auctions at 375 px wide | A zigzag: one work at a time, left then right, wide apart; each caption two lines inside its work's width, the title then "€1,170 · 2 days left" | Pass on the development server |
 | As a visitor (site), open http://127.0.0.1:8001/accounts/login/ and /accounts/register/ at 375 px, in Black and in Light, with and without a wrong password | No card and no photo; the form on the page's left edge fills the first screen with its button; fields with a clear edge; the error note readable in both themes | Pass on the development server |
+| As a visitor (site), open http://127.0.0.1:8001/for-artists/ on a wide screen and at 375 px, press FAQ, then What does it cost? | The four steps first; FAQ under them opens four questions, one line each, parted by fine rules, no box and no numbers; the question opens its answer and its plus turns into a cross (#70) | Pass on the development server |
 | As a visitor (site), on an iPhone, look at Contact in the footer | A thin drawn arrow in the text's colour, never a coloured emoji | Pending |
 | As a visitor (site), on a phone, swipe through the story at https://ghost-art-house.onrender.com/ | One swipe moves one picture, forward or back; after the third, the page stops at Live auctions and then scrolls freely | Pending |
 | The same with reduced motion turned on | No stops: the three steps stand one under the other | Pending |
