@@ -403,6 +403,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_live_keys_hide_the_test_card` | With live keys, the test card is not shown | Design |
 | home | `test_footer_closes_every_page_quietly` | Every page ends with the footer, without the student note | Design |
 | home | `test_footer_offers_the_ways_in_by_group` | Explore, Account and House, with a link to the privacy page | Footer |
+| home | `test_menu_offers_search_on_every_page` | The menu's magnifier leads to the auctions search, named Search auctions | #58 |
+| auctions | `test_search_from_the_menu_opens_the_search` | Arriving from the magnifier opens the panel with the cursor in Search | #58 |
+| auctions | `test_list_alone_keeps_the_search_folded` | The list alone keeps the panel folded and takes no focus | #58 |
 | home | `test_footer_offers_the_house_email` | Every page's footer has a Contact link to the house's email | #57 |
 | home | `test_says_whom_to_write_to` | The privacy page names the house's email | #57 |
 | home | `test_footer_offers_one_way_to_sell` | One "Sell your work" button, to For artists | Footer |
@@ -1330,6 +1333,7 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), open http://127.0.0.1:8001/auctions/ and press Filter | The search and the four lists are clear, with an outline that still shows each field; an open list keeps a solid ground (#55) | Pass on the development server (the open list: Pending) |
 | As a visitor (site), scroll to the end of http://127.0.0.1:8001/ | See all auctions is a pill with an arrow on the left edge, under Recently sold, and leads to /auctions/ (#56) | Pass on the development server |
 | As a visitor (site), open any page and press Contact in the footer, then open http://127.0.0.1:8001/privacy/ | The mail app opens a new email to create@raigonlab.com; the privacy page names the same address (#57) | Pending |
+| As a visitor (site), press the magnifier in the menu on any page | The auctions page opens with Filter open and the cursor in Search; on a phone the open menu shows the magnifier with the word Search (#58) | Pass on the development server |
 
 ## User Story Testing
 
