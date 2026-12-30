@@ -372,6 +372,9 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_an_existing_curator_keeps_its_password` | An existing curator's password is never changed | Demo data |
 | home | `test_twenty_five_artworks_with_images_and_alt_text` | Twenty-five artworks, each with an image and alternative text | Demo data |
 | home | `test_coil_delta_and_shield_are_prints_by_rai` | Coil, Delta and Shield are Rai's prints, same medium and size, on auction | Demo data |
+| home | `test_both_artists_have_their_portrait` | Rai and Edna Lima are created with their portraits | Demo data |
+| home | `test_missing_portraits_are_added_to_an_existing_demo` | A demo seeded before the portraits gets them on the next run ("added 2 portraits") | Demo data |
+| home | `test_a_portrait_already_chosen_is_kept` | A portrait the artist chose is never replaced | Demo data |
 | home | `test_bust_waits_for_curation` | Bust is pending and has no auction | Demo data |
 | home | `test_pillar_is_sold_and_paid` | Pillar's auction has ended and its order is paid by `collector-b` | Demo data |
 | home | `test_knot_is_on_sale_without_bids` | Knot is live, with no bids | Demo data |
@@ -967,6 +970,7 @@ Command run once on the development database with `DEMO_PASSWORD` set: `.venv/bi
 | As `rai`, open `/checkout/5/sale/` (Knot) | The shipping address of Collector B | Pass |
 | As `curator`, open `/admin/artworks/artwork/` | Bust is listed as pending review | Pass |
 | Run `seed_demo` again | "The demo data already exists: nothing to do."; nothing is created | Pass |
+| On https://ghost-art-house.onrender.com/for-artists/, logged out, after the deploy that adds the portraits (30 December) | Rai and Edna Lima show their own portraits in the circle, not a work; the deploy log says "added 2 portraits" | Pending |
 
 ### Refreshing the demo (refresh_demo)
 
