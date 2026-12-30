@@ -2411,12 +2411,38 @@ code {
     color: var(--wall, var(--background));
 }
 
-/* With view-switch.js: one thumb slides under the chosen word, and the
-   words sit over it, so the fill moves instead of jumping */
-.view-switch {
+/* The Filter pill keeps one width, so the view pill can sit beside it
+   on one line: on a phone after Filter, under the rule; on wider
+   screens just left of it, on the title's line */
+.auction-head {
+    --filter-width: 8rem;
+}
+
+.auction-head .section-more summary {
+    justify-content: center;
+    width: var(--filter-width);
+}
+
+.auction-head .section-title {
     position: relative;
 }
 
+.auction-head .view-switch {
+    position: absolute;
+    top: calc(100% + 1.5rem);
+    left: calc(var(--filter-width) + 0.75rem);
+    margin-top: 0;
+}
+
+/* On a phone, room between the two pills and the first work */
+@media (max-width: 767.98px) {
+    .auction-head .section-more {
+        margin-bottom: 2.5rem;
+    }
+}
+
+/* With view-switch.js: one thumb slides under the chosen word, and the
+   words sit over it, so the fill moves instead of jumping */
 .view-thumb {
     position: absolute;
     top: 0.2rem;
@@ -2446,23 +2472,20 @@ code {
 }
 
 @media (min-width: 768px) {
-    /* The Filter pill keeps one width, so the view pill can sit just
-       left of it on the same line */
-    .auction-head {
-        --filter-width: 8rem;
-    }
-
     .auction-head .section-more summary {
         top: 3.5rem;
-        justify-content: center;
-        width: var(--filter-width);
     }
 
-    .view-switch {
-        position: absolute;
+    /* On wider screens the two pills sit right of the title, the view
+       pill just left of Filter, both placed from the head's top */
+    .auction-head .section-title {
+        position: static;
+    }
+
+    .auction-head .view-switch {
         top: 3.5rem;
         right: calc(var(--filter-width) + 0.75rem);
-        margin-top: 0;
+        left: auto;
     }
 
     .auction-head .section-button {
