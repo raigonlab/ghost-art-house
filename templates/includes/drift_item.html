@@ -9,7 +9,10 @@ at once instead of lazily (the loop's forloop reaches this template).
     <!-- The picture repeats the title's link: hidden from the
          keyboard and screen readers, so each work is one stop -->
     <a class="drift-picture" href="{% url 'artworks:detail' work.pk %}" tabindex="-1" aria-hidden="true">
-        <img{% if work.is_mono %} class="work-mono"{% endif %} src="{{ work.image|picture:800 }}" alt="{{ work.alt_text }}"{% if forloop.counter > eager %} loading="lazy"{% endif %}>
+        <!-- width and height carry the work's size in cm: only its shape
+             matters, so the page keeps the picture's place before it
+             arrives and nothing jumps. A phone takes the 400 px file -->
+        <img{% if work.is_mono %} class="work-mono"{% endif %} src="{{ work.image|picture:800 }}" srcset="{{ work.image|picture:400 }} 400w, {{ work.image|picture:800 }} 800w" sizes="(max-width: 767.98px) 45vw, 15rem" width="{{ work.width_cm }}" height="{{ work.height_cm }}" alt="{{ work.alt_text }}"{% if forloop.counter > eager %} loading="lazy"{% endif %}>
     </a>
     <!-- Caption always visible, never only on hover -->
     <span class="drift-caption">

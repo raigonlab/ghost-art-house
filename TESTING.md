@@ -206,6 +206,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_list_hangs_in_the_soft_room` | The auctions list has the room behind it, with its light kept low | Auctions page |
 | auctions | `test_works_hang_on_the_drift` | The auctions hang on the Drift, from the same include as the home page | Auctions page, #59 |
 | home | `test_footer_says_the_house_ships_worldwide` | The footer's last line says Shipped worldwide, not Payments by Stripe | #61 |
+| auctions | `test_drift_pictures_keep_their_place_and_size` | Each Drift picture carries the work's shape (width and height in cm) and a 400 px and an 800 px file | Lighthouse |
 | auctions | `test_grid_is_one_choice_away` | `?view=grid` shows the Grid and keeps the choice in a cookie | #60, V7 |
 | auctions | `test_the_choice_is_remembered` | The cookie brings back the Grid on the next visit | #60, V7 |
 | auctions | `test_an_unknown_view_keeps_the_drift` | An unknown view is ignored and sets no cookie | #60 |
@@ -459,6 +460,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_three_artworks_have_a_photo_in_a_room` | Arch, Eclipse and Ring come with a photo in a room | Demo data |
 | home | `test_a_missing_room_photo_is_added_to_an_existing_artwork` | Running the seed again adds a room photo to an artwork that has none | Demo data |
 | home | `test_bar_names_the_work_that_ends_first` | The story's bar names the work on sale that ends first, as "Ending first:" | Story |
+| home | `test_story_photos_come_as_webp_with_a_jpeg_fallback` | The three story photos come as WebP, with the JPEG kept in the img | Lighthouse |
 | home | `test_a_phone_gets_two_ways_in` | On a phone the bar offers Live auctions, then Sell your work | Phone |
 | home | `test_ending_first_and_artists_wait_for_a_wider_screen` | Ending first and the word for artists show from a tablet up | Phone |
 | home | `test_three_steps_each_with_its_picture` | Three steps, each with its fixed photo: the artist in the studio, the hand with the brush, and a large work in a calm, sunlit living room | Story |
@@ -1449,7 +1451,26 @@ Pending, by hand for the screenshots: the W3C validator refuses automated reques
 
 ## Lighthouse
 
-Performance, accessibility, best practices and SEO are measured on the deployed site for each main page, on mobile and desktop, during milestone 6.
+Performance, accessibility, best practices and SEO are measured on the deployed site for each main page, on mobile and desktop.
+
+Run on 30 December 2026 with Lighthouse 12 from the command line (`npx lighthouse`, headless Chrome) on https://ghost-art-house.onrender.com, logged out. Mobile is Lighthouse's own phone with a slow network and processor; desktop uses its desktop preset. The free server sleeps when unused, so a first visit can be slow and scores move a few points between runs.
+
+| Page | Mobile, first run | Mobile, after the phone fixes | Desktop | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home | 71 | 83 | 98 | 100 | 100 | 100 |
+| Auctions | 82 | 74 | 98 | 100 | 100 | 100 |
+| Artwork (Cairn, `/artworks/3/`) | 71 | 91 | 99 | 100 | 100 | 100 |
+| For artists | 84 | 87 | 99 | 100 | 100 | 100 |
+| Log in | 86 | 86 | 98 | 100 | 100 | 100 |
+
+| Finding | Fix |
+| --- | --- |
+| Home, mobile: the story's heading counted as painted only after 7.8 s, hidden under the bar | The words now stand above the bar's measured height (fixed for the phone layout): 4.1 s |
+| Home: the studio and hand photos were JPEGs three times heavier than needed | WebP versions in a `<picture>`, with the JPEG kept for browsers without WebP (349 KB to 105 KB, 199 KB to 55 KB) |
+| Auctions, mobile: the page shifted as pictures arrived (CLS 0.19) after the Drift became two columns, and each phone loaded 800 px files for 160 px places | Each picture carries the work's size in cm as `width` and `height`, so its place is kept before it arrives, and a phone loads a 400 px file through `srcset` |
+| Bootstrap's stylesheet and the Google fonts delay the first paint by under a second | Kept: hosting them ourselves would change the whole set-up for a small gain |
+
+Pending: a run after these two fixes are deployed, and Rai's screenshots from Chrome's DevTools (Lighthouse tab) for the README.
 
 ## Responsiveness and Browsers
 
