@@ -45,6 +45,19 @@
     });
     story.classList.add('story-scroll');
 
+    // Snap stops, one at each step and one where the collection begins:
+    // on a phone (see style.css) a swipe moves one step, forward or
+    // back, so the story is read a picture at a time. The browser does
+    // the moving; nothing holds the visitor's scroll
+    panels.concat([null]).forEach(function (panel, index) {
+        const stop = document.createElement('div');
+        stop.className = panel ? 'story-stop' : 'story-stop story-stop-end';
+        stop.setAttribute('aria-hidden', 'true');
+        stop.style.setProperty('--stop', index);
+        story.appendChild(stop);
+    });
+    document.documentElement.classList.add('story-snap');
+
     // Three fine segments over the bar, one for each step, that fill as
     // the visitor scrolls: they show the story has three pictures and
     // how far through it they are. Only drawn here, where the steps
