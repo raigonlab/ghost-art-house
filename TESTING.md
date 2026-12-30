@@ -1091,7 +1091,7 @@ A design review with the type set in two voices (Geist and Geist Mono), two-line
 | Footer | Only "Ghost Art House · 2026"; no student note | Pass on the development server |
 | A fuller wall | Twenty demo artworks; the home page opens with Heron, Arch and Folded and scrolls to every artwork | Pass on the development server |
 | Landscape works | Blue Piano, Calla Lilies and Heat take a wider place, no taller than their neighbours | Pass on the development server |
-| The same on the live site, desktop and phone | As above; on a phone, one column | Pending |
+| The same on the live site, desktop and phone | As above; on a phone, one column | Superseded (30 December): on a phone the Drift is a zigzag, row 1375 and Review fixes |
 | The ghost of a sold artwork | Knot shows as a blurred, veiled trace of itself, with "SOLD · €260" readable under it | Pass on the development server |
 | As `collector-a`, open Hook's checkout and go to step 2 | "Test mode: pay with the card 4242 4242 4242 4242, any future date and any CVC." above the card fields | Pending |
 
@@ -1108,8 +1108,8 @@ The home page opens on one artwork's story in three full-screen steps, replacing
 | The page without JavaScript | The three steps stand one under the other | Pass on the development server |
 | The first screen at a glance | A smaller sentence, a plain line saying what the site is, and the logo, sentence and links on one left edge | Pass on the development server (it failed first: the sentence was too large to read at once and started left of the logo) |
 | Click "Explore the works" and "How it works" | The page moves to the artworks, and to the three facts | Pending |
-| As `collector-a` (site), open the home page | The payment notice shows at the top and the menu is not laid over it | Pending |
-| As `rai` (site), open Arch's page | "Photo in a room" shows Arch on a wall, under the main image | Pending |
+| As `collector-a` (site), open the home page | The payment notice shows at the top and the menu is not laid over it | Pass on the development server (30 December) |
+| As `rai` (site), open Arch's page | "Photo in a room" shows Arch on a wall, under the main image | Pass on the development server (30 December): the room photo under the main image, described "Shown in a room" |
 | The same on the live site and a phone | As above, full screen on the phone | Pending |
 
 ### The collection on a dark wall
@@ -1125,11 +1125,11 @@ After the story, the home page hangs the collection on a dark wall with a moving
 | Scroll slowly to the end | A broad shaft of light crosses the wall from left to right, eases behind the scroll and stops when the scrolling stops; no bands in the light | Pending |
 | The same with reduced motion turned on in the system | The light stays still | Pending |
 | Click "How it works" in the story's bar | The page moves to the collection and the facts open | Pending |
-| Click an artist's name under a work | The artist's portfolio opens | Pending |
+| Click an artist's name under a work | The artist's portfolio opens | Pass on the development server (30 December): the name links to the artist's page; on a phone the caption leaves the name out (decided 30 December) |
 | Tab through the wall with the keyboard | Each work is one stop on its title, then one on the artist's name; the focus is visible on the dark wall | Pending |
 | Logo, story words and "Live auctions" | All start on one left edge | Pass on the development server |
 | The story's three steps (screenshot with the steps made short) | The artist at the table, then the hand with the brush, then the large portrait in a bright room (since 29 Dec, a large work in a calm, sunlit living room), each with its sentence; the bar reads "Ending first: Cairn by Rai · €180 · 10 hours left" | Pass on the development server |
-| The same on the live site and a phone | One column on the phone, the wall still dark | Pending |
+| The same on the live site and a phone | One column on the phone, the wall still dark | Superseded (30 December): on a phone the Drift is a zigzag, row 1375 and Review fixes |
 
 ### The menu that stays and Recently sold in one row
 
@@ -1143,7 +1143,7 @@ Checked on the development server in headless Chrome screenshots at 1440 px, in 
 | Open http://127.0.0.1:8001/auctions/ and scroll | The same solid band in the theme's colour | Pending |
 | Click "How it works" in the story's bar | The facts open below the fixed menu, not hidden under it | Pending |
 | Scroll to Recently sold | The sold works in one row, all the same size, captions under each | Pass on the development server (29 Dec) |
-| The same on a phone | Two per row; the menu opens on its dark ground | Pending |
+| The same on a phone | Two per row; the menu opens on its dark ground | Superseded (30 December): on a phone the Drift is a zigzag; see Review fixes |
 
 ### The artwork page: buy block, artist card and related works
 
@@ -1168,7 +1168,7 @@ Checked on the development server in headless Chrome screenshots at 1440 px (Bla
 | Open http://127.0.0.1:8001/accounts/register/ | The same card with the photo of the hand and "Start a collection, or sell your own work." | Pass on the development server (29 Dec) |
 | The same in White | The card on the pale page with a lighter shadow; fields and button unchanged | Pass on the development server (29 Dec) |
 | The same at 520 px wide | The photo becomes a band above the form | Pass on the development server (29 Dec) |
-| Log in with a wrong password | The error shows in the card, in red on the paper | Pending |
+| Log in with a wrong password | The error shows in the card, in red on the paper | Superseded (30 December): the error is a quiet note with a fine line, checked in both themes in Review fixes |
 | Tab through the card with the keyboard | Each field, the link and the button show a visible focus on the paper | Pending |
 
 ### Sun through leaves and the time of day
@@ -1195,10 +1195,10 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | Open http://127.0.0.1:8001/accounts/login/ as a visitor | Black: dark ground, light text, a light "Log in" button, dark fields; "Black / White" in the footer with Black underlined (on 30 December the choice moved to the menu, as Dark (Black) and Light (White): see Review fixes) | Pass on the development server |
 | Open Ring's page, http://127.0.0.1:8001/artworks/25/ | Black: the details, lines and "Log in to bid" button readable on the dark ground | Pass on the development server |
 | Choose Light (White) from the half-filled circle in the menu | The same page returns in White, with Light underlined | Pass on the development server |
-| Close the browser, open the site again | It opens in the theme last chosen | Pending |
+| Close the browser, open the site again | It opens in the theme last chosen | Pass (30 December): the theme cookie is kept for a year (Max-Age 31536000), so it outlives the browser |
 | As a visitor, open the home page in White and scroll past the story | A pale wall, dark grey frames, the sold works under the wall, a warm light | Pending |
 | As `collector-a` (site), pay with the test card in Black | Stripe's card fields are dark and readable; the payment goes through | Pending |
-| Tab to the switch with the keyboard | The focus is visible on each word; the screen reader says which is pressed | Pending |
+| Tab to the switch with the keyboard | The focus is visible on each word; the screen reader says which is pressed | Superseded (30 December): the switch moved to the menu; see row 1379 |
 | Both themes on a phone and on the live site | As above | Pending |
 
 ### Search and filters (#12)
@@ -1210,8 +1210,8 @@ Checked on the development server, logged out, after `seed_demo` added the tags 
 | Open http://127.0.0.1:8001/ | No search in the header | Pass |
 | Open http://127.0.0.1:8001/auctions/?q=blue | "4 auctions match your search": Tide, Blue Portrait, Violin in Blue, Blue Piano; Clear shown | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/auctions/?mood=calm at 500 px wide | The fields wrap into rows with nothing cut off; "5 auctions match your search" | Pass (headless Chrome) |
-| Choose Style "Line drawing" and select Show | Only Heron | Pending |
-| Search "volcano" | "No live auctions match your search." and a link to every auction | Pending |
+| Choose Style "Line drawing" and select Show | Only Heron | Pass on the development server (30 December) |
+| Search "volcano" | "No live auctions match your search." and a link to every auction | Pass on the development server (30 December) |
 | Use the form with the keyboard only | Each field has a label; focus is visible; Enter submits | Pending |
 | As `rai` (site), edit an artwork without a mood | The form asks for the mood | Pending |
 | As `curator` (admin), filter artworks by colour | The list narrows; the tags can be corrected | Pending |
@@ -1226,7 +1226,7 @@ After Rai's review in the browser. Checked on the development server, logged out
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| Scroll the home page's story | Each step changes after about half a screen of scroll, twice as fast as before | Pending |
+| Scroll the home page's story | Each step changes after about half a screen of scroll, twice as fast as before | Superseded by #49 (a fifth of a screen) and, on a phone, by one picture per swipe (30 December) |
 | Open http://127.0.0.1:8001/ | Three fine segments over the story's bar, the first full | Pass (headless Chrome, 1440 px) |
 | Scroll through the story | The second and third segments fill in turn | Pending |
 | With reduced motion, or without JavaScript, open http://127.0.0.1:8001/ | No segments: the steps stand one under the other under one fine line | Pending |
@@ -1236,7 +1236,7 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Open http://127.0.0.1:8001/auctions/ at 1920 and 1280 px wide | Four smaller works a row, gathered in the centre with wide margins; the title and Filter keep the page's edges | Pass (headless Chrome) |
 | Open http://127.0.0.1:8001/artworks/7/ and open both layers | Medium, year, dispatch and framing as labelled pairs, in smaller text than before | Pass (headless Chrome, 1440 px) |
 | Open http://127.0.0.1:8001/accounts/artist/4/ | Name over "11 works on show", the bio, then the works in the shared Grid with prices, "Sold" or "Not at auction" | Pass (headless Chrome, 1440 px) |
-| As `rai` (site), add a portrait at http://127.0.0.1:8001/accounts/artist/edit/, then open the artist page | The portrait in a framed circle beside the name | Pending |
+| As `rai` (site), add a portrait at http://127.0.0.1:8001/accounts/artist/edit/, then open the artist page | The portrait in a framed circle beside the name | Superseded by #51: the circle has no frame; Rai and Edna's portraits shown on the live site (30 December) |
 | W3C Nu on the artist, artwork and auctions pages | No errors | Pass |
 | Open http://127.0.0.1:8001/artworks/7/ in White and Black | The soft room behind the page; the work in the thin frame; the bid block clear, set apart by its outline | Pass (headless Chrome, 1600 px) |
 | Open the home, artwork and login pages | The logo 32 px from the window's left edge on all three | Pass (measured in headless Chrome) |
@@ -1247,7 +1247,7 @@ After Rai's review in the browser. Checked on the development server, logged out
 | Action | Expected | Result |
 | --- | --- | --- |
 | Open http://127.0.0.1:8001/auctions/ logged out, in Black and White | The footer: the house, Sell your work, Explore / Account / House, Instagram and YouTube, the theme switch | Pass (headless Chrome, 1440 px) |
-| Select Instagram or YouTube in the footer | The site opens in a new tab | Pending |
+| Select Instagram or YouTube in the footer | The site opens in a new tab | Pass on the development server (30 December): both links carry target="_blank" and rel="noopener noreferrer" |
 | From http://127.0.0.1:8001/auctions/, select How it works in the footer | The home page opens with How it works already open | Pending |
 | Open http://127.0.0.1:8001/privacy/ | What is kept, payments, the cookies (four since the view cookie, #60) and how an account is closed | Pass (headless Chrome, 1440 px) |
 | W3C Nu on the auctions and privacy pages | No errors | Pass |
@@ -1266,7 +1266,7 @@ Rebuilt on 29 December from the shared components, after Rai's review of the old
 | Open http://127.0.0.1:8001/auctions/ at 390 px wide | One column; the Filter button under the title; nothing cut off | Pass (headless Chrome, 390 px frame) |
 | Open and close Filter with the keyboard only | Enter or Space opens the panel; focus is visible on each field | Pending |
 | A long title in the Grid | The caption wraps inside the work's width, never past it | Pending |
-| Logged out, open https://ghost-art-house.onrender.com/auctions/ after the deploy | The same page as on the development server | Pending |
+| Logged out, open https://ghost-art-house.onrender.com/auctions/ after the deploy | The same page as on the development server | Pass on the live site (30 December): the Drift, 21 live auctions |
 | W3C Nu on the page, filtered and with no match | No errors | Pass |
 
 ### For artists page
@@ -1279,17 +1279,17 @@ Checked on the development server, logged out, with headless Chrome screenshots 
 | Read the page at 1440 px | The studio photo with the heading, the charcoal stroke and two links; four facts in a row; four steps; the sold works as ghosts; the artists in frames; a last Start selling | Pass |
 | Read the page at 500 px | Facts and steps one under another; nothing cut off | Pass |
 | Check the page in the W3C Nu checker | No errors | Pass (vnu 20.6.30, run locally) |
-| As `rai` (site), select Sell | The submit form opens directly | Pending |
-| As `collector-a` (site), select Sell, then Start selling | The For artists page, then the artist profile form | Pending |
+| As `rai` (site), select Sell | The submit form opens directly | Pass on the development server (30 December) |
+| As `collector-a` (site), select Sell, then Start selling | The For artists page, then the artist profile form | Pass on the development server (30 December): Start selling leads on to the artist profile form |
 | Switch to White on this page | The photo's words stay light; frames dark grey; the stroke dark | Pending |
 | Use the page with the keyboard and a screen reader | Links in order with visible focus; the ghosts and the stroke are skipped | Pending |
-| On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pending |
+| On the live site, after the deploy | Pillar and Heat under Already sold here; Rai and Edna Lima under The artists | Pass on the live site (30 December) |
 | As `rai` (site), open the sale page of Pillar on the development server | "Final price €208 · Commission, 5% −€10.40 · Shipping €25 · You receive €222.60"; no errors in the W3C Nu checker | Pass |
 | Open http://127.0.0.1:8001/for-artists/ at 1440 px | The covered work in an empty room, the words light and readable over it | Pass |
 | Open http://127.0.0.1:8001/for-artists/ in Black and White (29 Dec, rebuilt from the shared components) | The room's light and leaves behind the page; How a sale works as four numbered steps under a fine rule; Questions on the title's line; sold works in thin frames; artist tiles with a circle | Pass on the development server |
 | Select Questions | Four short answers open on a soft panel, apart from the steps; the plus turns into a cross | Pass on the development server |
 | Check the page and the home page in the W3C Nu checker | No errors | Pass (vnu, run locally) |
-| As `artist-a` (site), the artist shown as ghost-bw, with a portrait on the profile | Their tile's circle shows the portrait | Pending |
+| As `artist-a` (site), the artist shown as ghost-bw, with a portrait on the profile | Their tile's circle shows the portrait | Pass on the development server (30 December) |
 
 ### Submitting a work in a paper folder
 
@@ -1324,7 +1324,7 @@ Checked on the development server in a 1440 px wide browser (headless Chrome scr
 | As `rai` (site), open http://127.0.0.1:8001/accounts/artist/edit/ | The door's card with the studio photo; the current portrait in a circle, no raw file path | Pending |
 | As `rai` (site), open http://127.0.0.1:8001/artworks/mine/ | Title, count and Submit an artwork on one line; the works in the Grid with their status and actions | Pending |
 | As `collector-a` (site), confirm a bid, then pay a won work | Confirm bid, delivery and payment all on the card with the work; Stripe's fields in their light look | Pending |
-| Open a missing address with DEBUG off | The 404 card with the room photo and a link home | Pending |
+| Open a missing address with DEBUG off | The 404 card with the room photo and a link home | Pass on the live site (30 December), where DEBUG is off: "This page does not exist." and Back to the home page |
 | Scroll the story quickly at http://127.0.0.1:8001/ ([#49](https://github.com/raigonlab/ghost-art-house/issues/49)) | About a fifth of a screen of scrolling moves on to the next photo | Pending |
 | The third step on a large screen ([#48](https://github.com/raigonlab/ghost-art-house/issues/48)) | The room photo is sharp, re-exported from its PNG source | Pass on the development server (crop compared side by side) |
 | Open http://127.0.0.1:8001/for-artists/ ([#51](https://github.com/raigonlab/ghost-art-house/issues/51)) | The artist tiles stand on their paper tone, without an outline; the photo starts right under the menu | Pass on the development server |
@@ -1337,7 +1337,7 @@ Checked on the development server with headless Chrome, measuring the card.
 | Action | Expected | Result |
 | --- | --- | --- |
 | As a visitor (site), open http://127.0.0.1:8001/accounts/login/, then Create an account | The card and its photo keep one size (752 px tall at 1024 and 1440 px wide, 832 px at 820 px); only the words and the form change | Pass on the development server |
-| The same on a phone (390 px) | Photo band above the form, the same height on both pages; the form keeps its own length | Pending |
+| The same on a phone (390 px) | Photo band above the form, the same height on both pages; the form keeps its own length | Superseded (30 December): on a phone Log in and Create an account are the form alone |
 | Submit Create an account empty at http://127.0.0.1:8001/accounts/register/ | The error messages show and the card grows to hold them, nothing cut | Pass (Rai, in the browser, 30 December) |
 
 ### Review fixes (30 December)
@@ -1506,3 +1506,9 @@ Bugs found while testing are recorded here, with their cause and fix.
 | On the home page the menu's glass leaked a pale, blurred halo from the bright window under it, and the photo seemed to move behind it ([#50](https://github.com/raigonlab/ghost-art-house/issues/50)) | A backdrop blur samples the image beyond the band's edge, and the glass was only 60% opaque | Over the story the band is 94% opaque and not blurred |
 | Four new card tests failed in the full run | The tests looked for `class="door receipt"`, but some cards carried a third class with no styles left | The unused classes were removed; the error page test names its own card |
 | The cookie names on the privacy page showed in pink | Bootstrap colours every `<code>` element pink | Code keeps the page's own ink |
+| In Black, the Log in error was unreadable: light text on the light paper | The note used the wall's ink, which is light in Black, while the form keeps its paper light | The form sets its own wall colours, so its text is dark on the paper in both themes; on a phone the paper went and the form takes the theme's colours |
+| On a phone, the story's words ran under the bar of buttons | The bar's height was a fixed 5.5rem, but on a narrow screen its buttons wrap onto two lines | The script measures the bar's real height and keeps it up to date with a `ResizeObserver` |
+| In Black, the menu button on a phone was invisible | Bootstrap's icon is dark and was inverted twice, once by the theme and once by our rule | The icon became two fine lines drawn in the text's colour, which turn into a cross when the menu is open |
+| On a phone, long captions ran past their work | The phone rule that lets captions wrap came before the general `nowrap` rule, so it lost | The phone rule is more specific (`.drift .drift-line`), and the price and the time left are kept whole in their own spans |
+| On an iPhone, the arrow beside Contact showed as a coloured emoji | iOS draws the character ↗ (U+2197) as an emoji | The arrow is a small drawn SVG in the text's colour |
+| Lighthouse measured a layout shift of 0.19 on the auctions page on a phone | The Drift's images had no size, so the page moved as each one loaded | Each image carries its width and height in centimetres, so the browser keeps its shape before it loads, with `srcset` for smaller files |
