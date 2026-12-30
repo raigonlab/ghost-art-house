@@ -94,6 +94,7 @@ TEMPLATES = [
                 'checkout.context_processors.pending_payment',
                 'artworks.context_processors.approved_artwork',
                 'home.context_processors.theme',
+                'home.context_processors.house',
             ],
         },
     },
@@ -177,3 +178,7 @@ STORAGES = {
         'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
     },
 }
+
+# The house's public email, shown in the footer and on the privacy page.
+# Public on purpose, so it is not a secret and lives here, in one place
+CONTACT_EMAIL = 'create@raigonlab.com'
