@@ -1,5 +1,7 @@
 # Ghost Art House
 
+![Ghost Art House on a desktop, a tablet and a phone](documentation/screenshots/responsive.jpg)
+
 Ghost Art House is an online auction house where emerging artists sell their original artworks directly to collectors, without a gallery in between.
 
 This is my Milestone Project 4 for the Code Institute Full Stack course, built from December 2026 to January 2027.
