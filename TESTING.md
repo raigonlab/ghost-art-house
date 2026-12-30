@@ -1344,7 +1344,7 @@ Small changes from Rai's review, checked on the development server with headless
 | Search "tide", then press Drift | The search is kept in the new view (#60) | Pass on the development server |
 | The same with reduced motion turned on in the system | Nothing slides; the view changes at once (#60) | Pass (Rai, in the browser, 30 December) |
 | On a phone (390 px) | Filter and the view pill side by side under the rule, with room before the first work (#60) | Pass on the development server |
-| As a visitor (site), look at the last line of any page's footer | "No buyer's fee · Shipped worldwide"; Stripe is named only on the payment page (#61) | Pass on the development server |
+| As a visitor (site), look at the last line of any page's footer | "No buyer's fee · Shipped worldwide"; Stripe is named only on the payment page (#61) | Pending |
 
 ## User Story Testing
 
