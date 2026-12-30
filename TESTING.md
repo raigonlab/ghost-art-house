@@ -586,6 +586,15 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_purchase_is_a_card_with_the_work_and_a_certificate` | The purchase is a card with the work, and the certificate a second sheet | Design |
 | checkout | `test_sale_is_the_same_card_with_the_work` | The artist's sale uses the same card | Design |
 | home | `test_error_pages_are_door_cards` | The 404 and 500 pages use the door's card | Design |
+| artworks | `test_main_image_keeps_its_shape_before_it_loads` | The artwork page's image carries the work's size in cm, so the price and the bid never jump when it arrives | Lighthouse |
+| artworks | `test_edit_without_a_new_image_keeps_one_stored_without_extension` | An edit that keeps an image stored on Cloudinary, whose name has no extension, is saved | Mentor's review |
+| accounts | `test_saving_again_keeps_a_portrait_stored_without_extension` | The same for an artist's portrait | Mentor's review |
+| home | `test_off_unless_the_setting_turns_it_on` | Without `DEMO_AUTO_REFRESH`, a visit never changes the demo | Demo for the assessor |
+| home | `test_renews_when_the_payment_has_under_a_day_left` | A visit renews Hook's 48 hours when less than a day is left | Demo for the assessor |
+| home | `test_renews_a_payment_already_past_its_deadline` | A lapsed payment is replaced by a fresh one, and the page still opens | Demo for the assessor |
+| home | `test_leaves_a_fresh_demo_alone` | With a day or more left, nothing changes | Demo for the assessor |
+| home | `test_looks_once_an_hour_at_most` | A second visit within the hour does not look again | Demo for the assessor |
+| home | `test_pages_still_open` | A site without demo data opens normally with the setting on | Demo for the assessor |
 
 `test_valid_submission_is_saved_as_pending_for_this_artist` now also checks that a submission leads to the artist's list.
 
@@ -1003,6 +1012,17 @@ Moving the demo sale from Knot to Pillar (21 Dec 2026), on the development datab
 | After the deploy, read Render's build log | "Sale moved: Knot to Pillar" | Pending |
 | Logged out, open https://ghost-art-house.onrender.com/ | Pillar is the ghost; Knot is on sale | Pass: the ghosts are Pillar "Sold · €208" and Heat "Sold · €780"; Knot hangs as itself |
 | As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pending |
+
+### The demo renews itself (mentor's review)
+
+The mentor could not try the payment: an assessor must find it ready at any time, even weeks after the last deploy. With `DEMO_AUTO_REFRESH` set to `True` on Render, a visit renews the demo at most once an hour, when Hook's payment has less than a day left.
+
+| Action | Expected | Result |
+| --- | --- | --- |
+| On Render, add `DEMO_AUTO_REFRESH` = `True` and deploy | The site opens as before | Pending |
+| Two days after the deploy, as `collector-a` (site), open https://ghost-art-house.onrender.com/ | The "Pay now" notice for Hook, due in about 48 hours, never lapsed | Pending |
+| The same day, logged out, open https://ghost-art-house.onrender.com/auctions/ | The demo works are still live | Pending |
+| As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pending |
 
 On the live site, after adding `refresh_demo` to Render's build command, the build log showed "Extended: Crossing, Green Eye, Blue Portrait, Violin in Blue, Calla Lilies", "Relisted: Cairn" and "Waiting for payment: Hook", and `/auctions/` showed new end dates. Pass.
 
@@ -1514,3 +1534,5 @@ Bugs found while testing are recorded here, with their cause and fix.
 | On a phone, long captions ran past their work | The phone rule that lets captions wrap came before the general `nowrap` rule, so it lost | The phone rule is more specific (`.drift .drift-line`), and the price and the time left are kept whole in their own spans |
 | On an iPhone, the arrow beside Contact showed as a coloured emoji | iOS draws the character ↗ (U+2197) as an emoji | The arrow is a small drawn SVG in the text's colour |
 | Lighthouse measured a layout shift of 0.19 on the auctions page on a phone | The Drift's images had no size, so the page moved as each one loaded | Each image carries its width and height in centimetres, so the browser keeps its shape before it loads, with `srcset` for smaller files |
+| Editing an artwork without choosing a new image was refused: "File extension is not allowed" (found by my mentor) | Cloudinary stores each file under a name without its extension, and every save checked that stored name again. The tests keep files in memory, where the name keeps its extension, so only the real service showed it | The extension is checked on new uploads only, in one shared validator for artworks, room photos and portraits; two tests store a name without extension, as Cloudinary does |
+| Lighthouse measured a layout shift of 0.43 on the artwork page on a phone | The main image had no size, so the price and the bid moved down when it arrived | The image carries the work's size in cm, and its width is set from that ratio before it loads |
