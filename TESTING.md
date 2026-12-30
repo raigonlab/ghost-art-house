@@ -206,6 +206,10 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | auctions | `test_empty_list_shows_a_clear_message` | An empty list shows a clear message | #8 |
 | auctions | `test_list_hangs_in_the_soft_room` | The auctions list has the room behind it, with its light kept low | Auctions page |
 | auctions | `test_works_hang_on_the_drift` | The auctions hang on the Drift, from the same include as the home page | Auctions page, #59 |
+| auctions | `test_grid_is_one_choice_away` | `?view=grid` shows the Grid and keeps the choice in a cookie | #60, V7 |
+| auctions | `test_the_choice_is_remembered` | The cookie brings back the Grid on the next visit | #60, V7 |
+| auctions | `test_an_unknown_view_keeps_the_drift` | An unknown view is ignored and sets no cookie | #60 |
+| auctions | `test_switch_marks_the_current_view_and_keeps_the_filters` | Each view link keeps the search, and the current one is marked | #60 |
 | auctions | `test_menu_links_to_auctions_and_marks_it` | The menu links to Auctions and marks it as the current page | #8 |
 | auctions | `test_days_left_with_the_end` | Time left reads in days, with the end date | #8 |
 | auctions | `test_one_day_is_singular` | "1 day" is singular | #8 |
@@ -1334,6 +1338,11 @@ Small changes from Rai's review, checked on the development server with headless
 | As a visitor (site), scroll to the end of http://127.0.0.1:8001/ | See all auctions is a pill with an arrow on the left edge, under Recently sold, and leads to /auctions/ (#56) | Pass on the development server |
 | As a visitor (site), open any page and press Contact in the footer, then open http://127.0.0.1:8001/privacy/ | The mail app opens a new email to create@raigonlab.com; the privacy page names the same address (#57) | Pending |
 | As a visitor (site), press the magnifier in the menu on any page | The auctions page opens with Filter open and the cursor in Search; on a phone the open menu shows the magnifier with the word Search (#58) | Pass on the development server |
+| As a visitor (site), open http://127.0.0.1:8001/auctions/ | The works hang on the Drift, ending soonest first; Drift is filled in the view pill beside Filter (#59, #60) | Pass on the development server |
+| Press Grid, then reload the page | The fill slides to Grid, the works line up in the Grid, and the Grid stays after the reload (#60) | Pending (the slide needs a real browser) |
+| Search "tide", then press Drift | The search is kept in the new view (#60) | Pass on the development server |
+| The same with reduced motion turned on in the system | Nothing slides; the view changes at once (#60) | Pending |
+| On a phone (390 px) | Filter and the view pill side by side under the rule, with room before the first work (#60) | Pass on the development server |
 
 ## User Story Testing
 
