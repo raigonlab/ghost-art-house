@@ -427,6 +427,16 @@ class WayOnTests(TestCase):
             self.assertContains(response, f'<h2>{heading}</h2>', html=True)
         self.assertContains(response, f'href="{reverse("home:privacy")}"')
 
+    def test_footer_offers_the_house_email(self):
+        # One way to reach the house, on every page (#57)
+        response = self.client.get('/auctions/')
+        self.assertContains(
+            response,
+            '<a href="mailto:create@raigonlab.com" '
+            'title="create@raigonlab.com">Contact</a>',
+            html=True,
+        )
+
     def test_footer_offers_one_way_to_sell(self):
         response = self.client.get('/auctions/')
         self.assertContains(response, 'class="footer-cta"', count=1)
@@ -471,6 +481,14 @@ class PrivacyPageTests(TestCase):
         response = self.client.get(reverse('home:privacy'))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'home/privacy.html')
+
+    def test_says_whom_to_write_to(self):
+        response = self.client.get(reverse('home:privacy'))
+        self.assertContains(
+            response,
+            '<a href="mailto:create@raigonlab.com">create@raigonlab.com</a>',
+            html=True,
+        )
 
     def test_names_each_cookie_and_why(self):
         response = self.client.get(reverse('home:privacy'))
