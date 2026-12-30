@@ -72,7 +72,7 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **The door:** Log in and Create an account open on one card over the wall: a photo from the story, framed in the card with one sentence ("Every work here was made by hand."), beside the form on light paper. The other door is offered first ("New here? Create an account"), and one dark button closes the form. The card keeps one size from one door to the other, so only the words and the form change. On a phone the form stands alone (see A calm phone).
 - **The same card for every action:** Become an artist opens on the door's card with the studio photo; confirming a bid, starting an auction, deleting a work, both checkout steps, the purchase and the sale use the same card with the work itself, whole in its thin frame, in place of the photo. The paper is light in both themes, so the forms read the same everywhere, and Stripe's card fields take their light look on it. The certificate of authenticity is a second sheet under the purchase, and the artwork form and the error pages lie on the same paper. Messages are quiet notes with a fine line instead of coloured blocks; they float just under the menu on a translucent ground in the theme's tone, so the page never moves. Good news leaves after ten seconds (the time pauses while the pointer or the keyboard focus is on it), while warnings and errors stay until closed, so no one loses what needs fixing.
 - **A quieter secondary voice in White:** labels, notes and lines step back in a warm grey that still reads at 4.5:1 under the evening leaves, while titles and values stay firm; the keyboard focus is a fine line, still visible. The menu band has no line above or below it.
-- **One set of components for every page:** pages are built from the same few parts instead of styles of their own, so the site reads as one place and a new page needs no new design. A *section head* is a large title over a small count in the data voice ("15 works open for bids"), closed by a fine rule. A *round button* on the title's line opens a layer of short answers, like a FAQ in place ("How it works", "FAQ"). *Numbered steps* (01, 02, 03…) stand side by side, parted by fine rules. Every work sits in a *thin frame* of 2.5 px, light in Black and dark grey in White. A *circle* is kept for people (an artist's portrait); a work shown as a work always keeps its rectangle. And *the room*, its light and leaves, lies behind the pages that hang works.
+- **One set of components for every page:** pages are built from the same few parts instead of styles of their own, so the site reads as one place and a new page needs no new design. A *section head* is a large title over a small count in the data voice ("18 works open for bids"), closed by a fine rule. A *round button* on the title's line opens a layer of short answers, like a FAQ in place ("How it works", "FAQ"). *Numbered steps* (01, 02, 03…) stand side by side, parted by fine rules. Every work sits in a *thin frame* of 2.5 px, light in Black and dark grey in White. A *circle* is kept for people (an artist's portrait); a work shown as a work always keeps its rectangle. And *the room*, its light and leaves, lies behind the pages that hang works.
 - **Neutral interface:** colour comes from the art.
 - **Black or White:** the visitor chooses the theme from a half-filled circle in the menu (◐, the common sign for light and dark), shown as Dark (Black) and Light (White), for the whole site; on a phone it is a Theme item in the open menu. It left the footer, where two bare words did not say they change the site. Black is the default, so the art glows on a dark ground. In White, the home page becomes the same room by day, and the frames turn dark grey so each work keeps its edge. The choice is kept in a cookie and the server draws every page in it, so the page never flashes the wrong colours, and the switch works without JavaScript. Every colour is a variable that changes with the theme, and both themes keep text at WCAG AA contrast or better.
 - **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, "Title by Artist" (titles never in italics, so every caption follows one rule), then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
@@ -195,7 +195,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 
 ## Wireframes
 
-Low-fidelity wireframes define the order, size and spacing of the content before any visual styling. These were first drafted with Claude from my brief and hand sketches, then adjusted by me in Figma (see AI Usage).
+Low-fidelity wireframes define the order, size and spacing of the content before any visual styling. These were first drafted with Claude from my brief and hand sketches, then adjusted by me in Figma (see AI Usage). They fixed the first layout; the design then grew during the build, and [Design Concept](#design-concept) records each change with its reason, such as the auctions moving from the Grid to the Drift.
 
 ### First sketches, by hand
 
@@ -209,7 +209,7 @@ The design began in my notebook: the home page's story in three steps ("History 
 | --- | --- | --- |
 | ![Artwork on mobile](documentation/wireframes/mobile/01-artwork.svg) | ![Artwork on tablet](documentation/wireframes/tablet/01-artwork.svg) | ![Artwork on desktop](documentation/wireframes/desktop/01-artwork.svg) |
 
-On mobile, the bid panel stays fixed at the bottom while scrolling:
+The wireframe kept the bid panel fixed at the bottom on mobile while scrolling. The built page keeps the bid block in the page's flow, under the work's images and title, so nothing covers the art:
 
 ![Artwork on mobile, scrolled](documentation/wireframes/mobile/02-artwork-scrolled.svg)
 
@@ -398,9 +398,9 @@ erDiagram
 
 ### For everyone
 
-- **Home page:** one artwork's story from the studio to the wall, then the collection on a dark wall, with How it works on request. Title, artist, price and time left are always visible, never only on hover; the artist's name leads to their portfolio.
+- **Home page:** one artwork's story from the studio to the wall, then the collection on a dark wall, with How it works on request. Title, price and time left are always visible, never only on hover, and so is the artist on a larger screen; the artist's name leads to their portfolio.
 - **Recently sold:** sold works gather under the wall with "Sold" and the final price. Visitors see that the art here finds buyers, and the wall shows only what is still available.
-- **Auctions on the Drift or in a Grid:** every live auction with its image, current price and calm time left ("4 days left · ends Sun 20:01").
+- **Auctions on the Drift or in a Grid:** every live auction with its image, current price and calm time left ("4 days left"); the artwork page adds the end ("4 days left · ends Sun 20:01").
 - **Search and filters:** on the auctions page only, where the results are, so the header stays quiet. Words match the start of a word in the title, artist, medium or description ("rai" finds Rai, never "portrait"). Style, colour and mood come from fixed lists, so every work is described in the same words. Shape is worked out from each work's height and width, so it can never disagree with them. The filters fold behind one Filter button, so the works come first, and stay open while they narrow the list. The choices stay in the address, so a filtered list can be shared.
 - **Artwork page:** what a buyer needs to decide is always visible (image, size, price, time left, shipping, total); the description and the technical, shipping and framing details open on request.
 - **The artwork page in the room:** the work hangs in the same soft room as the lists, in the thin frame, beside a clear bid block; the whole image shows, never cropped.
@@ -450,7 +450,7 @@ erDiagram
 
 ## Testing
 
-Automated and manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
+The 570 automated tests (run with `python manage.py test`), the manual tests, user story verification, validators, Lighthouse and browser checks are documented in [TESTING.md](TESTING.md). The difficult bugs, with their problem and solution, are in its [Bugs](TESTING.md#bugs) section.
 
 ## Deployment
 

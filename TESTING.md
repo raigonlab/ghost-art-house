@@ -27,6 +27,8 @@ From the project root, with the virtual environment set up as described in the R
 
 To run the tests of one app only, add its name, for example `.venv/bin/python manage.py test home`.
 
+Last full run, on 30 December 2026: 570 tests, all passing, in about 20 minutes.
+
 ### Test list
 
 | App | Test | What it checks | Issue |
@@ -1013,7 +1015,7 @@ Moving the demo sale from Knot to Pillar (21 Dec 2026), on the development datab
 | Logged out, open http://127.0.0.1:8001/ | Pillar hangs third as a ghost, "Sold · €208"; Knot hangs as itself | Pass |
 | After the deploy, read Render's build log | "Sale moved: Knot to Pillar" | Pending |
 | Logged out, open https://ghost-art-house.onrender.com/ | Pillar is the ghost; Knot is on sale | Pass: the ghosts are Pillar "Sold · €208" and Heat "Sold · €780"; Knot hangs as itself |
-| As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pending |
+| As `collector-b`, open https://ghost-art-house.onrender.com/ and the account's purchases | The purchase page of Pillar | Pass on the live site (30 December): the account lists Pillar with "View purchase"; the page shows "Your purchase" and the certificate of authenticity |
 
 ### The demo renews itself (mentor's review)
 
@@ -1022,6 +1024,7 @@ The mentor could not try the payment: an assessor must find it ready at any time
 | Action | Expected | Result |
 | --- | --- | --- |
 | On Render, add `DEMO_AUTO_REFRESH` = `True` and deploy | The site opens as before | Pass on the live site (30 December): `collector-a` sees "Pay now" for Hook, due Fri 1 Jan |
+| On the development server, with Hook's payment due in under a day (31 December, 08:25 UTC), start the server with `DEMO_AUTO_REFRESH=True` and open http://127.0.0.1:8002/ | Hook waits for payment again, due 48 hours after the visit | Pass on the development server (30 December): due Fri 1 January, 20:02 UTC |
 | Two days after the deploy, as `collector-a` (site), open https://ghost-art-house.onrender.com/ | The "Pay now" notice for Hook, due in about 48 hours, never lapsed | Pending |
 | The same day, logged out, open https://ghost-art-house.onrender.com/auctions/ | The demo works are still live | Pending |
 | As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pass on the live site (30 December): "Your changes were saved. The artwork will be reviewed again." |
@@ -1195,7 +1198,7 @@ Checked on the development server as `collector-b` (site), on Cairn's page, in a
 | --- | --- | --- |
 | As `collector-b` (site), open Cairn's page from http://127.0.0.1:8001/auctions/ | One block: "Starting price €180", "Ends 14 hours left · ends 05:25", "No bids yet", the bid field with €, "You confirm it before it counts" and a large Place a bid button | Pass on the development server (29 Dec) |
 | Look under the block | Size, Signature, Shipping and Fees as four labelled pairs | Pass on the development server (29 Dec) |
-| Click "Rai (i)" | A card opens: the artist's words, "11 works · 1 sold", "Every work is approved by our team of curators", "See all works by Rai" | Pending |
+| Click "Rai (i)" | A card opens: the artist's words, "11 works · 1 sold", "Every work is approved by our team of curators", "See all works by Rai" | Pass on the development server (30 December): "14 works · 1 sold" (the count has grown), the curators line and "See all works by Rai" |
 | Scroll under the work | More by Rai (Ring, Eclipse, Folded, Arch) and Similar works (Tide, Blue Portrait, Yellow Burst), each with price and time left | Pass on the development server (29 Dec) |
 | Tab through the page with the keyboard | The card opens with Enter; each related work is one stop, on its title | Pass with the keyboard only, live site (Rai, 30 December) |
 | The same on a phone | The block takes the full width; the rows show two per line | Pending |
@@ -1557,7 +1560,16 @@ The reports below are from that day's runs, the artwork page on a phone after it
 
 ## Responsiveness and Browsers
 
-Each main page is checked on mobile, tablet and desktop widths, and in Chrome, Firefox and Safari, during milestone 6.
+Each main page is checked at phone, tablet and desktop widths. The responsive image at the top of the README shows the home page at all three.
+
+| Device or browser | How | Result |
+| --- | --- | --- |
+| Desktop width, Chrome | Lighthouse's desktop run on every main page, and the screenshots for the README | Pass |
+| Phone width, Chrome | Lighthouse's mobile run on every main page, and screenshots at 500 px wide | Pass |
+| iPhone, Safari | Rai's own phone, on the live site (rows in Manual Tests, 30 December) | Pass |
+| Tablet width, Chrome | The device toolbar at 768 and 1024 px, on the home, auctions and artwork pages | Pending |
+| Safari on a Mac | The main pages on the live site | Pass (Rai, 30 December) |
+| Firefox on a Mac | The main pages on the live site | Pass (Rai, 30 December) |
 
 ## Bugs
 
