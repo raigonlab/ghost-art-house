@@ -55,7 +55,6 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | accounts | `test_email_is_required` | An account cannot be created without an email address | #10 |
 | accounts | `test_email_must_be_unique_ignoring_case` | An email already in use is refused, whatever its capitals, with neutral wording | #10 |
 | accounts | `test_mismatched_passwords_show_error_next_to_field` | Different passwords show an error on the confirmation field | #10 |
-| accounts | `test_visitor_sees_register_link_in_menu` | Visitors see "Register" in the menu | #10 |
 | accounts | `test_profile_is_shown_by_its_display_name` | An artist profile is named by its display name | #16 |
 | accounts | `test_user_reaches_their_profile` | A user reaches their artist profile through their account | #16 |
 | accounts | `test_user_with_profile_cannot_be_deleted` | A user with an artist profile cannot be deleted, only deactivated | #16 |
@@ -296,7 +295,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | checkout | `test_artist_sees_their_sales_with_final_price_and_result` | The artist sees their sales with the final price and result | #21 |
 | checkout | `test_artist_never_sees_other_artists_sales` | An artist never sees another artist's sales | #21 |
 | checkout | `test_auction_past_its_end_is_shown_as_closed` | An auction past its end is shown as closed | #21 |
-| accounts | `test_visitor_sees_sell_and_register` | Visitors see "Sell" and "Register", not "Account" | #42 |
+| accounts | `test_visitor_sees_sell_and_log_in` | Visitors see "Sell" and one "Log in", not "Register" or "Account" | #42, #65 |
 | accounts | `test_logged_in_user_sees_account_link` | Logged-in users see "Account" instead of "Register" | #42 |
 | accounts | `test_personal_links_live_on_the_account_page_not_the_menu` | "My artworks" and "Artist profile" are no longer in the menu | #42 |
 | accounts | `test_account_link_is_marked_on_the_account_page` | "Account" is marked as the current page on the account page | #42 |
@@ -411,6 +410,7 @@ To run the tests of one app only, add its name, for example `.venv/bin/python ma
 | home | `test_menu_offers_search_on_every_page` | The menu's magnifier leads to the auctions search, named Search auctions | #58 |
 | auctions | `test_search_from_the_menu_opens_the_search` | Arriving from the magnifier opens the panel with the cursor in Search | #58 |
 | auctions | `test_list_alone_keeps_the_search_folded` | The list alone keeps the panel folded and takes no focus | #58 |
+| accounts | `test_menu_offers_one_door_marked_on_register` | The menu has one Log in, marked as current on the register page too | #65 |
 | home | `test_footer_offers_the_house_email` | Every page's footer has a Contact link to the house's email | #57 |
 | home | `test_says_whom_to_write_to` | The privacy page names the house's email | #57 |
 | home | `test_footer_offers_one_way_to_sell` | One "Sell your work" button, to For artists | Footer |
@@ -1348,6 +1348,7 @@ Small changes from Rai's review, checked on the development server with headless
 | The same footer, Contact | "Contact ↗"; a screen reader hears "Contact (opens your email app)" (#62) | Pass on the development server |
 | As a visitor (site), open http://127.0.0.1:8001/auctions/?style=abstract and press Filter | No box around the fields, which start on the left edge; Abstract in full ink, the lists left on "Any …" in the muted voice (#63) | Pass on the development server |
 | As a visitor (site), scroll to the story's third step at http://127.0.0.1:8001/ on a phone and on a wide screen | The room with Shield is sharp; the phone loads the 1280 px photo, the wide screen the 2560 px one (#64) | Pass (Rai, in the browser, 30 December) |
+| As a visitor (site), open http://127.0.0.1:8001/accounts/register/ | The menu shows Auctions, Sell and one Log in, underlined as the current page; Create an account is reached from the card (#65) | Pass on the development server |
 
 ## User Story Testing
 
