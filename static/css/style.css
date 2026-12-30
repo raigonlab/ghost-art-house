@@ -236,6 +236,12 @@ h2 {
     flex: none;
 }
 
+/* Contact's small drawn arrow, on the words' line */
+.contact-arrow {
+    margin-left: 0.15em;
+    vertical-align: 0.05em;
+}
+
 .site-header .nav-link:hover,
 .site-header .nav-link[aria-current="page"] {
     text-decoration: underline;
@@ -983,7 +989,7 @@ code {
 
     .drift-item:nth-child(odd),
     .drift-item:nth-child(even) {
-        width: 44%;
+        width: 46%;
     }
 
     /* Left on the page's edge, right on the other: a wide corridor
@@ -1007,6 +1013,13 @@ code {
     .drift .drift-artist,
     .drift-keep {
         white-space: nowrap;
+    }
+
+    /* The data a touch smaller and closer set, so a price and its time
+       left share one line under the work */
+    .drift .drift-data {
+        font-size: 0.6875rem;
+        letter-spacing: 0.04em;
     }
 }
 

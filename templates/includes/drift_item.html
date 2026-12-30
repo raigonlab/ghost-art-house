@@ -18,8 +18,9 @@ at once instead of lazily (the loop's forloop reaches this template).
     <span class="drift-caption">
         <!-- Two lines: the work in the text voice, the data in the mono
              voice. The title leads to the work, the name to the
-             artist's portfolio -->
-        <span class="drift-line"><a class="drift-title" href="{% url 'artworks:detail' work.pk %}">{{ work.title }}</a> <span class="drift-artist">by <a href="{% url 'accounts:artist' work.artist.pk %}">{{ work.artist.display_name }}</a></span></span>
+             artist's portfolio; on a phone the name steps out, so the
+             caption keeps to two lines -->
+        <span class="drift-line"><a class="drift-title" href="{% url 'artworks:detail' work.pk %}">{{ work.title }}</a> <span class="drift-artist d-none d-md-inline">by <a href="{% url 'accounts:artist' work.artist.pk %}">{{ work.artist.display_name }}</a></span></span>
         {% if price %}
             <!-- Each part keeps together; a narrow caption breaks at the dot -->
             <span class="drift-data"><span class="drift-keep">€{{ price|floatformat:"-2g" }}</span> · <span class="drift-keep">{{ ends_at|time_left_short }}</span></span>
