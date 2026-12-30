@@ -1019,7 +1019,7 @@ The mentor could not try the payment: an assessor must find it ready at any time
 
 | Action | Expected | Result |
 | --- | --- | --- |
-| On Render, add `DEMO_AUTO_REFRESH` = `True` and deploy | The site opens as before | Pending |
+| On Render, add `DEMO_AUTO_REFRESH` = `True` and deploy | The site opens as before | Pass on the live site (30 December): `collector-a` sees "Pay now" for Hook, due Fri 1 Jan |
 | Two days after the deploy, as `collector-a` (site), open https://ghost-art-house.onrender.com/ | The "Pay now" notice for Hook, due in about 48 hours, never lapsed | Pending |
 | The same day, logged out, open https://ghost-art-house.onrender.com/auctions/ | The demo works are still live | Pending |
 | As `rai` (site), edit Bust at https://ghost-art-house.onrender.com/artworks/mine/ without choosing a new image, and save | "Your changes were saved"; the image is kept (the mentor's bug) | Pending |
@@ -1499,7 +1499,17 @@ Run on 30 December 2026 with Lighthouse 12 from the command line (`npx lighthous
 
 The third run, after the image fixes were deployed (30 December): every page between 87 and 90 on a phone, with a layout shift of 0.015 at most; the auctions page went from CLS 0.19 to 0. The rest of the wait is Bootstrap's stylesheet and the fonts, kept as decided above.
 
-Pending: Rai's screenshots from Chrome's DevTools (Lighthouse tab) for the README.
+A fourth run on 30 December found the artwork page at 70 on a phone, with a layout shift of 0.43: its main image had no size. With the fix deployed it scores 87, with no layout shift (see Bugs).
+
+The reports below are from that day's runs, the artwork page on a phone after its fix.
+
+| Page | Phone | Desktop |
+| --- | --- | --- |
+| Home | ![Lighthouse for Home, phone](documentation/lighthouse/home-mobile.jpg) | ![Lighthouse for Home, desktop](documentation/lighthouse/home-desktop.jpg) |
+| Auctions | ![Lighthouse for Auctions, phone](documentation/lighthouse/auctions-mobile.jpg) | ![Lighthouse for Auctions, desktop](documentation/lighthouse/auctions-desktop.jpg) |
+| Artwork (Cairn) | ![Lighthouse for Artwork (Cairn), phone](documentation/lighthouse/artwork-mobile.jpg) | ![Lighthouse for Artwork (Cairn), desktop](documentation/lighthouse/artwork-desktop.jpg) |
+| For artists | ![Lighthouse for For artists, phone](documentation/lighthouse/for-artists-mobile.jpg) | ![Lighthouse for For artists, desktop](documentation/lighthouse/for-artists-desktop.jpg) |
+| Log in | ![Lighthouse for Log in, phone](documentation/lighthouse/login-mobile.jpg) | ![Lighthouse for Log in, desktop](documentation/lighthouse/login-desktop.jpg) |
 
 ## Responsiveness and Browsers
 
