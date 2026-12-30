@@ -2,7 +2,7 @@
 
 Ghost Art House is an online auction house where emerging artists sell their original artworks directly to collectors, without a gallery in between.
 
-This is my Milestone Project 4 for the Code Institute Full Stack course. Planning is complete and development is under way.
+This is my Milestone Project 4 for the Code Institute Full Stack course, built from December 2026 to January 2027.
 
 - [Live site](https://ghost-art-house.onrender.com)
 - [Project board](https://github.com/users/raigonlab/projects/9)
@@ -47,10 +47,10 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **How it works:** a quiet button beside the collection's title opens three numbered steps: curated originals, the highest bid wins, from the studio to you.
 - **A menu that stays:** the menu stays at the top while the page scrolls. On the home page it is white on a steady, nearly solid dark band, in both themes, so it reads over the bright room photo and the pale wall alike. It is not blurred: a blur samples the photo beyond the band, and a bright window leaked under it as a pale halo. On every other page it is a calm band in the theme's own colour (light in White, dark in Black), with no line: the band's own tone parts it from the page.
 - **A calm phone:** on a phone the menu button is two fine lines, with no box, that turn into a cross while the menu is open; the open menu's words are larger and wide apart. The story's bar keeps only two ways in, Live auctions and Sell your work, and the words always stand above it, however the bar wraps. The Drift becomes a zigzag, drawn first on paper: one work at a time, left then right, each under half the width with a wide corridor of wall between, so each work has its own moment; captions keep to two lines, the title and then the price with the time left, set a touch smaller so they share one line inside the work's width; the artist is named on the work's own page. The story moves one picture per swipe, forward or back, through CSS scroll snap: the browser does the moving, so nothing holds the visitor's scroll. Log in and Create an account are the form alone on a phone: no card and no photo, so the fields and the button fill the first screen, in the theme's own colours.
-- **The door:** Log in and Create an account open on one card over the wall: a photo from the story, framed in the card with one sentence ("Every work here was made by hand."), beside the form on light paper. The other door is offered first ("New here? Create an account"), and one dark button closes the form. The card keeps one size from one door to the other, so only the words and the form change. On a phone the photo becomes a band above the form.
+- **The door:** Log in and Create an account open on one card over the wall: a photo from the story, framed in the card with one sentence ("Every work here was made by hand."), beside the form on light paper. The other door is offered first ("New here? Create an account"), and one dark button closes the form. The card keeps one size from one door to the other, so only the words and the form change. On a phone the form stands alone (see A calm phone).
 - **The same card for every action:** Become an artist opens on the door's card with the studio photo; confirming a bid, starting an auction, deleting a work, both checkout steps, the purchase and the sale use the same card with the work itself, whole in its thin frame, in place of the photo. The paper is light in both themes, so the forms read the same everywhere, and Stripe's card fields take their light look on it. The certificate of authenticity is a second sheet under the purchase, and the artwork form and the error pages lie on the same paper. Messages are quiet notes with a fine line instead of coloured blocks.
 - **A quieter secondary voice in White:** labels, notes and lines step back in a warm grey that still reads at 4.5:1 under the evening leaves, while titles and values stay firm; the keyboard focus is a fine line, still visible. The menu band has no line above or below it.
-- **One set of components for every page:** pages are built from the same few parts instead of styles of their own, so the site reads as one place and a new page needs no new design. A *section head* is a large title over a small count in the data voice ("15 works open for bids"), closed by a fine rule. A *round button* on the title's line opens a layer of short answers, like a FAQ in place ("How it works", "Questions"). *Numbered steps* (01, 02, 03…) stand side by side, parted by fine rules. Every work sits in a *thin frame* of 2.5 px, light in Black and dark grey in White. A *circle* is kept for people (an artist's portrait); a work shown as a work always keeps its rectangle. And *the room*, its light and leaves, lies behind the pages that hang works.
+- **One set of components for every page:** pages are built from the same few parts instead of styles of their own, so the site reads as one place and a new page needs no new design. A *section head* is a large title over a small count in the data voice ("15 works open for bids"), closed by a fine rule. A *round button* on the title's line opens a layer of short answers, like a FAQ in place ("How it works", "FAQ"). *Numbered steps* (01, 02, 03…) stand side by side, parted by fine rules. Every work sits in a *thin frame* of 2.5 px, light in Black and dark grey in White. A *circle* is kept for people (an artist's portrait); a work shown as a work always keeps its rectangle. And *the room*, its light and leaves, lies behind the pages that hang works.
 - **Neutral interface:** colour comes from the art.
 - **Black or White:** the visitor chooses the theme from a half-filled circle in the menu (◐, the common sign for light and dark), shown as Dark (Black) and Light (White), for the whole site; on a phone it is a Theme item in the open menu. It left the footer, where two bare words did not say they change the site. Black is the default, so the art glows on a dark ground. In White, the home page becomes the same room by day, and the frames turn dark grey so each work keeps its edge. The choice is kept in a cookie and the server draws every page in it, so the page never flashes the wrong colours, and the switch works without JavaScript. Every colour is a variable that changes with the theme, and both themes keep text at WCAG AA contrast or better.
 - **Two type voices, one rule for every page:** the content (titles, names, descriptions) speaks in [Geist](https://fonts.google.com/specimen/Geist); the data (prices, times, statuses, menu, labels and buttons) in Geist Mono, small and upper case. A caption keeps to two lines, "Title by Artist" (titles never in italics, so every caption follows one rule), then "€950 · 3 days left", and the two voices never compete with each other or with the art. Upper case has no letters that drop below the line, so the data stays legible when small.
@@ -108,6 +108,8 @@ The interface is deliberately simple and almost empty, so that the art takes cen
 - **Verified artists:** a mark beside an artist's name once the house has checked who they are. The house curates each work but does not yet check identities, so showing the mark now would be a false claim.
 - **An artist's track record:** a count such as "50 works sold" beside the name. It waits until there are real sales to show, so it never reads as empty or invented.
 - **The curator team ([#47](https://github.com/raigonlab/ghost-art-house/issues/47)):** curators with a name and a portrait, each approval signed by its curator, and a short "Our curators" page. Today one administrator approves every work.
+- **An artist's collections ([#68](https://github.com/raigonlab/ghost-art-house/issues/68)):** an artist groups their works into series, such as charcoal drawings and works in colour, so buyers see each body of work together, like the walls of an exhibition.
+- **A quiet sign for auctions ending today ([#69](https://github.com/raigonlab/ghost-art-house/issues/69)):** "Ends today · 20:01" in the caption in place of "1 day left", perhaps with a small dot in the theme's ink; never a colour of its own, a blink or a countdown.
 - **Sign in with Google or Apple:** quicker sign-in. It needs a new package, keys from each provider and its own tests, so the house's own accounts come first.
 
 ## User Stories
@@ -124,7 +126,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 | [V4](https://github.com/raigonlab/ghost-art-house/issues/10) | As a visitor, I want to create an account, so that I can bid or sell. | Must have |
 | [V5](https://github.com/raigonlab/ghost-art-house/issues/11) | As a visitor, I want to view an artist's profile, so that I can learn who made the work. | Should have |
 | [V6](https://github.com/raigonlab/ghost-art-house/issues/12) | As a visitor, I want to search and filter auctions, so that I can find what I like faster. | Should have |
-| [V7](https://github.com/raigonlab/ghost-art-house/issues/13) | As a visitor, I want to switch between two gallery layouts, so that I can explore art my own way. | Must have (out of scope) |
+| [V7](https://github.com/raigonlab/ghost-art-house/issues/13) | As a visitor, I want to switch between two gallery layouts, so that I can explore art my own way. | Must have |
 | [V8](https://github.com/raigonlab/ghost-art-house/issues/14) | As a visitor, I want to view an artwork enlarged, so that I can appreciate its details. | Should have |
 | [V9](https://github.com/raigonlab/ghost-art-house/issues/15) | As a visitor, I want to use the site with a keyboard or screen reader, so that I can take part regardless of ability. | Must have |
 
@@ -240,6 +242,7 @@ erDiagram
         bool signed
         int year
         image image
+        image room_image
         string alt_text
         string style
         string colour
@@ -499,14 +502,14 @@ The `curator` admin account approves artworks in the admin panel. Its password i
 
 | Artwork | Artist | State |
 | --- | --- | --- |
-| Pillar | Rai | Sold and paid: shown as a ghost in the gallery |
-| Heat | Edna Lima | Seeded as waiting for payment from `collector-a`, then paid in the live payment test: shown as a ghost |
-| Crossing, Green Eye, Violin in Blue | Rai, Edna Lima | Live, with bids |
+| Pillar | Rai | Sold and paid: under Recently sold |
+| Heat | Edna Lima | Seeded as waiting for payment from `collector-a`, then paid in the live payment test: under Recently sold |
+| Crossing, Green Eye, Violin in Blue, Eclipse, Delta | Rai, Edna Lima | Live, with bids |
 | Cairn | Rai | Live, ending within a day |
 | Hook | Rai | Auction ended, waiting for payment from `collector-a` |
 | Blue Portrait, Calla Lilies | Edna Lima | Live, no bids yet |
 | Standing, Arch, Blue Piano, Tide | Rai, Edna Lima | Live, with bids |
-| Knot, Heron, Folded, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
+| Knot, Heron, Folded, Ring, Coil, Shield, Sensation, The Bow, Yellow Burst | Rai, Edna Lima | Live, no bids yet |
 | Bust | Rai | Waiting for curation |
 
 Until 21 December 2026 the demo sale was Knot. It moved to Pillar so that Knot, one of my favourite works, hangs as itself and not as a ghost. `refresh_demo` made the move once on the live site, removing only the demo sale, never a real one.
@@ -574,14 +577,15 @@ Python 3.12 and a Neon database are required.
 ### Code
 
 - [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/): layout, the collapsible navigation menu, alerts and form styling. Each use is marked with a comment linking to the documentation it came from.
+- [Geist and Geist Mono](https://fonts.google.com/specimen/Geist) (SIL Open Font Licence), loaded from Google Fonts: the two type voices.
 - [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT licence): the Instagram and YouTube icons in the footer, copied as inline SVG, so no icon library is loaded.
 - [Django documentation](https://docs.djangoproject.com/en/5.2/topics/auth/default/): the built-in authentication views used for logging in and out.
 - [Stripe documentation](https://docs.stripe.com/payments/accept-a-payment?platform=web&ui=elements): creating the payment on the server and mounting the Payment Element in `checkout/payments.py` and `static/js/checkout.js`, both marked with a comment linking to it. Its [webhook guide](https://docs.stripe.com/webhooks) for checking the signature of Stripe's notices, in `checkout/payments.py` and the tests.
 
 ### Media
 
-- Artworks by Rai (Raigon Lab): the five digital charcoal drawings in the demo data.
-- Artworks by Edna Lima: the five paintings in the demo data, used with the artist's written permission.
+- Artworks by Rai (Raigon Lab): the fifteen digital charcoal and ink drawings in the demo data.
+- Artworks by Edna Lima: the ten paintings in the demo data, used with the artist's written permission.
 - Artist portraits: Rai's own photo, and Edna Lima's photo, used with her consent (confirmed on 29 December).
 
 - The first two photos of the home page's story (the artist at a long table, the hand with the brush): images I made with ChatGPT, under my direction. The third (Shield, a large work of mine, in a calm, sunlit living room) I made with ChatGPT and finished in Photopea, under my direction, on 30 December, replacing two earlier room photos; it is served at 2560 and 1280 px wide, so phones load the smaller one. See AI Usage.
