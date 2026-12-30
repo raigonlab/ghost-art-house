@@ -1487,7 +1487,15 @@ Checked on 30 December 2026 with vnu 20.6.30 on fifteen pages downloaded from ht
 
 ![Nu Html Checker: no errors in fifteen live pages](documentation/validation/html.png)
 
-Pending: `style.css` through the Jigsaw CSS validator run locally, while the online one is offline.
+`style.css` was checked on 30 December 2026 with the W3C CSS Validator itself (Jigsaw, `css-validator.jar`, its February 2025 release, the newest that runs on this computer's Java 8), profile CSS level 3 + SVG.
+
+| Result | Fix |
+| --- | --- |
+| Five errors: `outline` and `border-left` written with a variable for the colour, in four places; a grid column worked out with `calc()` around a variable; the unprefixed `line-clamp` | The colour moved to its own property (`outline-color`, `border-left-color`); the grid's gap is written out in the column's sum; `line-clamp` dropped, as browsers use `-webkit-line-clamp`. Nothing changes on screen |
+| After the fixes: "Congratulations! No Error Found." | Pass |
+| 46 warnings: 35 "CSS variables are currently not statically checked", 11 vendor extensions (`-webkit-backdrop-filter`, `-webkit-mask-image`, `::-webkit-details-marker`, `-webkit-box`, `-webkit-line-clamp`, `-webkit-box-orient`) | Kept: the variables carry the two themes, and the prefixed properties are the ones Safari needs |
+
+![W3C CSS Validator: no error found in style.css](documentation/validation/css.png)
 
 ## Lighthouse
 
