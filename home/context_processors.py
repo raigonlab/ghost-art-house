@@ -1,4 +1,7 @@
-"""Context shared by every page: the theme the visitor chose."""
+"""Context shared by every page: the theme the visitor chose, and the
+house's contact email."""
+
+from django.conf import settings
 
 # The themes on offer; the first is the default
 THEMES = ('black', 'white')
@@ -14,3 +17,8 @@ def chosen_theme(request):
 def theme(request):
     """Give every template the theme, so the page is drawn in it."""
     return {'theme': chosen_theme(request)}
+
+
+def house(request):
+    """Give every template the house's email, for the footer."""
+    return {'contact_email': settings.CONTACT_EMAIL}

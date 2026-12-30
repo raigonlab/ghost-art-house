@@ -150,6 +150,7 @@ template comment, so the page's own HTML never names a class it lacks{% endcomme
                     <ul>
                         <li><a href="{% url 'home:for_artists' %}">For artists</a></li>
                         <li><a href="{% url 'home:privacy' %}">Privacy and cookies</a></li>
+                        <li><a href="mailto:{{ contact_email }}" title="{{ contact_email }}">Contact</a></li>
                     </ul>
                 </div>
             </nav>
