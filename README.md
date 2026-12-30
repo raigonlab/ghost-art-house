@@ -1,5 +1,7 @@
 # Ghost Art House
 
+![Ghost Art House on a desktop, a tablet and a phone](documentation/screenshots/responsive.jpg)
+
 Ghost Art House is an online auction house where emerging artists sell their original artworks directly to collectors, without a gallery in between.
 
 This is my Milestone Project 4 for the Code Institute Full Stack course, built from December 2026 to January 2027.
@@ -183,7 +185,7 @@ Each story links to its GitHub issue, which holds the acceptance criteria. Prior
 
 ## Wireframes
 
-Low-fidelity wireframes define the order, size and spacing of the content before any visual styling.
+Low-fidelity wireframes define the order, size and spacing of the content before any visual styling. These were first drafted with Claude from my brief and hand sketches, then adjusted by me in Figma (see AI Usage).
 
 ### Artwork
 
@@ -612,7 +614,7 @@ The code in this project was generated with Claude (Anthropic), working under my
 ### My work
 
 - **Idea and strategy:** an auction house for emerging artists, without a gallery in between, and the flow from auction to winner to payment.
-- **UX and design:** the user stories, the wireframes, which I drew in Figma, the design concept (the Drift, the ghost, the dark wall, the two type voices) and every visual decision, often from my own sketches.
+- **UX and design:** the user stories, the wireframes (my hand sketches, and the drafts made with Claude that I adjusted in Figma), the design concept (the Drift, the ghost, the dark wall, the two type voices) and every visual decision, often from my own sketches.
 - **Architecture and business rules:** the apps, the models and their relationships, the 48-hour payment window, the 5% commission, curation, framing and shipping.
 - **Review:** every block of code was explained to me before it was committed, and I approved each merge.
 - **Manual testing:** in the browser, on my iPhone and with the keyboard, recorded in TESTING.md.
@@ -624,6 +626,7 @@ The code in this project was generated with Claude (Anthropic), working under my
 - Explaining each technical option and its alternatives, so I could decide.
 - Running the validators, Lighthouse and the test suites, and helping to find and fix the bugs recorded in TESTING.md.
 - Drafting the README, TESTING.md, the user stories and the data schema, which I reviewed and corrected.
+- Drafting the first low-fidelity wireframes from my brief: the SVG files in `documentation/wireframes`, which I then adjusted in Figma.
 - Researching comparable platforms and suggesting design ideas, such as the ghost outline.
 
 ### Other AI tools
