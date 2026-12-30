@@ -2322,6 +2322,29 @@ code {
     gap: 1rem;
 }
 
+/* The fields are clear, like the panel around them (#55): the wall
+   shows through, and an outline at about half the ink's strength
+   keeps each field visible (4:1 in White, 5.3:1 in Black, above the
+   3:1 that WCAG asks of a field's edge) */
+.auction-filters .form-control,
+.auction-filters .form-select {
+    border-color: rgba(17, 17, 17, 0.55);
+    background-color: transparent;
+    color: var(--wall-ink, var(--ink));
+}
+
+[data-theme="black"] .auction-filters .form-control,
+[data-theme="black"] .auction-filters .form-select {
+    border-color: rgba(232, 232, 230, 0.55);
+}
+
+/* The open list of choices keeps a solid ground, or its words would
+   float over whatever lies under it */
+.auction-filters option {
+    background-color: var(--wall, var(--background));
+    color: var(--wall-ink, var(--ink));
+}
+
 /* Show stands as tall as the fields beside it (Bootstrap's 38px), so
    the row ends on one line, even with the smaller data-voice text */
 .auction-filter-actions .btn {

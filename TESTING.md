@@ -1325,6 +1325,7 @@ Small changes from Rai's review, checked on the development server with headless
 | Action | Expected | Result |
 | --- | --- | --- |
 | As a visitor (site), open The Bow at http://127.0.0.1:8001/artworks/16/ and open "by Edna Lima (i)" | The artist's card is clear, set apart by a fine outline only, like the buy block below it (#54) | Pass on the development server |
+| As a visitor (site), open http://127.0.0.1:8001/auctions/ and press Filter | The search and the four lists are clear, with an outline that still shows each field; an open list keeps a solid ground (#55) | Pass on the development server (the open list: Pending) |
 
 ## User Story Testing
 
