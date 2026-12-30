@@ -129,7 +129,8 @@ main {
 /* Visible focus for every interactive element (WCAG 2.4.7) */
 a:focus-visible,
 button:focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid;
+    outline-color: var(--ink);
     outline-offset: 3px;
 }
 
@@ -140,7 +141,8 @@ button:focus-visible {
 .form-check-input:focus {
     border-color: var(--ink);
     box-shadow: none;
-    outline: 2px solid var(--ink);
+    outline: 2px solid;
+    outline-color: var(--ink);
     outline-offset: 2px;
 }
 
@@ -966,7 +968,8 @@ code {
 }
 
 .artwork-more summary:focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid;
+    outline-color: var(--ink);
     outline-offset: 2px;
 }
 
@@ -1274,7 +1277,11 @@ code {
 .auction-grid {
     --grid-gap: clamp(2rem, 3vw, 4rem);
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12rem, calc((100% - 3 * var(--grid-gap)) / 4))), 1fr));
+    /* Four columns at most, never narrower than 12rem. The gap's own
+       value is written out here, as the CSS validator cannot work out a
+       variable's type inside calc() */
+    --grid-column: min(100%, max(12rem, calc((100% - 3 * clamp(2rem, 3vw, 4rem)) / 4)));
+    grid-template-columns: repeat(auto-fill, minmax(var(--grid-column), 1fr));
     gap: calc(var(--grid-gap) * 1.25) var(--grid-gap);
     /* The works gather towards the centre, with wide wall on both
        sides; the titles keep the page's left edge */
@@ -1433,7 +1440,8 @@ code {
 /* Warning before an action that would end an auction */
 .auction-warning {
     padding: 0.75rem 1rem;
-    border-left: 3px solid var(--ink);
+    border-left: 3px solid;
+    border-left-color: var(--ink);
     background-color: var(--surface-soft);
 }
 
@@ -3102,7 +3110,6 @@ code {
     font-size: 0.9rem;
     line-height: 1.5;
     -webkit-line-clamp: 3;
-    line-clamp: 3;
     -webkit-box-orient: vertical;
 }
 
@@ -3172,7 +3179,8 @@ code {
 }
 
 .drop-zone:focus-within {
-    outline: 2px solid var(--ink);
+    outline: 2px solid;
+    outline-color: var(--ink);
     outline-offset: 3px;
 }
 
