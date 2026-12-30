@@ -236,6 +236,12 @@ h2 {
     flex: none;
 }
 
+/* Contact's small drawn arrow, on the words' line */
+.contact-arrow {
+    margin-left: 0.15em;
+    vertical-align: 0.05em;
+}
+
 .site-header .nav-link:hover,
 .site-header .nav-link[aria-current="page"] {
     text-decoration: underline;
@@ -970,20 +976,50 @@ code {
     list-style: none;
 }
 
-/* On a phone the Drift hangs in two columns, the right one a step
-   lower, so the works never line up like a grid and more of the show
-   fits in a few screens. The first works stand well clear of the
-   buttons above them */
+/* On a phone the Drift is a zigzag: one work at a time, left then
+   right, each under half the width, and each beginning just
+   under the last one's caption, so no two works ever share a height.
+   The caption keeps to its work's width and wraps when it must. The
+   first work stands well clear of the buttons above it */
 @media (max-width: 767.98px) {
     .drift {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2.5rem 1.25rem;
-        align-items: start;
+        gap: 1.5rem;
         padding-top: 3rem;
     }
 
+    .drift-item:nth-child(odd),
     .drift-item:nth-child(even) {
-        margin-top: 4rem;
+        width: 46%;
+    }
+
+    /* Left on the page's edge, right on the other: a wide corridor
+       of wall between them */
+    .drift-item:nth-child(odd) {
+        margin: 0 auto 0 0;
+    }
+
+    .drift-item:nth-child(even) {
+        margin: 0 0 0 auto;
+    }
+
+    /* The caption never passes its work's edge: a long title or name
+       goes on to the next line */
+    .drift .drift-line,
+    .drift .drift-data {
+        white-space: normal;
+    }
+
+    /* ...but never inside a name, a price or the time left */
+    .drift .drift-artist,
+    .drift-keep {
+        white-space: nowrap;
+    }
+
+    /* The data a touch smaller and closer set, so a price and its time
+       left share one line under the work */
+    .drift .drift-data {
+        font-size: 0.6875rem;
+        letter-spacing: 0.04em;
     }
 }
 

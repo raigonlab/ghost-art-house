@@ -329,7 +329,8 @@ class AuctionListTests(TestCase):
         self.assertContains(response, '>Artist</a>')
         self.assertContains(
             response,
-            '<span class="drift-data">€120 · 7 days left</span>',
+            '<span class="drift-data"><span class="drift-keep">€120</span>'
+            ' · <span class="drift-keep">7 days left</span></span>',
             html=True,
         )
 
