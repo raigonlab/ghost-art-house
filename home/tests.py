@@ -146,6 +146,16 @@ class NavigationTests(TestCase):
             html=True,
         )
 
+    def test_menu_offers_search_on_every_page(self):
+        # A magnifier leads to the auctions search (#58), named for
+        # screen readers; the word shows on a phone
+        response = self.client.get('/')
+        self.assertContains(
+            response,
+            'class="nav-link nav-search" href="/auctions/?search=1" '
+            'aria-label="Search auctions"',
+        )
+
     def test_skip_link_jumps_to_main_content(self):
         response = self.client.get('/')
         self.assertContains(

@@ -245,6 +245,19 @@ class AuctionListTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'auctions/auction_list.html')
 
+    def test_search_from_the_menu_opens_the_search(self):
+        # The menu's magnifier opens the panel, the cursor in the words
+        response = self.client.get(self.url, {'search': '1'})
+        self.assertContains(
+            response, '<details class="section-more auction-more" open>'
+        )
+        self.assertContains(response, 'autofocus')
+
+    def test_list_alone_keeps_the_search_folded(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'auction-more" open')
+        self.assertNotContains(response, 'autofocus')
+
     def test_live_auction_shows_title_price_and_time_left(self):
         make_auction(self.artwork, starting_price=Decimal('120.00'))
         response = self.client.get(self.url)
