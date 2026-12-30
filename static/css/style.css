@@ -1559,6 +1559,8 @@ code {
     position: relative;
     z-index: 1;
     max-width: 64rem;
+    /* --bar: the bar's height, measured by how-it-works.js once the bar
+       lies over the photos */
     padding: 0 var(--edge) calc(var(--bar) + 2.5rem);
     color: #ffffff;
 }
@@ -1770,7 +1772,9 @@ code {
     border-color: rgba(255, 255, 255, 0.6);
 }
 
-.site-header-over .navbar-toggler-icon {
+/* Bootstrap draws the icon dark in White and light in Black: only the
+   dark one is turned white, so it reads on the dark band in both */
+[data-bs-theme="light"] .site-header-over .navbar-toggler-icon {
     filter: invert(1);
 }
 
