@@ -338,10 +338,10 @@ Target: Distinction.
 - Rai's manual checks: reduced motion (story, light, messages), payment in both themes (not on Hook), the curator's approval notice, Safari and Firefox.
 - In two days: as `collector-a` on the live site, Hook still waits for payment (the renewal works).
 - The curator's password for the assessor, given privately, never in the README.
-- The mentor's email is drafted; send it after the deploy.
+- The mentor's email was sent on 30 December.
 
 ### Next step
 31 December is the day for the last fixes and debugging; the hand-in comes later, calmly, before 8 January.
-1. Rai pushes `main`; after the deploy, send the mentor's email and pay for Hook on the live site as `collector-a` (it should wait again within the hour).
+1. Hook paid on the live site as `collector-a` on 1 January (it worked); check that it waits for payment again within the hour.
 2. Rai's remaining manual checks (about 40 rows: reduced motion, story and light, themes, artist forms, curator notice, payment, tablet), recorded as Pass or Fail.
 3. Fix whatever fails, then a final deployment check.
